@@ -18,7 +18,7 @@ You run a fantasy guild from behind the scenes. Hire an unusually gifted fighter
 | Scout | Where should a recruiter look? | A shortlist arrives with notes and estimates of potential. |
 | Plan | Who works, trains or travels? | Gold, skill growth, attributes and expedition readiness compete for the same hours. |
 | Equip | Who needs a new weapon or someone else’s find? | Each hero carries individual items and chooses their own armor. |
-| Explore | Which party takes the route, and when should you intervene? | Class behavior handles routine fights. A difficult roll can prompt a reaction. |
+| Explore | Which posting suits the party, and how should they prepare? | Heroes follow guild policies autonomously. The player can watch them or keep running the hall. |
 | Review | Pick a perk, change a routine or recover lost gear. | The roster advances even when a party comes home injured. |
 
 ### How to read this design
@@ -133,23 +133,27 @@ Keep ambience at natural pitch across game speeds. Limit repeated footsteps, axe
 
 **Continuity check.** Watch a worker in the yard while the party crosses the bridge. Return the camera to the party. Their position, encounter outcome and loot must agree with elapsed game time. Camera visibility cannot decide which actions resolve.
 
-## 06. Small encounters and d20 reactions
+## 06. Autonomous encounters and d20 rolls
 
-**Confirmed.** The party acts according to traditional class behavior. The player can occasionally issue an order, watch the roll and react to the outcome. Routine combat runs autonomously. The player can pause to inspect the situation.
+**Confirmed design · G46–G53.** The player manages the guild. On expedition the player is strictly an observer. A posting starts with the four active heroes. At the guild, swap reserves, set a stance, individual priorities and a retreat policy. Remember those preferences between quests. Heroes at home follow their schedules.
+
+Once dispatched, the party selects its own actions, targets, abilities, reactions and retreats. Watch the full 3D battle at any point, read the journal or return to the guild. The game never prompts for a combat decision. Future changes to guild policies cannot alter a trip underway. Viewing a hero or a die roll has no effect on the outcome.
+
+Connect postings into expandable campaigns. Use short returns after ordinary quests. An epic score accompanies the victory or defeat homecoming after a finale. If the bell tower falls, a rescue posting offers a chance to bring survivors home, recover lost finds and earn a different ending. See [the quest board plan](planning/QUEST-BOARD.md) for the interview decisions, proposed staging and checks. These features await implementation.
 
 ### Resolve an action in this order
 
-1. The class behavior or player selects the action and target. Establish its governing ability, applicable proficiency and target number before rolling.
+1. The hero chooses an action and target from class behavior, the situation and standing priorities. Establish the governing ability, proficiency and target number before rolling.
 2. Calculate the ability modifier with **floor((score − 10) / 2)**. For example, 9 gives −1, 16 gives +3 and 20 gives +5.
 3. Roll a d20. With advantage use the higher of two dice. With disadvantage use the lower. Add the ability modifier, applicable proficiency and situational bonuses.
-4. Compare the total to armor class for an attack or the difficulty class for a check. Meeting the target succeeds. Show the initial result before any eligible reaction.
-5. Resolve the reaction or let the result stand. Apply consequences once. Record enough detail to explain the result afterward.
+4. Compare the total to armor class for an attack or the difficulty class for a check. Meeting the target succeeds. Explain relevant morale bonuses and fatigue penalties. Determination remains private.
+5. Resolve any eligible hero reactions automatically. Apply consequences once. Record enough detail to explain the result afterward.
 
-### Worked example — interrupt the shaman
+### Worked example — Vuk spots a spell cord
 
-The fighter is holding two enemies when the shaman begins a spell. The player orders an interrupt. The chosen hero rolls **9 + 4 Dexterity + 2 proficiency = 15** against difficulty 16. The attempt misses by one.
+Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots the spell cord and tries to cut it. His check is **10 + 3 Dexterity + 2 proficiency + 1 morale − 1 Body fatigue = 15** against difficulty 15. He cuts the cord.
 
-**Proposed test reaction.** Offer a reroll for this specific scripted check. A new roll of 12 gives 18 and stops the spell. Declining lets the spell resolve once. This tests the decision order without committing to a reaction currency. Q03 decides which checks can interrupt idle play and what a reaction costs.
+**Proposed comparison.** Repeat the same fixture without the morale bonus. The total is 14. The spell resolves once, the log explains the miss and the battle continues. The player can read both results afterward. Q03 covers possible automatic abilities.
 
 ### Proposed starting behaviors
 
@@ -158,7 +162,7 @@ The fighter is holding two enemies when the shaman begins a spell. The player or
 | Fighter | Intercept an enemy threatening a vulnerable ally. | Engage a reachable threat and hold its attention. |
 | Cleric | Heal an ally in immediate danger if able. | Support the front line or use a basic attack. |
 
-**Keep the fight readable.** Save routine arithmetic for the combat log. Show the chosen action, target, dice and consequences for a direct order. Combat timing, criticals and damage rules still need Q08.
+**Keep the fight readable.** Show a decisive action and its consequence in the battle view. Keep the dice, target, modifiers and reasoning available in the journal. Combat timing, criticals and damage rules still need Q08.
 
 ## 07. Growth, defeat and recovery
 
@@ -172,7 +176,7 @@ The fighter is holding two enemies when the shaman begins a spell. The player or
 | Cover | Intercept a strike aimed at an adjacent ally. | Protect a fragile party member. |
 | Rally | When an ally falls low, grant a brief defensive bonus. | Help a group survive without immediate healing. |
 
-**Proposed progression rule.** Generate the three offers once, save them and allow the player to decide after the encounter. A later level joins the queue. An extra attack cannot recursively trigger itself. Keep a pool of ordinary class perks available to every recruit. Exceptional talents can broaden choices without capping anyone’s progress.
+**Proposed progression rule.** Generate the three offers once, save them and let the guild manager choose at home after the expedition returns. A later level joins the queue. An extra attack cannot recursively trigger itself. Keep a pool of ordinary class perks available to every recruit. Exceptional talents can broaden choices without capping anyone’s progress.
 
 ### What defeat changes
 
@@ -197,9 +201,9 @@ The gold-only numbers in the original example below are historical. See [the cur
 | 1. Scout | Send a starting recruiter to the riverside settlement. Hire Dara, a Fighter. | Her estimated potential and observation notes appear. Her hidden motivation stays private. |
 | 2. Earn | Start the test ledger after hiring with 30 gold. Assign Dara to timber work for 12 and Iva to healing for 8. | Both shifts complete. The balance is 50 gold. |
 | 3. Equip | Spend 20 on a sword for Dara and 10 on leather armor. | The guild has 20 gold. Dara chooses the leather if it is her best compatible piece. |
-| 4. Train | Schedule shield practice, then form a party with Iva. | Practice advances Dara’s shield skill and Strength. Depart together along the road. |
-| 5. Explore | Find a coat. Fight at the clearing. Issue the interrupt from section 06 and decline the reaction. | In this scripted loss both heroes return injured. The coat stays at the clearing. |
-| 6. Return | Let the return overlap a paid shift. Attempt an immediate redeployment. | The missed shift pays nothing. Both heroes are ineligible until recovered. The ledger still shows 20. |
+| 4. Train | Schedule shield practice, then place Dara alongside Iva, Vuk and Mira before dispatch. | Practice advances Dara’s shield skill and Strength. The party sets off together. |
+| 5. Explore | Follow the party or stay at the guild. They find a coat and face the shaman at the clearing. | In this scripted loss Vuk misses as in the comparison above. The party returns injured. The coat stays at the clearing. |
+| 6. Return | Let the return overlap a paid shift. Attempt an immediate redeployment. | The missed shift pays nothing. Injured heroes are ineligible until recovered. The ledger still shows 20. |
 | 7. Retrieve | After recovery, revisit the clearing, win and retrieve the coat. For this test, set Dara’s XP just below the next level before this fight. | One coat returns. Dara receives exactly three perk offers. Pick one and observe it in the next fight. |
 
 ### What makes this a useful prototype
@@ -217,9 +221,9 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 | Private development | True potential, affinities, motivation and mentor days per pair. Build a separate public view with estimates, visible traits and recorded outcomes. |
 | Recruiter and report | Recruiter ID, destination, trip phase, candidate IDs, estimates, observations and hire status. Hiring preserves the candidate’s identity. |
 | Weekly block | Person, weekday, start, end, activity type, subject and destination. Each dated occurrence tracks its status, reason and settlement. |
-| Expedition | Party IDs, route, current location, encounter, departure time, phase and IDs of finds from this trip. |
+| Expedition | Campaign and posting IDs, party IDs, policies at departure, route, current location, encounter, departure time, phase, finds, settlement and return report. |
 | Item and lost pack | Unique item ID, origin trip, current holder or world pack, equipment slot and compatibility. A pack records location and remaining item IDs. |
-| Action and reaction | Actor, target, ability, dice, modifiers, threshold, pending reaction, committed outcome and whether effects were applied. |
+| Autonomous action | Actor, reason, target, ability, dice, modifiers, threshold, automatic response, committed outcome and whether effects were applied. |
 
 ### Boundaries that prevent common bugs
 
@@ -238,7 +242,7 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 | 1. A working week | Clock, four daily blocks, roster, two jobs, a drill, six attribute balances and a ledger. | Compare pay and growth at 1× and 10×. A gain that takes a score from 19 to 20 must never push it to 21. |
 | 2. A promising recruit | One recruiter route, two candidates, a party mentor and one retired specialist. | Identity persists. Only shared activity builds habits. Coaching affects skill progress once. |
 | 3. A walkable route | Guild, workplaces, bridge, clearing, party travel, follow camera and local sound. | You can follow the trip without a scene change. Looking elsewhere leaves travel time unchanged. |
-| 4. A readable fight | Fighter and Cleric behaviors, a small enemy group, one order and a test reaction. | A total equal to the target succeeds. A failed order can be reviewed before consequences apply. |
+| 4. A readable fight | Four heroes, a small enemy group and a read-only battle view. | A tie succeeds. Watching, leaving and rejoining the battle produce the same outcome as unattended play. |
 | 5. A costly defeat | Personal gear, automatic armor, a lost pack, injuries and recovery. | The section 08 scenario ends with one recovered coat, no missing original gear and the correct ledger balance. |
 | 6. A better second trip | XP, a saved perk choice, a return trip and a weekly report. | Reload before selection. The same three offers appear. Exactly one chosen perk changes the next encounter. |
 
@@ -246,7 +250,7 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 
 - Return late on Sunday and cross into Monday at 10×. Skip the missed occurrence and keep next week’s template intact.
 - Transfer equipped armor. Only the new holder may gain its benefit. Check tooltips, combat calculations and reload behavior.
-- Save while a reaction is pending. Restore the same roll, choose once and verify a single outcome.
+- Save mid-battle. Restore the same rolls and verify a single outcome without any player input. Editing future policies cannot change the expedition underway.
 - Leave the full roster injured with zero gold. Confirm the player has a way back into the game.
 
 ## 11. The player’s controls
@@ -267,8 +271,8 @@ Work and Training feed a weekly draft. Time holds in Week and during a visit to 
 | Recruitment | Recruiter location, destination, return estimate and scouting reports | Pick a destination, compare candidates and hire. |
 | Weekly planner | One row per person, including staff. Show travel conflicts and results. | Set work, teaching, support or paired practice. Inspect missed shifts. |
 | Character sheet | Six scores, progress sources, modifiers, traits, perks, gear and injuries | Choose a perk, inspect armor reasoning, purchase gear or reassign an item. |
-| Expedition | Route, selected party, readiness, likely schedule clashes and carried gear | Replace an injured member, dispatch a team, follow it or issue an order. |
-| Action review | Declared action, target number, dice, modifiers and pending consequence | Use an allowed reaction or accept the result. Review prior actions in the log. |
+| Quest board | Campaign, objective, route, party, readiness, schedule clashes and carried gear | Swap reserves, set standing policies and dispatch the party. |
+| Expedition | Live 3D battle, current objective and a journal of actions, dice, modifiers and consequences | Follow a hero, read the journal or return to the guild. All combat actions belong to the heroes. |
 | Guild reports | Income, missed sessions, observed progress, injuries and lost equipment | Jump to an affected hero, edit next week or locate a dropped pack. |
 
 ### Example end-of-day report
@@ -383,7 +387,7 @@ Each answer is intentionally open. Replace the corresponding **[Blank]** when de
 | --- | --- | --- |
 | Q01 | How much gold does the starting guild have? Which weapons and armor come with its six adventurers? | [Blank] |
 | Q02 | How long is a day at 1×? Does travel take part of a block? What happens if a party member is absent at departure? | [Blank] |
-| Q03 | Which rolls deserve a reaction, what can you spend, and what happens if you are watching another party or leave the game running? | [Blank] |
+| Q03 | Which hero abilities can trigger an automatic response, and what resources can they consume? | [Blank] |
 | Q04 | How many shared days build a lasting habit? Should this improvement ever fade? | [Blank] |
 | Q05 | When can two heroes exchange items? Who chooses which weapon to wield when a hero owns several? | [Blank] |
 | Q06 | Do lost packs last forever? Who can retrieve them, and what happens if the recovery party also loses? | [Blank] |
@@ -394,7 +398,7 @@ Each answer is intentionally open. Replace the corresponding **[Blank]** when de
 
 ### Before expanding beyond the prototype
 
-**Q11 — World and goals.** How many parties can run at once? What persists or respawns in cleared areas? Is the guild an endless sandbox or working toward a final objective? **[Blank]**
+**Q11 — World and goals.** How many parties can run at once? What persists or respawns in cleared areas? How do further campaign chains unlock? **[Blank]**
 
 **Q12 — Project setup.** What is the final title, first desktop OS, Unity version and save model? **[Blank]**
 

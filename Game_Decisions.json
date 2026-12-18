@@ -1043,6 +1043,166 @@
         "/root/wax agent_id 01a289eb-f085-72c2-bb58-6cef1c9e0978",
         "Verified twelve original clips, timed stereo output and mute in the Sound Windows player. See G45 in docs/planning/SCRATCHPAD.md."
       ]
+    },
+    {
+      "id": "G46",
+      "topic": "Quest board and expeditions",
+      "decision": "Plan posted quests for the main party, idle encounters involving d20 rolls, mentality and bonuses, and a victory or defeat homecoming cinematic with epic music. Interview the owner before implementation.",
+      "rationale": "Connect guild management to visible adventures and meaningful campaign outcomes.",
+      "status": "accepted",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested parallel planning and an interview. Reviewed party, clock, combat and homecoming proposals. The interview decisions are G47–G53. See docs/planning/QUEST-BOARD.md. Implementation remains pending.",
+        "/root/vellum agent_id 01a289eb-b3d4-7cc3-9062-1a1c7a91cf95",
+        "/root/scribe agent_id 01a289eb-d37b-7881-8847-74a8f8cfd7a3",
+        "/root/wax agent_id 01a289eb-f085-72c2-bb58-6cef1c9e0978"
+      ]
+    },
+    {
+      "id": "G47",
+      "topic": "Campaigns and idle play",
+      "decision": "Start with an expandable chain of connected postings. Use short homecomings between jobs and a full victory or defeat cinematic with epic music after the finale. Choose tactics before setting out. Resolve the trip automatically while the guild runs.",
+      "rationale": "Give a campaign a distinct ending without requiring the player to interrupt guild management for rolls.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 1 selected the expandable chain and automatic resolution. This replaces the live order and reaction assumption in design section 06 for these expeditions. No encounter code yet."
+      ]
+    },
+    {
+      "id": "G48",
+      "topic": "Expedition lineup and orders",
+      "decision": "Prefill the four active heroes. Allow reserve swaps before departure and keep the remaining heroes on their guild schedules. Remember the party stance, each hero’s priority and the retreat rule for the next quest.",
+      "rationale": "Make preparation meaningful without repeated setup or requiring live input.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, party and tactics answers. For planning only."
+      ]
+    },
+    {
+      "id": "G49",
+      "topic": "Defeat opens a story branch",
+      "decision": "A lost finale plays the defeat homecoming and unlocks a different follow-up quest.",
+      "rationale": "Let the campaign carry a loss forward.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, lost finale answer. G09 still protects original gear and prevents permanent death."
+      ]
+    },
+    {
+      "id": "G50",
+      "topic": "Watching a battle",
+      "decision": "Run full 3D battles that the player can watch at any time. Continue resolving the party’s tactics while the player manages the guild.",
+      "rationale": "Make the expedition a living part of the same world.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 3, first answer. Design only."
+      ]
+    },
+    {
+      "id": "G51",
+      "topic": "Mindset and rolls",
+      "decision": "Show morale bonuses and relevant fatigue penalties in the roll breakdown. Keep determination hidden and let it shape effort.",
+      "rationale": "Explain results while preserving heroes’ private traits.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 3, second answer. Complements G10 and G34. Magnitudes remain open."
+      ]
+    },
+    {
+      "id": "G52",
+      "topic": "The rescue after a lost finale",
+      "decision": "After the bell tower falls, offer a rescue for the survivors, a chance to recover lost finds along the way and an alternate ending.",
+      "rationale": "Give defeat lasting consequences and a new goal.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 3, final answer. Under G09 the recoverable equipment is new expedition loot. Gear from home stays safe."
+      ]
+    },
+    {
+      "id": "GDD06-live-orders",
+      "topic": "Live orders and player reactions",
+      "decision": "Allow the player to issue an occasional order and react to a roll during combat.",
+      "rationale": "Original draft. Earlier attribution unspecified.",
+      "status": "superseded",
+      "proposed_by": [],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": ["GDD 0.3 sections 06 and 11 at 9de2127. Historical rule superseded by G53."]
+    },
+    {
+      "id": "G53",
+      "topic": "Guild manager and observer",
+      "decision": "The player manages the guild and only observes expeditions once dispatched. No intervention, manual reactions, orders, rerolls or retreat commands during a trip. Heroes act on their own using the guild’s standing policies.",
+      "rationale": "Preserve the owner’s intended role even during a decisive battle.",
+      "status": "accepted",
+      "supersedes": "GDD06-live-orders",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": ["Owner clarification after the interview, the player is an observer and only manages the guild. Clarifies G47 and G48."]
     }
   ]
 }
