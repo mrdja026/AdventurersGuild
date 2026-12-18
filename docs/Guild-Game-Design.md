@@ -53,6 +53,8 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 **Confirmed.** Repeat four blocks every day of a seven-day week. They are morning, afternoon, evening and night. The player picks training subjects, assigns paid work suited to skills and assembles expedition parties. The shared clock supports pause, 1×, 2×, 5× and 10×. Idle progress happens while simulated time runs. Closing the game does not advance the world.
 
+**Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. The form and size of the advantages are open. The [balance notes](planning/BALANCE.md) describe a proposed first test. The current courtyard build still limits assignments by class.
+
 ### Example weekly template
 
 | Adventurer | Monday morning | Monday afternoon | Tuesday morning |

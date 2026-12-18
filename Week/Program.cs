@@ -2,6 +2,12 @@ using System;
 using System.Linq;
 using Guild.Simulation;
 
+if (args.Length == 1 && args[0] == "balance")
+{
+    Balance.Print();
+    return;
+}
+
 if (args.Length == 1 && args[0] == "test")
 {
     Checks.Run();

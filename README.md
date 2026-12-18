@@ -61,7 +61,10 @@ From the repository root with the .NET 10 SDK, run the demo and then the checks.
 ~~~powershell
 dotnet run --project Week
 dotnet run --project Week -- test
+dotnet run --project Week -- balance
 ~~~
+
+The `balance` command compares opening recruitment and week-one results across six schedules. See the [balance notes](docs/planning/BALANCE.md) for the baseline and proposed cross-class playtest.
 
 The console project compiles the same plain C# files as the Unity assembly `Guild.Simulation`. The separate `Guild.Unity` assembly handles input and presentation. The simulation accepts explicit elapsed milliseconds. It never reads the wall clock.
 

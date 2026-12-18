@@ -22,7 +22,8 @@
     "routes": "/root/routes — courtyard walking paths",
     "jobs": "/root/jobs — class activities and planner",
     "craft": "/root/craft — Rogue and Wizard animation and props",
-    "range": "/root/range — Ranger and Barbarian animation and props"
+    "range": "/root/range — Ranger and Barbarian animation and props",
+    "curriculum": "/root/curriculum — secondary activities design review"
   },
   "decisions": [
     {
@@ -448,6 +449,51 @@
         "G19 prototype. GDD 12 and 14 examples. Q01, Q02, Q07 and Q10 remain open.",
         "Prototype.Routine and Seed, WholeGuild and ChangeRoutines checks. Trialled adapted VFX Essential lighting and Triple A depth outlines on the selected hero with Render Graph unchanged."
       ]
+    },
+    {
+      "id": "G21",
+      "topic": "Economy baseline",
+      "decision": "Track recruitment affordability and weekly earnings as activities expand. Keep the figures provisional.",
+      "rationale": "The full roster can earn enough in the opening shift to change the hiring tradeoff.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a record of the balancing issue after G19. GDD 03, 04 and Q07.",
+        "Week/Balance.cs runs six schedules using GuildWeek. See docs/planning/BALANCE.md for results. No change to tuning."
+      ]
+    },
+    {
+      "id": "G22",
+      "topic": "Secondary activities",
+      "decision": "Explore additional work and training for every class with an attribute specific to each activity and independent skill progress.",
+      "rationale": "A single activity pair per role currently leaves no choice of training subject.",
+      "status": "proposed",
+      "proposed_by": ["user", "lead", "curriculum"],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested agent review and a recommended next step. GDD 03, 12 and Q10.",
+        "/root/curriculum reviewed the single-skill model and suggested secondary activities and an Endurance test. Runtime agent ID unavailable. Lead adapted the proposals for G23 in docs/planning/BALANCE.md."
+      ]
+    },
+    {
+      "id": "G23",
+      "topic": "Cross-class activity access",
+      "decision": "Let any hero try any paid work or training activity, with class advantages.",
+      "rationale": "Expand each hero's choices beyond their class's current routine and retain specialties.",
+      "status": "accepted",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected 'Let any hero try any activity, with class advantages' in the activity sharing question. See GDD 03."
+      ],
+      "limitations": ["Design decision only. The advantage mechanic, activity list and tuning remain open. G19's six routines are still class-restricted in the player."]
     }
   ]
 }
