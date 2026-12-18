@@ -59,6 +59,9 @@ public sealed partial class GuildBoard
         if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildQuest")>=0)
             yield return CheckExpedition(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildQuestFilm")>=0);
 
+        if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildCharacters")>=0)
+            yield return CheckCharacters();
+
         ShowCourtyard(false);
         if (capture)
         {

@@ -80,6 +80,7 @@ namespace Guild.Simulation
             Name = name;
             Role = role;
             stats = Array.ConvertAll(scores, score => new Stat(score));
+            Morale = Prototype.InitialMorale(this);
         }
     }
 }

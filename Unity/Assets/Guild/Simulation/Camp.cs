@@ -73,11 +73,12 @@ namespace Guild.Simulation
 
     public sealed partial class GuildWeek
     {
-        // Forecast on a bounded copy. Older logs, cash and private learner results
-        // never affect eligibility. Copy current stats for Constitution recovery.
+        // Keep a bounded copy. Wage arrears now affect effort, which can
+        // eventually affect Constitution and which shifts a hero can work.
         public GuildWeek Forecast()
         {
-            var copy = new GuildWeek { Block = Block, ElapsedMs = ElapsedMs, gateAttempted = gateAttempted, Camping = Camping };
+            var copy = new GuildWeek { Block = Block, ElapsedMs = ElapsedMs, gateAttempted = gateAttempted,
+                Camping = Camping, forecasting = true, Copper = Copper, UnpaidBills = UnpaidBills };
             copy.schedules.Clear();
             copy.heroes.Clear();
             foreach (var hero in Heroes)
@@ -85,6 +86,11 @@ namespace Guild.Simulation
                 var scores = new int[6];
                 for (int i = 0; i < scores.Length; i++) scores[i] = hero[(Ability)i].Score;
                 var h = new Hero(hero.Id, hero.Name, hero.Role, scores) { Fatigue = hero.Fatigue, Level=hero.Level, Charges=hero.Charges, Experience=hero.Experience };
+                hero.CopyHabitsTo(h);
+                hero.CopyCombatTraits(h);
+                h.Tools.UnionWith(hero.Tools);
+                h.Owed = hero.Owed;
+                h.TodayGross = hero.TodayGross;
                 for (int i = 0; i < scores.Length; i++) h[(Ability)i].Gain(hero[(Ability)i].Progress);
                 foreach (var subject in Prototype.Trainings)
                     h.RestorePractice(subject, hero.SkillFor(subject), hero.SessionsFor(subject));

@@ -190,7 +190,7 @@ public sealed partial class GuildBoard
         int gain = stat.Score == Stat.Cap - 1 ?
             System.Math.Min(gains.progress, stat.Threshold - stat.Progress) : gains.progress;
         string statGain = stat.Score == Stat.Cap ? $"{label} max" : $"+{gain} {label}";
-        string reward = shift.Pay > 0 ? Coins.Signed(shift.Pay) : $"+{gains.skill} skill";
+        string reward = shift.Pay > 0 ? Coins.Signed(shift.Pay) : $"Est. +{gains.skill} skill";
         return $"{reward}   ·   {statGain}";
     }
 }

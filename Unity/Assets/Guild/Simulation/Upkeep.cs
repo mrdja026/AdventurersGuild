@@ -75,6 +75,8 @@ namespace Guild.Simulation
             }
             UnpaidBills += bill.Meals + bill.Lodging + bill.Repairs + bill.Hall;
             PayOutstanding(Activity.Upkeep);
+            foreach (var hero in heroes)
+                if (hero.Owed > 0) hero.AdjustMorale(Prototype.MissedWageMorale);
         }
 
         private void PayOutstanding(Activity reason)

@@ -17,6 +17,7 @@ namespace Guild.Simulation
     {
         int noticeSeed, expeditionSeed, departure, arrival;
         bool projectedTrip;
+        bool originalHexRules;
         string[] party;
         Hero[] snapshot;
         readonly IReadOnlyList<Hero>[] opponents=new IReadOnlyList<Hero>[3];
@@ -94,6 +95,7 @@ namespace Guild.Simulation
             SetLineup((string[])ids.Clone());
             for (int i=0;i<party.Length;i++) policies[party[i]]=priorities[i];
             LegacyTrip=false;
+            originalHexRules=false;
             Mission=mission;
             Formation=formation;
             earnedXp.Clear();
@@ -120,7 +122,9 @@ namespace Guild.Simulation
                 var h=ScheduleFor(id).Hero;
                 var scores=new int[6];
                 for (int i=0;i<scores.Length;i++) scores[i]=h[(Ability)i].Score;
-                return new Hero(id,h.Name,h.Role,scores) { Fatigue=h.Fatigue, Level=h.Level, Charges=h.Charges };
+                var copy=new Hero(id,h.Name,h.Role,scores) { Fatigue=h.Fatigue, Level=h.Level, Charges=h.Charges };
+                if (!LegacyTrip && !originalHexRules) h.CopyCombatTraits(copy);
+                return copy;
             });
             ResolveJourney();
         }
@@ -129,7 +133,7 @@ namespace Guild.Simulation
         {
             var orders=Array.ConvertAll(party,Policy);
             Encounter=LegacyTrip ? Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed) :
-                Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed,Mission,Formation);
+                Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed,Mission,Formation,originalHexRules);
             // Finish the walk home on a shift boundary. Settlement precedes the new shifts.
             arrival=departure+(2*Prototype.RoadMs+Duration+Prototype.BlockMs-1)/Prototype.BlockMs;
         }
@@ -166,6 +170,11 @@ namespace Guild.Simulation
                         break;
                     }
             }
+            if (!LegacyTrip && !originalHexRules)
+            {
+                if (!forecasting) RecordJourney();
+                ExpeditionHabits();
+            }
             noticeSeed=unchecked(expeditionSeed*1664525+1013904223);
             Array.Clear(opponents,0,opponents.Length);
         }
@@ -178,6 +187,8 @@ namespace Guild.Simulation
             copy.SetLineup((string[])party.Clone());
             copy.TripNumber=TripNumber;
             copy.LegacyTrip=LegacyTrip;
+            copy.originalHexRules=originalHexRules;
+            copy.perkSeed=perkSeed;
             copy.Formation=Formation;
             copy.Mission=Mission;
             copy.PartyStance=PartyStance;
@@ -191,7 +202,11 @@ namespace Guild.Simulation
                 copy.projectedTrip=true;
                 copy.arrival=Math.Max(Block+1,departure+Estimate(Mission));
             }
-            else copy.Encounter=Encounter;
+            else
+            {
+                copy.Encounter=Encounter;
+                copy.snapshot=snapshot;
+            }
             foreach (var p in policies) copy.policies.Add(p.Key,p.Value);
             foreach (var p in healBy) copy.healBy.Add(p.Key,p.Value);
         }

@@ -8,7 +8,7 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 4;
+        const int SaveVersion = 5;
 
         public byte[] Save()
         {
@@ -72,6 +72,7 @@ namespace Guild.Simulation
             }
             w.Write(Camping);
             WriteUpkeep(w);
+            WriteCharacters(w);
             WriteTrip(w);
             w.Flush();
             using var hash = SHA256.Create();
@@ -189,11 +190,16 @@ namespace Guild.Simulation
                 }
                 if (task==Activity.Expedition) entry.ExpeditionAbility=(Ability)r.ReadInt32();
                 game.ledger.Add(entry);
+                if (version<5 && task==Activity.Hire && hero!=null)
+                    hero.Remember(block,"Joined the guild at Riverside.");
             }
             game.Camping = version >= 2 && r.ReadBoolean();
             Check(!game.Camping || game.Block % 4 == 3);
             game.ReadUpkeep(r);
+            if (version>=5) game.ReadCharacters(r,Check);
             if (version>=3) game.ReadTrip(r,Check,version);
+            if (version<5) game.perkSeed=game.noticeSeed;
+            foreach (var h in game.Heroes) Check(h.Perks.Count<h.Level);
             Check(stream.Position == size);
             return game; // Resume paused, including when the clock was running at save time.
         }
@@ -206,6 +212,7 @@ namespace Guild.Simulation
             w.Write(TripNumber);
             if (TripNumber==0) return;
             w.Write(LegacyTrip);
+            w.Write(originalHexRules);
             w.Write((int)Mission);
             w.Write((int)Formation);
             w.Write(expeditionSeed);
@@ -232,6 +239,7 @@ namespace Guild.Simulation
                 for (int i=0;i<6;i++) w.Write(h[(Ability)i].Score);
                 w.Write(h.Fatigue.Body);
                 w.Write(h.Fatigue.Mind);
+                h.WriteCombatTraits(w);
             }
         }
 
@@ -244,6 +252,8 @@ namespace Guild.Simulation
             // A sealed version 3 expedition keeps its original opponents, dice
             // and duration. The next signed posting uses the hex rules.
             LegacyTrip=version==3 || r.ReadBoolean();
+            originalHexRules=version>=5 ? r.ReadBoolean() : version==4 && !LegacyTrip;
+            check(!(originalHexRules && LegacyTrip));
             if (version>=4)
             {
                 Mission=(Posting)r.ReadInt32();
@@ -290,7 +300,10 @@ namespace Guild.Simulation
                 check(level>=1 && level<=Prototype.MaxLevel && (uint)charges<=Prototype.StartingCharges+level-1);
                 var scores=new int[6];
                 for (int i=0;i<6;i++) scores[i]=r.ReadInt32();
-                return new Hero(id,h.Name,h.Role,scores){ Level=level, Charges=charges, Fatigue=new Fatigue(r.ReadInt32(),r.ReadInt32()) };
+                var hero=new Hero(id,h.Name,h.Role,scores){ Level=level, Charges=charges, Fatigue=new Fatigue(r.ReadInt32(),r.ReadInt32()) };
+                if (version>=5) hero.ReadCombatTraits(r,check);
+                check(hero.Perks.Count<level);
+                return hero;
             });
             ResolveJourney();
         }

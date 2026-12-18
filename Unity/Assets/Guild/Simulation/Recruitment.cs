@@ -14,6 +14,9 @@ namespace Guild.Simulation
         public string Estimate { get; }
         public string Ambition { get; }
         public string Observation { get; }
+        public string Impression => Prototype.Bold(Id)
+            ? "She was first through the gap when the line broke."
+            : "She looked back for her partner before moving up.";
         public int this[Ability ability] => scores[(int)ability];
 
         internal Candidate(string id, string name, Role role, int cost, string estimate,
@@ -63,6 +66,7 @@ namespace Guild.Simulation
                 if (candidate.Id != candidateId || !CanAfford(candidate)) continue;
                 var hero = candidate.Join();
                 AddHero(hero);
+                hero.Remember(Block,"Joined the guild at Riverside.");
                 HiredId = hero.Id;
                 Copper -= candidate.Cost;
                 int score = hero[Ability.Strength].Score;

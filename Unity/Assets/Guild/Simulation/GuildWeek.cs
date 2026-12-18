@@ -98,9 +98,14 @@ namespace Guild.Simulation
             Heroes = heroes.AsReadOnly();
             Ledger = ledger.AsReadOnly();
             Bills = bills.AsReadOnly();
-            foreach (var hero in Prototype.Roster()) AddHero(hero);
+            foreach (var hero in Prototype.Roster())
+            {
+                AddHero(hero);
+                hero.Remember(0,"Signed the founding roll of the guild.");
+            }
             Prototype.Seed(this);
             noticeSeed=questSeed;
+            perkSeed=questSeed;
             arrival=-1;
             SetLineup(heroes.GetRange(0,ActiveSlots).ConvertAll(h=>h.Id).ToArray());
         }
@@ -195,6 +200,7 @@ namespace Guild.Simulation
         {
             foreach (var s in schedules.Values)
                 s.Underway = Decide(s, s.Plan[Block % BlocksPerWeek]);
+            LockPracticePartners();
         }
 
         private void CompleteBlock()
@@ -260,8 +266,11 @@ namespace Guild.Simulation
                     drills = gains.progress;
                     skill = gains.skill;
                     hero.RecordPractice(activity, skill);
+                    FinishPractice(hero, activity);
                 }
                 progress = stat.Gain(gains.progress);
+                if (!forecasting && stat.Score>before && activity==hero.Interest)
+                    hero.Remember(Block,$"{Prototype.Label(activity)} practice raised {Prototype.Focus(activity)} to {stat.Score}.");
                 if (pay > 0) schedules[hero.Id].LastPaidBlock = Block;
                 Copper += pay;
                 hero.Earned += pay;

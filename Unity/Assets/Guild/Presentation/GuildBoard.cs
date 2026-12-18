@@ -36,6 +36,7 @@ public sealed partial class GuildBoard : MonoBehaviour
         {
             if (!InCourtyard && !MenuVisible && chapter!=Chapter.Roster) TouchBookmark();
             ResetDraft();
+            ResetLifeSelection();
         }
         selected = index;
     }
@@ -44,6 +45,8 @@ public sealed partial class GuildBoard : MonoBehaviour
 
     void Go(Chapter next)
     {
+        lifePage = LifePage.Scores;
+        ResetLifeSelection();
         if (next == Chapter.Market && chapter != Chapter.Market) marketReturn = chapter;
         skillFromQuest = next==Chapter.Skills && chapter==Chapter.Quests;
         chapter = next;

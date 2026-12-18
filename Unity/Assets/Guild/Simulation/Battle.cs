@@ -39,12 +39,15 @@ namespace Guild.Simulation
         public int Charges { get; }
 
         internal readonly int Modifier, AttackShift, Morale, Fatigue;
+        internal readonly Perk[] Talents;
+        internal readonly bool Bold, Watchful;
+        internal bool Has(Perk perk) => Array.IndexOf(Talents,perk)>=0;
         internal static int Health(Hero hero) =>
             Math.Max(1, Prototype.Kit(hero.Role).Hp + hero[Ability.Constitution].Modifier);
         internal static int Defense(Hero hero) =>
             Prototype.Kit(hero.Role).Armor + hero[Ability.Dexterity].Modifier;
 
-        internal Combatant(Hero hero, Stance stance, int initiativeDie)
+        internal Combatant(Hero hero, Stance stance, int initiativeDie, bool legacy = true)
         {
             Id = hero.Id;
             Name = hero.Name;
@@ -53,13 +56,18 @@ namespace Guild.Simulation
             Charges = hero.Charges;
             AttackShift = stance == Stance.Bold ? Prototype.StanceShift :
                 stance == Stance.Cautious ? -Prototype.StanceShift : 0;
-            MaxHp = Health(hero);
-            Armor = Defense(hero) - AttackShift;
+            Talents = legacy || hero.ownedPerks.Count==0 ? Array.Empty<Perk>() : hero.ownedPerks.ToArray();
+            Bold = hero.Bold;
+            Watchful = hero.Watchful;
+            MaxHp = Health(hero) + (Has(Perk.IronHide) || Has(Perk.Endurance) ? Prototype.PerkHealth : 0);
+            Armor = Defense(hero) - AttackShift +
+                (Has(Perk.HolyMantle) || Has(Perk.Evasion) || Has(Perk.ArcaneShell) || Has(Perk.LeafMail)
+                    ? Prototype.PerkArmor : 0);
             InitiativeDie = initiativeDie;
             Initiative = initiativeDie + hero[Ability.Dexterity].Modifier;
             var ability = Prototype.Kit(Role).Ability;
             Modifier = hero[ability].Modifier;
-            Morale = Battle.Morale(hero);
+            Morale = legacy ? (hero[Ability.Charisma].Modifier > 0 ? Prototype.RallyBonus : 0) : Battle.Morale(hero);
             int load = Mental ? hero.Fatigue.Mind : hero.Fatigue.Body;
             Fatigue = load >= Prototype.Exhausted ? -Prototype.ExhaustedPenalty :
                 load >= Prototype.Tired ? -Prototype.TiredPenalty : 0;
@@ -107,7 +115,7 @@ namespace Guild.Simulation
             if (brace || firstAid)
             {
                 Hit = true;
-                Amount = firstAid ? Math.Min(units[target].MaxHp, Prototype.FirstAidHp) : 0;
+                Amount = firstAid ? Math.Min(units[target].MaxHp, Prototype.FirstAidHp + power) : 0;
                 Remaining = hp + Amount;
                 Breakdown = firstAid ? $"First aid  +{Amount} HP" : $"Brace  +{Prototype.BraceAc} AC until next turn";
                 return;
@@ -187,7 +195,7 @@ namespace Guild.Simulation
             return Units[index].MaxHp;
         }
 
-        public static int Morale(Hero h) => h[Ability.Charisma].Modifier > 0 ? Prototype.RallyBonus : 0;
+        public static int Morale(Hero h) => h.MoraleBonus;
 
         static int Power(Hero h)
         {

@@ -15,7 +15,8 @@ static partial class Checks
             CoinDisplay, HireTiming, DailyWork, LockedWages, FullWeek,
             NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity,
             Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison,
-            BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes, FormationContinuity, CampResources
+            BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes, FormationContinuity, CampResources,
+            HabitChecks, PerkChecks, CharacterContinuity
         })
         {
             try { test(); }
@@ -186,8 +187,9 @@ static partial class Checks
                     if (g.Plan(h.Id,i)==Activity.Idle && (!sleep || i%4!=3))
                         g.Assign(h.Id,i,Prototype.Routine(h.Role).Training);
             for(int i=0;i<28;i++) g.Step();
-            Require(g.Copper==(sleep ? 154 : 149) && g.Heroes.Sum(h=>h.Skill)==(sleep ? 1156 : 1108) &&
-                g.Ledger.Count(e=>e.Reason==Change.Overworked)==(sleep ? 0 : 45),"Sleep protects pay and training");
+            Require(g.Copper==(sleep ? 154 : 149) && g.Heroes.Sum(h=>h.Skill)==(sleep ? 1200 : 1152) &&
+                g.Ledger.Count(e=>e.Reason==Change.Overworked)==(sleep ? 0 : 45),
+                $"Sleep protects pay and training (camp {sleep}, skill {g.Heroes.Sum(h=>h.Skill)})");
         }
     }
 
@@ -461,13 +463,14 @@ static partial class Checks
             var drill = g.Ledger.Single(e => e.Block == 1 && e.HeroId == hero.Id);
             Require(work.Activity == job && work.Copper == pay && hero.Earned == pay &&
                 work.Progress == 2 && work.Skill == 0 && work.Drills == 0, $"{role} pay and progress");
-            Require(drill.Activity == practice && drill.Copper == 0 && drill.Progress == 8 &&
-                drill.Drills == 8 && drill.Skill == 16 && hero.Skill == drill.Skill, $"{role} practice");
-            Require(hero[focus].Progress == (role == Role.Fighter ? 145 : 10) &&
+            int expected = role == Role.Cleric ? 10 : 8;
+            Require(drill.Activity == practice && drill.Copper == 0 && drill.Progress == expected &&
+                drill.Drills == expected && drill.Skill == expected*2 && hero.Skill == drill.Skill, $"{role} practice");
+            Require(hero[focus].Progress == (role == Role.Fighter ? 145 : expected+2) &&
                 Enum.GetValues<Ability>().Where(a => a != focus).All(a => hero[a].Progress == 0),
                 $"{role} improves only {focus}");
             Require(work.Text.Contains(Prototype.StatLabel(focus)) && drill.Text.Contains(Prototype.StatLabel(focus)) &&
-                report.Contains($"{hero.Name}  {focus}") && report.Contains($"{Prototype.Label(practice)} +16"),
+                report.Contains($"{hero.Name}  {focus}") && report.Contains($"{Prototype.Label(practice)} +{expected*2}"),
                 $"{role} report and ledger show the actual gains");
         }
     }
@@ -616,19 +619,24 @@ static partial class Checks
                 trial.Assign(hero.Id,start+1,training);
                 int before = trial.Copper - trial.Arrears;
                 trial.Step();
+                int drills = hero.Role == Role.Wizard || hero.Role == Role.Barbarian ? 6 : 8;
+                if (training == hero.Interest) drills += 2;
+                if (hero.Morale <= Prototype.LowMorale) drills -= 2;
+                var estimate = Prototype.Preview(hero, training, 100);
                 trial.Step();
                 Require(trial.Copper - trial.Arrears == before + Prototype.Pay(job), $"Available {job} shift");
                 bool specialist = hero.Role == role;
                 var paid = trial.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == job);
                 var practice = trial.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == training);
                 Require(paid.Progress == (specialist ? 2 : 1) && paid.Copper == Prototype.Pay(job) &&
-                    paid.Skill == 0 && practice.Copper == 0 && practice.Progress == 8 &&
-                    practice.Skill == (specialist ? 16 : 12) && hero.SkillFor(training) == practice.Skill,
+                    paid.Skill == 0 && practice.Copper == 0 && practice.Progress == drills &&
+                    practice.Skill == (specialist ? drills*2 : drills*3/2) && hero.SkillFor(training) == practice.Skill,
                     $"{hero.Role} benefits from {job} and {training}");
                 Require(Prototype.Preview(hero, job) == (paid.Progress, 0) &&
-                    Prototype.Preview(hero, training, 100) == (practice.Progress, practice.Skill) &&
+                    estimate.progress == drills + (hero.Role == Role.Wizard || hero.Role == Role.Barbarian ? 2 : 0) &&
+                    estimate.skill == (specialist ? estimate.progress*2 : estimate.progress*3/2) &&
                     paid.Text.Contains(Prototype.StatLabel(focus)) && practice.Text.Contains(Prototype.StatLabel(focus)),
-                    $"Default gains match public previews and ledger for {hero.Role} in {job} and {training}");
+                    $"Public previews omit private effort, ledger reflects gains for {hero.Role} in {job} and {training}");
                 foreach (var attribute in Enum.GetValues<Ability>())
                 {
                     int opening = hero.Id == Prototype.FighterId && attribute == Ability.Strength
@@ -671,16 +679,16 @@ static partial class Checks
         foreach (var activity in new[] { Activity.Shields, Activity.Archery, Activity.Endurance, Activity.Shields })
         {
             g.Assign(hire.Id, g.Block, activity);
-            Require(Prototype.Preview(hire, activity) == Prototype.Preview(g.Heroes[0], activity, hire.Fatigue.Efficiency(activity)),
-                "Planner previews never reveal the prospect's drill pattern");
+            Require(Prototype.Preview(hire, activity).progress == (activity == Activity.Shields ? 10 : 8),
+                "Planner previews include the visible ambition but never reveal the prospect's drill pattern");
             g.Step();
             g.Step(); // Rest between sessions to isolate the learner sequence.
         }
         Require(g.Ledger.Where(e => e.HeroId == hire.Id && e.Drills > 0).Select(e => e.Drills)
-            .SequenceEqual(new[] { 7, 7, 7, 2 }), "Each practice has an independent session sequence");
-        Require(hire.SessionsFor(Activity.Shields) == 2 && hire.SkillFor(Activity.Shields) == 27 &&
+            .SequenceEqual(new[] { 9, 7, 7, 4 }), "Each practice has an independent session sequence");
+        Require(hire.SessionsFor(Activity.Shields) == 2 && hire.SkillFor(Activity.Shields) == 39 &&
             hire.SkillFor(Activity.Archery) == 15 && hire.SkillFor(Activity.Endurance) == 21 &&
-            hire.Skill == 63 && g.Heroes[0].SkillFor(Activity.Shields) == starterShields, "Separate subjects and same-class learners");
+            hire.Skill == 75 && g.Heroes[0].SkillFor(Activity.Shields) == starterShields, "Separate subjects and same-class learners");
     }
 
     static void MissedPractice()

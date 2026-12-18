@@ -13,7 +13,13 @@
 - Basic attacks and cantrips are unlimited. Strong spells and martial abilities have limited uses that return at camp.
 - Equal-level mercenaries have the same class skills and follow the same rules. Vary composition, levels and starting positions to tune the opening.
 
-## Results in the Hex player
+## Heroes with Character · G84
+
+Personality breaks ties between equally useful attack positions. Repeated rescues can make a hero stay closer to help. The guild still sets all policies before departure. Level 2 mercenaries draw one perk from their own class.
+
+The Characters player repeated the opening trial below with the same orders and two independent seed ranges. The combined win rates over 20,000 trips per posting were 73.615% for Broken Wall, 34.625% for Split Patrol and 12.085% for Crossfire. These measure the opening party. They do not establish the value of later perk combinations or the profitability of repeat trips.
+
+## Earlier results in the Hex player
 
 The Windows player’s simulation ran 10,000 encounters per posting with the original four at level 1, rested at dawn. Orders were Balanced, Class instinct, Protect Casters and withdrawal with one left. The second sample uses a separate range of seeds. Reproduce both with `dotnet run --project Week -- encounters`.
 

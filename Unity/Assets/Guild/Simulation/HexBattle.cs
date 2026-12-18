@@ -10,6 +10,7 @@ namespace Guild.Simulation
         public string Reason { get; } = "";
         public int Cost { get; }
         public bool Rescue { get; }
+        public bool PersonalChoice { get; internal set; }
         public IReadOnlyList<Hex> Path { get; } = Array.Empty<Hex>();
         public IReadOnlyList<Hex> Area { get; } = Array.Empty<Hex>();
         internal int RescueWindow { get; set; }
@@ -77,6 +78,7 @@ namespace Guild.Simulation
                 names.RemoveAt(name);
                 foe.Level=Prototype.MercenaryLevel(i);
                 foe.Charges=foe.MaxCharges;
+                if (foe.Level>1) foe.ownedPerks.Add(Perks.Draw(foe,seed)[0]);
                 band[i]=foe;
             }
             return band;
@@ -84,15 +86,20 @@ namespace Guild.Simulation
 
         public static Battle Resolve(Hero[] party,Priority[] priorities,Stance stance,Retreat retreat,
             int seed,Posting mission,Formation formation)
+            => Resolve(party,priorities,stance,retreat,seed,mission,formation,false);
+
+        public static Battle Resolve(Hero[] party,Priority[] priorities,Stance stance,Retreat retreat,
+            int seed,Posting mission,Formation formation,bool legacyHex)
         {
             if (party==null || party.Length!=4 || priorities==null || priorities.Length!=4)
                 throw new ArgumentException("Expected four heroes and their priorities.");
-            return new Skirmish(party,priorities,stance,seed,mission,formation).Fight(retreat);
+            return new Skirmish(party,priorities,stance,seed,mission,formation,legacyHex).Fight(retreat);
         }
 
         sealed class Skirmish
         {
             readonly Posting mission;
+            readonly bool legacy;
             readonly Priority[] priorities;
             readonly HexField map;
             readonly BattleDice dice;
@@ -105,9 +112,10 @@ namespace Guild.Simulation
             int tick, round, actor, reachable;
             int activeGuild=4, activeMercs;
 
-            public Skirmish(Hero[] party,Priority[] priorities,Stance stance,int seed,Posting mission,Formation formation)
+            public Skirmish(Hero[] party,Priority[] priorities,Stance stance,int seed,Posting mission,Formation formation,bool legacy)
             {
                 this.mission=mission;
+                this.legacy=legacy;
                 this.priorities=priorities;
                 map=HexField.For(mission);
                 dice=new BattleDice(seed ^ 0x57B14831);
@@ -124,7 +132,7 @@ namespace Guild.Simulation
                 for (int i=0;i<n;i++)
                 {
                     var unit=units[i]=new Combatant(i<4 ? party[i] : foes[i-4],
-                        i<4 ? stance : Stance.Balanced,dice.Roll(20));
+                        i<4 ? stance : Stance.Balanced,dice.Roll(20),legacy);
                     hp[i]=unit.MaxHp;
                     charges[i]=unit.Charges;
                     order[i]=i;
@@ -260,10 +268,25 @@ namespace Guild.Simulation
                 return path;
             }
 
+            // Personality can only break an exact tie between attacking positions
+            // against the same foe. Neither target priorities nor rescues change.
+            int CompanyDistance(int tile,bool healerOnly=false)
+            {
+                int nearest=int.MaxValue;
+                for (int i=0;i<4;i++)
+                {
+                    if (i==actor || hp[i]<=0) continue;
+                    if (healerOnly && (units[i].Role!=Role.Cleric || charges[i]==0)) continue;
+                    nearest=Math.Min(nearest,map.Distance[tile,pos[i]]);
+                }
+                return nearest;
+            }
+
             // A standing policy biases target choice. Rescue takes precedence
             // while the patient still has a seat in this initiative cycle.
-            (int target,int end,bool heal) Plan()
+            (int target,int end,bool heal,string choice) Plan()
             {
+                string choice=null;
                 var unit=units[actor];
                 int range=Prototype.Range(unit.Role);
                 bool medic=unit.Role==Role.Cleric && charges[actor]>0;
@@ -293,13 +316,28 @@ namespace Guild.Simulation
                             if (map.Sheltered[tile]) score+=4;
                             if (d==1 && !ally) score-=4;
                         }
-                        if (score<=best) continue;
+                        if (score<best) continue;
+                        if (score==best)
+                        {
+                            if (legacy || actor>=4 || ally || target!=j) continue;
+                            int before=CompanyDistance(end), after=CompanyDistance(tile);
+                            if (unit.Watchful && before==after)
+                            {
+                                before=CompanyDistance(end,true);
+                                after=CompanyDistance(tile,true);
+                            }
+                            bool venture=unit.Bold && !unit.Watchful;
+                            if (venture ? after<=before : after>=before) continue;
+                            choice=venture ? "Broke from the group to strike" :
+                                unit.Watchful ? "Kept closer to help this time" : "Stayed near a companion";
+                        }
+                        else choice=null;
                         target=j;
                         best=score;
                         end=tile;
                     }
                 }
-                return target<0 ? (-1,Approach(range),false) : (target,end,Friend(target));
+                return target<0 ? (-1,Approach(range),false,null) : (target,end,Friend(target),choice);
             }
 
             bool Nearby(int source,int target)
@@ -333,7 +371,7 @@ namespace Guild.Simulation
             {
                 ward[actor]=0;
                 Explore();
-                var (target,end,heal)=Plan();
+                var (target,end,heal,choice)=Plan();
                 bool brace=target<0;
                 if (brace) target=actor;
                 Hex[] path=Move(end);
@@ -343,6 +381,10 @@ namespace Guild.Simulation
                 int skillIndex=brace ? 0 : Choose(target,heal,flank);
                 var skill=Skills(role)[skillIndex];
                 int power=skillIndex==4 ? Prototype.MasterDamage : skillIndex==3 ? Prototype.VeteranDamage : 0;
+                if (!brace)
+                    foreach (var perk in unit.Talents)
+                        power+=Perks.Power(perk,heal,hp[target]==0,skill.Cost>0,flank,map.Distance[end,pos[target]],
+                            hp[actor]*2<=unit.MaxHp,hp[target]*2<=units[target].MaxHp);
                 bool burst=skillIndex==4 && role!=Role.Rogue ||
                     skillIndex>=3 && (role==Role.Cleric || role==Role.Wizard || role==Role.Fighter);
                 bool shelter=map.Sheltered[pos[target]] && map.Distance[end,pos[target]]>1;
@@ -361,16 +403,17 @@ namespace Guild.Simulation
                     units[target].Mental ? "Threaten the spellcaster" :
                     skillIndex==2 ? "Press the attack" : "Strike a reachable foe";
                 var action=new BattleTurn(round,actor,target,units,hp[target],heal,rallied,edge,defense,dice,
-                    skill,reason,path,burst ? Footprint(role==Role.Fighter ? actor : target) : null,brace,power);
+                    skill,choice ?? reason,path,burst ? Footprint(role==Role.Fighter ? actor : target) : null,brace,power)
+                    { PersonalChoice=choice!=null };
                 turns.Add(action);
                 charges[actor]-=action.Cost;
                 if (brace) { ward[actor]=Prototype.BraceAc; return; }
                 if (role==Role.Fighter && skillIndex>=2)
                 {
-                    ward[actor]=Prototype.GuardAc;
+                    ward[actor]=Prototype.GuardAc+(unit.Has(Perk.Sentinel) ? Prototype.PerkWard : 0);
                     if (burst)
                         for (int i=0;i<units.Length;i++)
-                            if (Friend(i) && Reach(end,i,1)) ward[i]=Prototype.GuardAc;
+                            if (Friend(i) && Reach(end,i,1)) ward[i]=ward[actor];
                 }
                 if (action.Rescue)
                 {
@@ -391,7 +434,8 @@ namespace Guild.Simulation
                     if (burst && role!=Role.Fighter ? !action.Area.Contains(map.Tiles[pos[i]]) : i!=target) continue;
                     if (Friend(i))
                     {
-                        if (burst && (role==Role.Cleric || role==Role.Fighter)) ward[i]=Prototype.WardAc;
+                        if (burst && role==Role.Cleric)
+                            ward[i]=Prototype.WardAc+(unit.Has(Perk.Shelter) ? Prototype.PerkWard : 0);
                     }
                     else
                     {

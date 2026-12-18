@@ -57,10 +57,11 @@ public sealed partial class GuildBoard
         Rule(x,273,453);
         Text(x,284,453,21,"ESTIMATED POTENTIAL",13,Oxblood,true);
         Text(x,306,453,27,candidate.Estimate,17,Ink,true);
-        Text(x,341,453,21,"AMBITION",13,Oxblood,true);
-        Text(x,364,453,45,candidate.Ambition,16,Ink,false,TextAnchor.UpperLeft,true);
-        Text(x,407,453,21,"SCOUT’S NOTES",13,Oxblood,true);
-        Text(x,431,453,71,candidate.Observation,16,Ink,false,TextAnchor.UpperLeft,true);
+        Text(x,334,453,21,"AMBITION",13,Oxblood,true);
+        Text(x,354,453,24,candidate.Ambition,16,Ink);
+        Text(x,383,453,21,"SCOUT’S FIRST IMPRESSION",13,Oxblood,true);
+        Text(x,406,453,43,candidate.Impression,16,Ink,false,TextAnchor.UpperLeft,true);
+        Text(x,453,453,48,candidate.Observation,15,Sepia,false,TextAnchor.UpperLeft,true);
         MenuLabel(x,504,453,30,Game.HiredId==null ? $"Hiring budget   {Coins.Format(Game.AvailableCopper)}" :
             "Original scouting report",15,Sepia);
         var action=new Rect(x,545,453,40);

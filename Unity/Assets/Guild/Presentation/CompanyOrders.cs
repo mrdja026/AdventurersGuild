@@ -94,7 +94,9 @@ public sealed partial class GuildBoard
             if (i == selected && mark != OrderMark.None)
                 Fill(new Rect(name.x, name.y, 4, name.height), OrderInk(mark));
             OrderLabel(new Rect(139, name.center.y - 21, 128, 23), hero.Name, Ink);
-            Text(139, name.center.y, 128, 20, hero.Role.ToString(), 13, Sepia);
+            bool offer = HasChoice(hero);
+            Text(139, name.center.y, 128, 20, hero.Role + (offer ? " · New perk" : ""), 13,
+                offer ? Oxblood : Sepia, offer);
             for (int t = 0; t < 4; t++)
             {
                 int slot = day * 4 + t;
@@ -159,7 +161,7 @@ public sealed partial class GuildBoard
                 task = e.Activity;
                 gross += e.Copper;
                 if (e.Copper > 0) note += "   " + Coins.Signed(e.Copper);
-                if (e.Skill > 0) note += $"   +{e.Skill} skill";
+                if (e.Drills > 0) note = $"{e.Drills} drills  ·  +{e.Skill} skill";
                 break;
             }
             if (Hit(rect, new Color32(230, 218, 192, 255))) return true;
@@ -169,7 +171,7 @@ public sealed partial class GuildBoard
             gross += shift.Pay;
             note = underway ? "Underway" : shift.Reason != Change.None ? OrderIssue(shift) :
                 shift.Pay > 0 ? Coins.Signed(shift.Pay) : Prototype.IsTraining(task) ?
-                $"+{Prototype.Preview(hero, task, shift.Efficiency).skill} skill" : slot % 4 == 3 ? "Full recovery" : "Recover";
+                $"Est. +{Prototype.Preview(hero, task, shift.Efficiency).skill} skill" : slot % 4 == 3 ? "Full recovery" : "Recover";
             if (shift.Efficiency < 100) note += $"   ·   {shift.Efficiency}%";
             if (OrderCell(rect, shift, index == selected && slot == bookSlot)) return true;
         }

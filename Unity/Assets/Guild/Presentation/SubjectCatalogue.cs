@@ -104,7 +104,7 @@ public sealed partial class GuildBoard
         Text(x + 4, y - 26, 154, 25, heading, 12, Oxblood, true);
         Text(x + 161, y - 26, 113, 25, training ? "ABILITY" : "SPONSOR", 12, Sepia, true);
         Text(x + 261, y - 26, 70, 25, training ? "SKILL" : "POSTED", 12, Sepia, true, TextAnchor.MiddleRight);
-        Text(x + 335, y - 26, 109, 25, training ? "GAIN" : "PAY", 12, Sepia, true, TextAnchor.MiddleRight);
+        Text(x + 335, y - 26, 109, 25, training ? "EST. GAIN" : "PAY", 12, Sepia, true, TextAnchor.MiddleRight);
         var entries = training ? Prototype.Trainings : Prototype.Works;
         var mark = CurrentOrderMark;
         int row = 0;
@@ -136,7 +136,9 @@ public sealed partial class GuildBoard
                 active ? Gold : result.Reason == Change.None ? Malachite : Oxblood, true, TextAnchor.MiddleRight);
         }
         Diamond(x + 8, y + height * row + 10, 6, Oxblood);
-        Text(x + 20, y + height * row, 328, 21, $"{hero.Role} specialty", 13, Sepia, true);
+        Text(x + 20, y + height * row, 190, 21, $"{hero.Role} specialty", 13, Sepia, true);
+        if (training) Text(x + 210, y + height * row, 234, 21, "Interest   ·   "+Prototype.Label(hero.Interest),
+            13, Malachite, true, TextAnchor.MiddleRight);
         return null;
     }
 
@@ -163,7 +165,8 @@ public sealed partial class GuildBoard
             if (BookButton(new Rect(599, 547, 453, 37), "Keep current block")) choosingBlock = false;
             return;
         }
-        MenuLabel(599, 201, 453, 19, $"{Prototype.Specialist(task)} specialty     ·     {Prototype.Focus(task)}", 15, Oxblood);
+        string match = hero.Interest == task ? "     ·     Personal interest" : "";
+        MenuLabel(599, 201, 453, 19, $"{Prototype.Specialist(task)} specialty     ·     {Prototype.Focus(task)}{match}", 15, Oxblood);
         ScriptTitle(599, 221, 453, 39, Prototype.Label(task), 27);
         if (training) TrainingDetail(hero, task);
         else WorkDetail(task);
@@ -174,6 +177,11 @@ public sealed partial class GuildBoard
             BeginOrder(selected, bookSlot, task);
     }
 
+    // The ledger is append-only. Revisit its tail only after another session
+    // of this subject, or when browsing a different hero or subject.
+    (Hero hero, Activity task, int sessions) lastPractice;
+    int lastDrills;
+
     void TrainingDetail(Hero hero, Activity task)
     {
         int skill = hero.SkillFor(task);
@@ -181,6 +189,21 @@ public sealed partial class GuildBoard
         DrawPortrait(new Rect(762, 253, 126, 126), hero, trainingSubject);
         MenuLabel(603, 287, 159, 22, "Current skill", 15, Sepia);
         ScriptTitle(603, 310, 159, 36, skill.ToString(), 24);
+        int sessions=hero.SessionsFor(task);
+        if (sessions>0 && lastPractice!=(hero,task,sessions))
+        {
+            lastPractice=(hero,task,sessions);
+            lastDrills=0;
+            for (int i=Game.Ledger.Count-1;i>=0;i--)
+            {
+                var e=Game.Ledger[i];
+                if (e.HeroId!=hero.Id || e.Activity!=task || e.Drills==0) continue;
+                lastDrills=e.Drills;
+                break;
+            }
+        }
+        if (sessions>0 && lastDrills>0)
+            MenuLabel(603,346,159,24,$"Last time · {lastDrills} drills",14,Malachite);
         MenuLabel(889, 287, 159, 22, "Ability score", 15, Sepia);
         ScriptTitle(889, 310, 159, 36, $"{focus}   {hero[Prototype.Focus(task)].Score}", 21);
         var (seller, tool) = Stock(task);

@@ -40,6 +40,7 @@ public sealed partial class GuildBoard
         if (compass) Destroy(compass);
         if (die) Destroy(die);
         if (escutcheon) Destroy(escutcheon);
+        if (riverPlate) Destroy(riverPlate);
     }
 
     void DrawPortrait(Rect frame, Hero hero, Activity pose)
@@ -57,14 +58,26 @@ public sealed partial class GuildBoard
     void HeroSpread()
     {
         var hero = Game.Heroes[selected];
-        string rank = selected < Game.ActiveSlots ? "Active party" : "Reserve";
+        bool inParty = false;
+        foreach (string id in Game.Party) if (id == hero.Id) inParty = true;
+        string rank = inParty ? "Active party" : "Reserve";
         var drill = Prototype.Routine(hero.Role).Training;
         Rule(78, 154, 103);
         ScriptTitle(181, 131, 227, 44, hero.Name, 36);
         Rule(408, 154, 103);
         string subtitle = $"Lv {hero.Level}   {hero.Role}    ·    {rank}" + (showDrill ? $"    ·    {Prototype.Label(drill)} preview" : "");
         Text(68, 174, 453, 24, subtitle, 17, Sepia, true, TextAnchor.MiddleCenter);
+        HeroNames();
+        if (lifePage != LifePage.Scores)
+        {
+            LifeSpread(hero);
+            return;
+        }
         DrawPortrait(new Rect(139, 197, 310, 310), hero, showDrill ? drill : Activity.Idle);
+        if (BookButton(new Rect(411, 424, 110, 34), "Chronicle", true)) OpenLife(LifePage.Chronicle);
+        if (BookButton(new Rect(411, 382, 110, 34), HasChoice(hero) ? "New perk" : "Perks", HasChoice(hero)))
+            OpenLife(LifePage.Perks);
+        if (BookButton(new Rect(68, 382, 110, 34), "Mentor")) OpenLife(LifePage.Mentors);
         if (BookButton(new Rect(68, 424, 110, 34), "Abilities", true)) OpenSkillBook(selected);
         if (BookButton(new Rect(68, 466, 110, 32), "Follow")) FollowMember();
         if (BookButton(new Rect(411, 466, 110, 32), showDrill ? "Stand" : "Show drill")) showDrill = !showDrill;
@@ -75,18 +88,6 @@ public sealed partial class GuildBoard
         Diamond(294, 526, 6, PageTrim);
         Text(307, 513, 214, 26, $"Mind   {mind}   {Fatigue.Condition(mind)}", 16,
             mind >= Prototype.Tired ? Oxblood : Fern);
-        Fill(new Rect(68, 545, 453, 1), PageTrim);
-        float width = 453f / Game.Heroes.Count;
-        for (int i = 0; i < Game.Heroes.Count; i++)
-        {
-            var r = new Rect(69 + i * width, 552, width - 2, 34);
-            bool active = i == selected;
-            bool click = active || r.Contains(Event.current.mousePosition)
-                ? Hit(r, active ? Oxblood : Sage)
-                : GUI.Button(r, GUIContent.none, GUIStyle.none);
-            Text(r.x, r.y, r.width, r.height, Game.Heroes[i].Name, 16, active ? Paper : Ink, true, TextAnchor.MiddleCenter);
-            if (click) PickMember(i);
-        }
 
         BookHeading(599, "SCORE    /    MODIFIER    /    PROGRESS", "Ability scores");
         if (die && Event.current.type == EventType.Repaint)
@@ -108,6 +109,7 @@ public sealed partial class GuildBoard
             MenuLabel(x+4,y+83,136,20,full ? "MAX" : $"{stat.Progress} / {stat.Threshold}",13,Sepia);
         }
         Text(599, 425, 453, 25, "CLASS SPECIALTIES", 13, Sepia, true);
+        Text(753, 425, 299, 25, "Interest   ·   "+Prototype.Label(hero.Interest), 14, Malachite, true, TextAnchor.MiddleRight);
         int column = 0;
         foreach (var subject in Prototype.Trainings)
         {

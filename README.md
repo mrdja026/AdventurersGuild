@@ -1,6 +1,13 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Hex/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Quest`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Characters/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Hex`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+
+### Heroes with Character
+
+1. Open **Heroes → Mira → Chronicle**. Her interest is Warding. Practising it builds her skill and Intelligence. **Training** shows her last drill count. Future gains are estimates.
+2. Choose **Mentorship** and pair Mira with Iva. Schedule them for the same practice on several days or send them on expeditions together. A good mentor can help an apprentice build habits that last after they part.
+3. Read the **Battle journal** for choices during combat. After the party returns, check each hero’s illustrated chronicle. Follow a name to see the other side of a rescue. A friendship is a link in the book and gives no combat bonus.
+4. At levels 2 and 3, use **Choose perk** on the return report or open **Heroes → Perks** at home. Choose one of three random class perks and seal it. An unclaimed choice waits for you. Class abilities and spells still unlock automatically.
 
 ### Send the first expedition
 
@@ -62,7 +69,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 - Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- The Hex build reads versions 1–3 and writes version 4. A trip sealed in version 3 keeps its old combat rules through the return report. The next trip uses hexes. Older builds cannot read version 4. Keep a copy if you plan to switch back.
+- Characters reads versions 1–5 and writes version 5. Trips sealed in versions 3 and 4 keep their earlier combat rules through the return report. Existing heroes get any outstanding perk choices at home. **Back up your save before switching builds** if you plan to return to an older player. Older players cannot read version 5.
 
 ### Try both hires
 

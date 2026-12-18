@@ -114,11 +114,11 @@ namespace Guild.Simulation
         internal static IReadOnlyList<Candidate> Riverside { get; } = Array.AsReadOnly(new[]
         {
             new Candidate(SteadyId, "Rada", Role.Fighter, CopperPerGold, "Steady",
-                "Earn a place in the town guard.",
+                "Improve endurance for the town guard.",
                 "She finished every yard shift this month. Her shield work was sound, even after a long day.",
                 16, 11, 15, 10, 12, 9),
             new Candidate(ProspectId, "Dara", Role.Fighter, 150, "High, limited evidence",
-                "Hold the line for a wounded ally.",
+                "Master shield drills to protect a wounded ally.",
                 "She learned the shield turn in two tries. I saw her leave early at the next practice.",
                 14, 15, 13, 12, 9, 13)
         });
@@ -129,6 +129,7 @@ namespace Guild.Simulation
         {
             SteadyId => (9, 1),
             ProspectId => (ProspectDrills[session % ProspectDrills.Length], 3),
+            "mira" or "bora" => (Drills - 2, SkillPerDrill),
             _ => (Drills, SkillPerDrill)
         };
 
@@ -144,6 +145,7 @@ namespace Guild.Simulation
             bool specialist = hero.Role == subject.specialist;
             if (!subject.training) return (specialist ? WorkGain : OtherWorkGain, 0);
             var (drills, rate) = preview ? (Drills, SkillPerDrill) : Practice(hero.Id, hero.SessionsFor(activity));
+            drills = PracticeEffort(hero, activity, drills, preview);
             drills = Math.Max(1, drills * efficiency / 100);
             int skill = drills * rate;
             if (!specialist) skill = skill * OtherSkillPercent / 100;

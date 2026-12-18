@@ -43,7 +43,13 @@ You run a fantasy guild from behind the scenes. Hire an unusually gifted fighter
 | Motivation | Hidden traits such as laziness or low determination can undermine promise. | The player sees outcomes. No trait name, hidden score or diagnostic tooltip appears. |
 | Morale | Provides bonuses to the adventurer. | Show the active bonus and its effect. |
 
-### Proposed way to make hidden traits fair
+### Playable character evidence · G71–G78, G80
+
+Read a recruit’s first impression and observe their choices. A hero favors one skill. Matching practice adds effort to the session, developing both skill and attribute. The roster and training pages report completed drills. The illustrated chronicle records memorable choices, rescues, learning and level gains. Follow a person’s name to their page. The current trial pairs two unlinked friends after a rescue. This note has no mechanical effect.
+
+Morale carries across days. Favorite practice, victories and rescues can lift it. Defeats and overdue personal pay can bring it down. High morale helps attack rolls when a majority of the company stands. Low morale reduces training effort and leaves ordinary rolls at base value.
+
+### Example of hidden effort
 
 Separate the rate of learning from time spent practising. A gifted recruit can learn quickly during focused practice yet finish fewer drills. Show completed drills across comparable sessions. Exclude missed sessions due to travel and injury from this comparison. Section 13 covers mentoring. Q04 covers tuning.
 
@@ -172,7 +178,7 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 
 **Confirmed.** Adventurers keep traditional classes. Adventuring earns experience. At each level the player chooses one of three class perks. Training improves skills and relevant attributes. Meaningful expedition attempts also develop attributes, even on failure. Paid jobs give a smaller gain. Ambitions influence training, morale grants bonuses and potential shapes how someone develops.
 
-**Playable progression · G67.** The current trial covers levels 1–3. Every returning party member earns XP. Class powers unlock automatically. Perk choices at home remain a separate future feature.
+**Playable progression · G67, G79–G82.** The trial covers levels 1–3. Every returning party member earns XP. Class powers unlock automatically. At home the manager chooses one of three random class perks at each of levels 2 and 3. Each class has five trial perks. Choices are distinct and exclude owned perks. Declined options may reappear. The seed, hero identity and prior choices reproduce pending draws on reload. See [the playable catalogue](../Unity/Assets/Guild/Simulation/Perks.cs).
 
 ### Example Fighter level-up
 
@@ -182,7 +188,7 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 | Cover | Intercept a strike aimed at an adjacent ally. | Protect a fragile party member. |
 | Rally | When an ally falls low, grant a brief defensive bonus. | Help a group survive without immediate healing. |
 
-**Proposed progression rule.** Generate the three offers once, save them and let the guild manager choose at home after the expedition returns. A later level joins the queue. An extra attack cannot recursively trigger itself. Keep a pool of ordinary class perks available to every recruit. Exceptional talents can broaden choices without capping anyone’s progress.
+**Combat personality · G71–G73.** Once the guild seals its policies, heroes act autonomously. In this trial a tie between equally useful attacking positions against the same target lets a hero venture farther or stay close to companions. After repeated rescues the hero learns to keep help within reach. Rescues and retreat policy retain precedence.
 
 ### What defeat changes
 
@@ -316,7 +322,11 @@ Keep a permanent integer base score and a progress balance per ability. Raise th
 
 **Confirmed.** Hidden determination affects effort in context. Ambition, morale and practice partners matter. Shared expeditions and paired practice with a high-determination party mentor can build lasting habits. Simply sharing a roster does nothing. The mentor changes behavior while the recruit keeps their natural potential.
 
-### Proposed practice calculation
+### Playable mentorship · G74–G77
+
+Assign a mentor to an apprentice on the hero page. The actual practice must match or both must face an expedition together. A successful apprenticeship permanently improves future solo effort and lets the former apprentice teach others. See [the trial tuning](../Unity/Assets/Guild/Simulation/Habits.cs). The number of days remains provisional.
+
+### Earlier illustrative practice calculation
 
 | Factor | Test effect | Design intent |
 | --- | --- | --- |

@@ -48,7 +48,10 @@
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
     "atlas": "/root/atlas — character and map review",
-    "demand": "/root/demand — Riverside employment research"
+    "demand": "/root/demand — Riverside employment research",
+    "hearth": "/root/hearth — effort, morale and mentorship",
+    "valor": "/root/valor — autonomous choices and class perks",
+    "illuminator": "/root/illuminator — illustrated personal chronicles and training reports"
   },
   "decisions": [
     {
@@ -106,22 +109,23 @@
     {
       "id": "G03",
       "topic": "Party mentor",
-      "status": "accepted",
+      "status": "implemented",
       "proposed_by": [
         "user"
       ],
       "decided_by": [
         "user"
       ],
-      "implemented_by": [],
+      "implemented_by": [
+        "hearth",
+        "illuminator"
+      ],
       "decision": "High-determination party mentors build lasting habits through shared expeditions and paired practice. Passive roster membership earns nothing.",
       "rationale": "Hidden effort can change independently of innate potential.",
       "resolve_with": "user",
       "evidence": [
-        "Owner's mentorship selection, 2026-12-18. GDD 13."
-      ],
-      "limitations": [
-        "Design record only. No gameplay code implemented."
+        "Owner's mentorship selection, 2026-12-18. GDD 13.",
+        "Habits.cs and HeroLife.cs. HabitChecks covers pairing, trips and passing on learned habits."
       ]
     },
     {
@@ -255,22 +259,23 @@
     {
       "id": "G10",
       "topic": "Hidden motivation",
-      "status": "accepted",
+      "status": "implemented",
       "proposed_by": [
         "user"
       ],
       "decided_by": [
         "user"
       ],
-      "implemented_by": [],
+      "implemented_by": [
+        "hearth",
+        "illuminator"
+      ],
       "decision": "Keep determination hidden. Effort responds to ambition, morale and practice partners. Potential does not impose a level cap.",
       "rationale": "Make development depend on context as well as talent.",
       "resolve_with": "user",
       "evidence": [
-        "Owner's hidden motivation request. GDD 02 and 13."
-      ],
-      "limitations": [
-        "Design record only. No gameplay code implemented."
+        "Owner's hidden motivation request. GDD 02 and 13.",
+        "Prototype.Gains and Habits.cs separate effort from rate. The training report shows drills."
       ]
     },
     {
@@ -1150,7 +1155,7 @@
       "topic": "Mindset and rolls",
       "decision": "Show morale bonuses and relevant fatigue penalties in the roll breakdown. Keep determination hidden and let it shape effort.",
       "rationale": "Explain results while preserving heroes’ private traits.",
-      "status": "accepted",
+      "status": "implemented",
       "proposed_by": [
         "lead",
         "user"
@@ -1158,10 +1163,15 @@
       "decided_by": [
         "user"
       ],
-      "implemented_by": [],
+      "implemented_by": [
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
       "resolve_with": "user",
       "evidence": [
-        "Owner interview 3, second answer. Complements G10 and G34. Magnitudes remain open."
+        "Owner interview 3, second answer. Complements G10 and G34. Magnitudes remain open.",
+        "Hero.MoraleBonus and BattleTurn.Breakdown. HabitChecks and battle tests passed."
       ]
     },
     {
@@ -1546,6 +1556,301 @@
         "/root/marshal agent_id 01a289f8-d800-79b2-81f1-f524daab14e7",
         "/root/stage agent_id 01a289f8-ede4-7421-b1f8-3f64c8768fbd",
         "/root/warden agent_id 01a289f9-03ba-76f1-b8c8-7d650578b5b3"
+      ]
+    },
+    {
+      "id": "G71",
+      "topic": "Personality in combat",
+      "decision": "Let personality sway close choices within the guild’s standing orders. A bold protector may pursue an enemy if the protected ally looks safe. Preserve G53.",
+      "rationale": "Heroes can express individuality while the guild can rely on their priorities.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "valor"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 1 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "HexBattle.cs breaks same-target position ties only. CharacterContinuity verifies observed choices."
+      ]
+    },
+    {
+      "id": "G72",
+      "topic": "Discovering personality",
+      "decision": "Scouts give first impressions. Record telling choices in the guild book over time. Keep determination hidden under G10.",
+      "rationale": "Let the manager infer character from evidence.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 2 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "RecruitmentBoard.cs shows impressions and HeroLife.cs records observed actions."
+      ]
+    },
+    {
+      "id": "G73",
+      "topic": "Core personality and habits",
+      "decision": "Keep a recognizable core personality. Let repeated experiences change habits and influence future decisions.",
+      "rationale": "A hero can learn from earlier choices while remaining recognizable.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "valor"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 3 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Chronicle.cs stores repeated rescues. HexBattle.cs applies learned caution in tied positions."
+      ]
+    },
+    {
+      "id": "G74",
+      "topic": "Ambition and practice",
+      "decision": "Each hero has an individual skill interest visible in the guild book. The manager schedules practice. Matching practice increases effort, accelerating both skill and related attribute progress.",
+      "rationale": "Ambition is a drive to improve. Extra healing practice builds both healing skill and Wisdom.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 4–6 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Habits.cs and SubjectCatalogue.cs. HabitChecks verifies extra skill and attribute growth."
+      ]
+    },
+    {
+      "id": "G75",
+      "topic": "Determination and visible work",
+      "decision": "For ordinary assigned training, heroes attend and less determined heroes generally complete fewer drills. Show completed work in the guild book.",
+      "rationale": "Recognize differences in effort between equally talented recruits while preserving G10.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 7 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Training reports in CompanyOrders.cs and SubjectCatalogue.cs show completed drills."
+      ]
+    },
+    {
+      "id": "G76",
+      "topic": "Personal morale",
+      "decision": "Track morale for each hero over days. Victories, rescues, defeats, progress in a favorite skill and unpaid wages all matter. Low morale reduces training effort and removes the high-morale roll bonus. Keep ordinary rolls at base value.",
+      "rationale": "Allow experiences at home and away to matter without adding another roll penalty after injury.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 8–9 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Habits.cs, Upkeep.cs, Battle.cs and HeroLife.cs. Wages, favorite practice, victories, defeats and rescues covered by HabitChecks."
+      ]
+    },
+    {
+      "id": "G77",
+      "topic": "Formal mentorship",
+      "decision": "Pair mentor and apprentice explicitly in the guild book. They must practice or adventure together under G03. Learned habits persist permanently and the apprentice can eventually mentor others.",
+      "rationale": "Give the manager a deliberate way to cultivate lasting habits across generations of recruits.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "illuminator",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 10–11 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Explicit pairing in HeroLife.cs, lasting habits in Habits.cs. Player and saved mid-shift tests passed."
+      ]
+    },
+    {
+      "id": "G78",
+      "topic": "Friendship in the folio",
+      "decision": "Represent friendship only as a note linking to the friend’s character page, for example Friend · Luka. No friendship modifiers or combat effects.",
+      "rationale": "Keep personal ties easy to follow in the book and separate from formal mentorship.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 12 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Reciprocal note and folio link verified by CharacterContinuity and CharacterCheck."
+      ]
+    },
+    {
+      "id": "G79",
+      "topic": "Random class perks",
+      "decision": "At level-up the manager picks one of three random perks from the hero’s own class. No weighting by history or personality. Different heroes can roll the same choices. Preserve automatic class abilities and spells under G61 and G65. Perks specialize their use.",
+      "rationale": "Allow two heroes to develop differently while retaining their class repertoire.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "valor",
+        "illuminator",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 13–15 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Perks.cs and HeroLife.cs. PerkChecks exercises all 30 combat effects and saved offers."
+      ]
+    },
+    {
+      "id": "G80",
+      "topic": "Personal chronicles",
+      "decision": "Give each hero a short illustrated chronicle of defining moments with dates and links to the people involved. Keep daily drill counts in training reports.",
+      "rationale": "Keep the history easy to browse while preserving evidence of training effort.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "illuminator",
+        "hearth"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 16 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Chronicle.cs and HeroLife.cs. Dated links, rescue stories and drill reports checked in player."
+      ]
+    },
+    {
+      "id": "G81",
+      "topic": "First character progression trial",
+      "decision": "Retain the provisional level 3 ceiling for this trial. Offer all six classes perk choices at levels 2 and 3.",
+      "rationale": "Assess how distinct heroes feel before extending their progression.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "valor",
+        "illuminator",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 17 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Answer 19 confirmed the design scope in G71–G82 and closed the interview. Implementation remains on hold. Specific perks and tuning are open.",
+        "PerkChecks covers two queued choices for all six classes in the level 3 trial."
+      ]
+    },
+    {
+      "id": "G82",
+      "topic": "Perk eligibility",
+      "decision": "Offer three distinct perks at each choice. Exclude owned perks. Previously declined perks remain eligible.",
+      "rationale": "Preserve random class draws and keep each option useful.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Heroes with character interview, owner answer 18 in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "PerkChecks covers distinct class offers, excluded picks and eligible declined perks."
+      ]
+    },
+    {
+      "id": "G84",
+      "topic": "Heroes with Character milestone",
+      "decision": "Implement G71–G82 with specialist agents. Keep builds and testing in the background and commit locally without pushing.",
+      "rationale": "Make individual heroes recognizable through training, choices and personal histories while preserving G53.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner implementation request in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Owner requested implementation after the design interview. See SCRATCHPAD, Heroes with Character. 49 checks in source and packaged simulation, both isolated player sizes, v3 and v4 migrations and 60,000 opening trials. Agent identifiers were available as task paths only."
       ]
     }
   ]

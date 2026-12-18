@@ -13,7 +13,8 @@ public sealed partial class GuildBoard
     bool turning, forward;
     float turnStarted, lastSample;
     bool refreshPaper;
-    int ChapterNumber => (int)chapter * 2 + (chapter==Chapter.Ledger && journal ? 1 : 0);
+    int ChapterNumber => (int)chapter * 2 + (chapter==Chapter.Ledger && journal ||
+        chapter==Chapter.Heroes && lifePage!=LifePage.Scores ? 1 : 0);
 
     // Let the ink arrive just behind the leading edge of a new page.
     float InkStart => BookTime + (BookMotion && spread!=NoSpread && spread!=ChapterNumber

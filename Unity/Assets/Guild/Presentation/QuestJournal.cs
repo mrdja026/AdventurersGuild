@@ -43,7 +43,16 @@ public sealed partial class GuildBoard
                 var hero = Member(id);
                 bool advanced = !Game.LegacyTrip && hero.Level > fight.Units[i].Level;
                 if (advanced) earned = "Reached level "+hero.Level;
-                Text(x,y,211,22,hero.Name+"   "+earned,14,advanced ? Malachite : Ink,true);
+                if (HasChoice(hero))
+                {
+                    if (BookButton(new Rect(x,y,204,21),$"{hero.Name}  ·  Lv {hero.Level}  ·  Choose perk  ›",true))
+                    {
+                        FollowLifeLink(id);
+                        OpenLife(LifePage.Perks);
+                        return;
+                    }
+                }
+                else Text(x,y,211,22,hero.Name+"   "+earned,14,advanced ? Malachite : Ink,true);
             }
             bool recovering = Game.Injured(Game.Party[0]);
             MenuLabel(68,501,453,22,recovering ? "The party needs a day at home to recover." :
