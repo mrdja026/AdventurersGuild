@@ -1399,6 +1399,82 @@
       "evidence": [
         "Owner interview 1A on knockouts. Rescue timing and limits remain open."
       ]
+    },
+    {
+      "id": "G63",
+      "topic": "Hex battlefield display",
+      "decision": "Keep the 3D clearing. Reveal subtle hexes during movement and highlight the actual path, cover and spell areas.",
+      "rationale": "Make spatial choices readable while keeping the miniature scene visible.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, first answer A. Design only."
+      ]
+    },
+    {
+      "id": "G64",
+      "topic": "Guild formation",
+      "decision": "Choose a formation at the guild. Heroes choose exact initial hexes and all subsequent movement autonomously.",
+      "rationale": "Give the guild influence over preparation while preserving G53.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, second answer A. Formation names remain examples."
+      ]
+    },
+    {
+      "id": "G65",
+      "topic": "Rest and ability resources",
+      "decision": "Automatically gain class abilities by level. Basic attacks and cantrips are unlimited. Powerful spells and martial abilities have limited uses restored at camp.",
+      "rationale": "Keep a full class repertoire available and let heroes budget their own reserves.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, third answer A. Counts and unlock levels remain open."
+      ]
+    },
+    {
+      "id": "G66",
+      "topic": "Equal class rules",
+      "decision": "At equal level, human mercenaries have the same skills and class rules as guild heroes. Tune opening difficulty through enemy lineups, levels and initial positions.",
+      "rationale": "Make preparation and visible encounter design determine difficulty.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 2, fourth answer A. Complements G55. /root/hex agent_id 01a28a0f-95c3-7eb1-98b6-2c7c20ba90fb reviewed the completed interview and proposed three setups in docs/planning/HEX-ENCOUNTERS.md."
+      ]
     }
   ]
 }

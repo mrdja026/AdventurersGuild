@@ -135,6 +135,8 @@ Keep ambience at natural pitch across game speeds. Limit repeated footsteps, axe
 
 ## 06. Autonomous encounters and d20 rolls
 
+**Next design · G59–G66.** Keep the 3D clearing. Show subtle hexes for movement, cover and spell areas. The guild picks a formation at home. Heroes place themselves and choose from their full level-appropriate repertoires. Basic attacks and cantrips are unlimited. Camp restores limited spells and martial powers. At zero HP, a teammate can attempt healing or first aid. Human mercenaries use the same class rules at equal level. Aim for about 75% wins for rested starters on Balanced through visible enemy composition, levels and positioning. Flag dangerous postings. See [the encounter study](planning/HEX-ENCOUNTERS.md) for options and measurements. These mechanics await implementation.
+
 **Confirmed design · G46–G53.** The player manages the guild. On expedition the player is strictly an observer. A posting starts with the four active heroes. At the guild, swap reserves, set a stance, individual priorities and a retreat policy. Remember those preferences between quests. Heroes at home follow their schedules.
 
 Once dispatched, the party selects its own actions, targets, abilities, reactions and retreats. Watch the full 3D battle at any point, read the journal or return to the guild. The game never prompts for a combat decision. Future changes to guild policies cannot alter a trip underway. Viewing a hero or a die roll has no effect on the outcome.
