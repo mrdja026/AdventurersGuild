@@ -1,13 +1,23 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Characters/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Hex`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Playtest01/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Characters`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+
+### Playtest 01 · F2
+
+Press **F2** at the title, from play or on the pause menu. Roster and battle changes run in memory. **F2** closes the panel and lets you play the trial. **Return to campaign** discards it. A red F2 ribbon marks test play. Sealed or traveling parties cannot be edited.
+
+- **Training pace** — Pick a level and **Standard array**, select the Cleric and try **Practice 7 days**. Compare completed drills, skill points, Wisdom and the remaining shared increases. Repeat practice temporarily schedules three daytime blocks and nightly rest. The weekly plan is restored afterward. Plan 1 day and Plan 7 days run the entire guild’s actual schedule. Clear all training resets practice totals and ability scores for everyone in the trial.
+- **Quick battle** — Choose a posting and use the current party or roll four of six heroes. New seed changes the next random roster. The direct fight fills pending perk choices automatically, handles travel and starts observation at the first turn. Use the normal board for custom orders.
+- **Campaign** — This tab controls real files. Clear campaign starts a new guild. Delete saves removes the local campaign, backup and temporary save. Both require confirmation. Settings remain intact.
+
+New campaigns start with class-specific standard arrays and randomized fantasy names. Names and starting values in the earlier examples below refer to the original roster. The current progression trial is described in [the design notes](docs/Guild-Game-Design.md#07-growth-defeat-and-recovery).
 
 ### Heroes with Character
 
 1. Open **Heroes → Mira → Chronicle**. Her interest is Warding. Practising it builds her skill and Intelligence. **Training** shows her last drill count. Future gains are estimates.
 2. Choose **Mentorship** and pair Mira with Iva. Schedule them for the same practice on several days or send them on expeditions together. A good mentor can help an apprentice build habits that last after they part.
 3. Read the **Battle journal** for choices during combat. After the party returns, check each hero’s illustrated chronicle. Follow a name to see the other side of a rescue. A friendship is a link in the book and gives no combat bonus.
-4. At levels 2 and 3, use **Choose perk** on the return report or open **Heroes → Perks** at home. Choose one of three random class perks and seal it. An unclaimed choice waits for you. Class abilities and spells still unlock automatically.
+4. At levels 2 through 5, use the perk link on the return report or open **Heroes → Perks** at home. Choose one of three random class perks and seal it. An unclaimed choice waits for you. Class abilities and spells still unlock automatically.
 
 ### Send the first expedition
 
@@ -16,7 +26,7 @@ Launch `Unity/Builds/Characters/GuildWeek.exe` with its supporting files in plac
 3. Choose **Watch party**. Use **Track action** to follow the current turn or **Slow** to study the rolls. The heroes decide how to fight and when to withdraw. **Esc** or **Quest board** returns to the journal. Visit the courtyard or manage the guild while the fight continues.
 4. Check the return report for earnings, missed orders, XP and attribute gains. After a loss the party needs four blocks of recovery at home. Advance those blocks from the report or leave the book and let time run. Try again with different standing orders.
 
-Open **Skills & spells** from the quest board or **Abilities** from a hero sheet. All six classes have a basic attack or cantrip, first aid and three powers unlocked through level 3. A full night of rest at home restores charges. Enemies use the same abilities at the same level. A downed hero can be rescued once per fight.
+Open **Skills & spells** from the quest board or **Abilities** from a hero sheet. All six classes have a basic attack or cantrip, first aid and five powers unlocked through level 5. A full night of rest at home restores charges. Enemies use the same abilities at the same level. A downed hero can be rescued once per fight.
 
 The [local preview](Unity/Builds/Hex/HexBattles.mp4) shows a complete Broken Wall trip and excerpts from the two harder variants. Hexes show the actual path and cover. Colored spell areas show which cells a power can affect. See [encounter results](docs/planning/HEX-ENCOUNTERS.md) for the measured odds with the starting party.
 
@@ -69,7 +79,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 - Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- Characters reads versions 1–5 and writes version 5. Trips sealed in versions 3 and 4 keep their earlier combat rules through the return report. Existing heroes get any outstanding perk choices at home. **Back up your save before switching builds** if you plan to return to an older player. Older players cannot read version 5.
+- Playtest 01 reads versions 1–6 and writes version 6. Older guilds retain their original heroes and earned scores. Existing XP can unlock levels 4 and 5 and their perk choices. **Back up your save before switching builds** if you plan to return to an older player. Older players cannot read version 6.
 
 ### Try both hires
 

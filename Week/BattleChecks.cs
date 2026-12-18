@@ -16,6 +16,48 @@ public static class BattleChecks
         Orders();
         Mercenaries();
         HexEncounters();
+        AdvancedEncounters();
+    }
+
+    static void AdvancedEncounters()
+    {
+        foreach (Role role in Enum.GetValues(typeof(Role)))
+        {
+            var skills=Battle.Skills(role);
+            Require(skills.Count==7 && skills.Skip(2).Select(s=>s.Level).SequenceEqual(new[]{1,2,3,4,5}) &&
+                skills.Select(s=>s.Name).Distinct().Count()==7,"Automatic class catalogue "+role);
+        }
+        for (int level=4;level<=5;level++)
+        {
+            var roster=GuildWeek.DevRoster(DevPreset.Standard,0,level).Heroes;
+            var used=new bool[roster.Count];
+            for (int seed=0;seed<48;seed++)
+            {
+                var party=Enumerable.Range(0,4).Select(i=>roster[(i+seed)%6]).ToArray();
+                var battle=Battle.Resolve(party,new Priority[4],Stance.Balanced,Retreat.Never,
+                    seed,Posting.Crossfire,Formation.ProtectCasters);
+                for (int n=0;n<battle.Turns.Count;n++)
+                {
+                    var t=battle.Turns[n];
+                    var u=battle.Units[t.Actor];
+                    if (t.MovementOnly) continue;
+                    var skill=Battle.Skills(u.Role).Single(s=>s.Name==t.Action);
+                    Require(skill.Level<=u.Level && skill.Cost==t.Cost && battle.Charges(t.Actor,n+1)>=0,
+                        "Advanced power eligibility or cost");
+                    if (!t.Healing)
+                        Require(t.Proficiency==(u.Level>=5 ? 3 : 2) &&
+                            t.Total==t.Die+t.Modifier+t.Proficiency+t.Morale+t.Fatigue+t.StanceBonus,
+                            "Advanced attack proficiency");
+                    if (skill.Level!=level) continue;
+                    Require(t.Cost==(level==4 ? 2 : 3) && t.Healing==(u.Role==Role.Cleric) &&
+                        t.SelfWard==(u.Role!=Role.Cleric && u.Role!=Role.Ranger),"Power type or self ward");
+                    bool burst=level==5 || (u.Role!=Role.Ranger && u.Role!=Role.Rogue);
+                    Require((t.Area.Count>0)==burst,"Advanced area footprint");
+                    if (t.Hit) used[(int)u.Role]=true;
+                }
+            }
+            Require(used.All(x=>x),"Missing successful class power at level "+level);
+        }
     }
 
     static void HexEncounters()

@@ -45,7 +45,7 @@ public sealed partial class GuildBoard
                 if (advanced) earned = "Reached level "+hero.Level;
                 if (HasChoice(hero))
                 {
-                    if (BookButton(new Rect(x,y,204,21),$"{hero.Name}  ·  Lv {hero.Level}  ·  Choose perk  ›",true))
+                    if (BookButton(new Rect(x,y,204,21),$"{hero.Name}  ·  Lv {hero.Level} perk  ›",true))
                     {
                         FollowLifeLink(id);
                         OpenLife(LifePage.Perks);

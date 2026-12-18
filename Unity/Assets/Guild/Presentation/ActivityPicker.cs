@@ -175,22 +175,22 @@ public sealed partial class GuildBoard
         forecastKey = key;
     }
 
-    // Public previews use nominal drills and the real hero's equipped tools.
-    // Forecast() deliberately omits equipment and private practice outcomes.
+    // Use nominal drills to keep effort private, and the scores forecast for
+    // this particular block so earlier gains can bring a limit into play.
     string OrderGain(Shift shift)
     {
         var task = shift.Actual;
         if (task == Activity.Idle) return "";
         if (task == Activity.Expedition) return "On expedition";
         if (task == Activity.Gate) return "Away at the gate";
-        var gains = Prototype.Preview(Game.Heroes[selected], task, shift.Efficiency);
+        var gains = Prototype.Preview(orderHero, task, shift.Efficiency);
         var ability = Prototype.Focus(task);
         var stat = orderHero[ability];
         string label = Prototype.StatLabel(ability);
-        int gain = stat.Score == Stat.Cap - 1 ?
-            System.Math.Min(gains.progress, stat.Threshold - stat.Progress) : gains.progress;
-        string statGain = stat.Score == Stat.Cap ? $"{label} max" : $"+{gain} {label}";
-        string reward = shift.Pay > 0 ? Coins.Signed(shift.Pay) : $"Est. +{gains.skill} skill";
+        int limit = orderHero.TrainingCap(ability);
+        string statGain = stat.Score >= limit ? $"{label} at limit" : $"+{gains.progress} {label}";
+        string reward = shift.Pay > 0 ? Coins.Signed(shift.Pay) :
+            orderHero.SkillFor(task)>=orderHero.SkillLimit ? "Skill at limit" : $"Est. +{gains.skill} skill";
         return $"{reward}   ·   {statGain}";
     }
 }

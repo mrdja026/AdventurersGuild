@@ -12,17 +12,17 @@ public sealed partial class GuildBoard
     {
         ("Guildhall", 106, 98, 103, "The bell above the yard marks each change of watch. At night the company gathers by the hearth.",
             System.Array.Empty<Activity>(), System.Array.Empty<Activity>()),
-        ("Market Green", 237, 155, 130, "Vesna tends the clinic beside Neda’s inn. Under the eaves, Lenka dries the ink on her freight manifests.",
+        ("Market Green", 237, 155, 130, "Mossy tends the clinic beside Tankard’s inn. Under the eaves, Inkblot dries the ink on her freight manifests.",
             new[] { Activity.Clinic, Activity.Appraisal, Activity.Mediation, Activity.ScrollCopying },
             new[] { Activity.Restoration, Activity.Warding, Activity.Calligraphy, Activity.Persuasion, Activity.Rallying }),
-        ("The Landing", 139, 330, 119, "Barges nudge the pilings. Petar needs strong backs to unload the stone before the tide turns.",
+        ("The Landing", 139, 330, 119, "Barges nudge the pilings. Flint needs strong backs to unload the stone before the tide turns.",
             new[] { Activity.Freight, Activity.CrewLead }, new[] { Activity.Investigation }),
-        ("Timber Yard", 84, 203, 119, "The sawyers float pine logs down to the bend. Ognjen sharpens splitting wedges for the morning crew.",
+        ("Timber Yard", 84, 203, 119, "The sawyers float pine logs down to the bend. Anvil sharpens splitting wedges for the morning crew.",
             new[] { Activity.Timber }, new[] { Activity.HeavyAxe }),
-        ("Bridgehead", 368, 225, 115, "Branka keeps the carts off the cracked span. Luka checks the locks and traps in the gatehouse.",
+        ("Bridgehead", 368, 225, 115, "Buckle keeps the carts off the cracked span. Latch checks the locks and traps in the gatehouse.",
             new[] { Activity.RepairLocks, Activity.Patrol, Activity.TrapInspection },
             new[] { Activity.Shields, Activity.Lockpicking, Activity.Endurance, Activity.Tracking }),
-        ("Forest Road", 363, 72, 119, "A trail winds past Radomir’s workshop and into the pines. Anka hires guides for the northbound caravans.",
+        ("Forest Road", 363, 72, 119, "A trail winds past Fletch’s workshop and into the pines. Tangle hires guides for the northbound caravans.",
             new[] { Activity.Fletching, Activity.Guiding }, new[] { Activity.Archery })
     };
 

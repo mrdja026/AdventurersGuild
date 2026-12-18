@@ -10,18 +10,18 @@ public sealed partial class GuildBoard
 
     static (string seller, string tool) Stock(Activity subject) => subject switch
     {
-        Activity.Shields => ("Branka · Armourer", "Weighted buckler"),
-        Activity.Restoration => ("Vesna · Apothecary", "Bandage kit"),
-        Activity.Lockpicking => ("Luka · Locksmith", "Cutaway lock"),
-        Activity.Warding => ("Lenka · Scrivener", "Rune stencil"),
-        Activity.Archery => ("Radomir · Fletcher", "Blunt arrows"),
-        Activity.HeavyAxe => ("Ognjen · Toolsmith", "Blunted axe"),
-        Activity.Endurance => ("Anka · Leatherworker", "Weighted pack"),
-        Activity.Persuasion => ("Neda · Innkeeper", "Barter cards"),
-        Activity.Investigation => ("Petar · Stonemason", "Fault samples"),
-        Activity.Calligraphy => ("Lenka · Scrivener", "Reed pens"),
-        Activity.Tracking => ("Anka · Leatherworker", "Soft-soled boots"),
-        Activity.Rallying => ("Neda · Innkeeper", "Muster horn"),
+        Activity.Shields => ("Buckle · Armourer", "Weighted buckler"),
+        Activity.Restoration => ("Mossy · Apothecary", "Bandage kit"),
+        Activity.Lockpicking => ("Latch · Locksmith", "Cutaway lock"),
+        Activity.Warding => ("Inkblot · Scrivener", "Rune stencil"),
+        Activity.Archery => ("Fletch · Fletcher", "Blunt arrows"),
+        Activity.HeavyAxe => ("Anvil · Toolsmith", "Blunted axe"),
+        Activity.Endurance => ("Tangle · Leatherworker", "Weighted pack"),
+        Activity.Persuasion => ("Tankard · Innkeeper", "Barter cards"),
+        Activity.Investigation => ("Flint · Stonemason", "Fault samples"),
+        Activity.Calligraphy => ("Inkblot · Scrivener", "Reed pens"),
+        Activity.Tracking => ("Tangle · Leatherworker", "Soft-soled boots"),
+        Activity.Rallying => ("Tankard · Innkeeper", "Muster horn"),
         _ => throw new System.ArgumentOutOfRangeException(nameof(subject))
     };
 

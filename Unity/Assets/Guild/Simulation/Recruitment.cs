@@ -4,11 +4,11 @@ using System.Collections.Generic;
 namespace Guild.Simulation
 {
     // Reports are snapshots. Training a hire never changes the scout's original assessment.
-    public sealed class Candidate
+    public sealed partial class Candidate
     {
         private readonly int[] scores;
         public string Id { get; }
-        public string Name { get; }
+        public string Name { get; internal set; }
         public Role Role { get; }
         public int Cost { get; }
         public string Estimate { get; }
@@ -32,7 +32,10 @@ namespace Guild.Simulation
             this.scores = scores;
         }
 
-        internal Hero Join() => new Hero(Id, Name, Role, scores);
+        internal Candidate StandardReport() => new Candidate(Id, Name, Role, Cost, Estimate, Ambition, Observation,
+            Prototype.StandardScores(Role));
+        internal Hero Join(bool standard = false) => new Hero(Id, Name, Role,
+            standard ? Prototype.StandardScores(Role) : scores);
     }
 
     public sealed partial class GuildWeek
@@ -41,8 +44,9 @@ namespace Guild.Simulation
         public string Scout { get; private set; }
         public string HiredId { get; private set; }
         public int BlocksUntilReturn => Math.Max(0, returnBlock - Block);
+        IReadOnlyList<Candidate> candidates = Prototype.Riverside;
         public IReadOnlyList<Candidate> Shortlist => Scout != null && BlocksUntilReturn == 0
-            ? Prototype.Riverside : Array.Empty<Candidate>();
+            ? candidates : Array.Empty<Candidate>();
 
         public bool SendScout(string recruiterName)
         {
@@ -64,7 +68,7 @@ namespace Guild.Simulation
             foreach (var candidate in Shortlist)
             {
                 if (candidate.Id != candidateId || !CanAfford(candidate)) continue;
-                var hero = candidate.Join();
+                var hero = candidate.Join(StandardStart);
                 AddHero(hero);
                 hero.Remember(Block,"Joined the guild at Riverside.");
                 HiredId = hero.Id;

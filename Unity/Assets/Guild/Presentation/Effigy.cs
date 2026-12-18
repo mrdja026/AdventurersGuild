@@ -89,7 +89,9 @@ public sealed partial class GuildBoard
         Text(307, 513, 214, 26, $"Mind   {mind}   {Fatigue.Condition(mind)}", 16,
             mind >= Prototype.Tired ? Oxblood : Fern);
 
-        BookHeading(599, "SCORE    /    MODIFIER    /    PROGRESS", "Ability scores");
+        string remaining=hero.RemainingIncreases==1 ? "1 ABILITY INCREASE LEFT" :
+            hero.RemainingIncreases+" ABILITY INCREASES LEFT";
+        BookHeading(599, remaining+"   /   ACROSS ALL SCORES", "Ability scores");
         if (die && Event.current.type == EventType.Repaint)
             GUI.DrawTexture(new Rect(969, 131, 52, 52), die);
         for (int i=0;i<6;i++)
@@ -102,11 +104,13 @@ public sealed partial class GuildBoard
             OrderLabel(new Rect(x+4,y+5,136,23),ability.ToString(),Ink,true);
             ScriptTitle(x+19,y+30,51,41,stat.Score.ToString(),29);
             Text(x+76,y+32,51,32,stat.Modifier.ToString("+0;-0;+0"),18,Paper,true,TextAnchor.MiddleCenter);
-            bool full=stat.Score==Stat.Cap;
+            int limit=hero.TrainingCap(ability);
+            bool full=stat.Score>=limit;
             float fraction=full ? 1 : (float)stat.Progress/stat.Threshold;
             Fill(new Rect(x+21,y+78,102,4),Sage);
             if (fraction>0) Fill(new Rect(x+21,y+78,102*fraction,4),Malachite);
-            MenuLabel(x+4,y+83,136,20,full ? "MAX" : $"{stat.Progress} / {stat.Threshold}",13,Sepia);
+            MenuLabel(x+4,y+83,136,20,full ? "At training limit" : $"{stat.Progress}/{stat.Threshold}  ·  limit {limit}",
+                13,full ? Oxblood : Sepia);
         }
         Text(599, 425, 453, 25, "CLASS SPECIALTIES", 13, Sepia, true);
         Text(753, 425, 299, 25, "Interest   ·   "+Prototype.Label(hero.Interest), 14, Malachite, true, TextAnchor.MiddleRight);

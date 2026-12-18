@@ -111,8 +111,8 @@ public sealed partial class GuildBoard : MonoBehaviour
         if (Game == null || Screen.width == 0 || Screen.height == 0) return;
         type ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = false };
         if (MenuVisible) { MenuGUI(); return; }
-        if (WatchingBattle) { DrawBattle(); return; }
-        if (InCourtyard) { CourtyardHud(); return; }
+        if (WatchingBattle) { DrawBattle(); DevRibbon(); return; }
+        if (InCourtyard) { CourtyardHud(); DevRibbon(); return; }
         Fill(new Rect(0, 0, Screen.width, Screen.height), Desk);
         float fit = Mathf.Min((float)Screen.width / Width, (float)Screen.height / Height);
         // Preserve a readable full page when a small display already scales it down.
@@ -139,6 +139,7 @@ public sealed partial class GuildBoard : MonoBehaviour
             case Chapter.Orders: OrdersPage(); break;
         }
         GUI.matrix = saved;
+        DevRibbon();
     }
 
     static void Fill(Rect rect, Color color)

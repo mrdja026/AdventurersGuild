@@ -198,7 +198,7 @@ sealed partial class CourtyardWorld
             bool away=game.Scout==scout && game.BlocksUntilReturn>0 && game.BlocksUntilReturn<=Prototype.TripBlocks;
             var pos=away ? new Vector3(-2.55f,.02f,-9.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
             if (!away && night) pos=new Vector3(.15f+i*1.22f,0,.32f);
-            Actor(scout).Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
+            Actor(i==0 ? "sena" : "oleg").Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }
         bool home=roster[selected].Root.gameObject.activeSelf;
         ring.gameObject.SetActive(home);

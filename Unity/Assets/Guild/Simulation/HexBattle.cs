@@ -11,6 +11,7 @@ namespace Guild.Simulation
         public int Cost { get; }
         public bool Rescue { get; }
         public bool PersonalChoice { get; internal set; }
+        public bool SelfWard { get; internal set; }
         public IReadOnlyList<Hex> Path { get; } = Array.Empty<Hex>();
         public IReadOnlyList<Hex> Area { get; } = Array.Empty<Hex>();
         internal int RescueWindow { get; set; }
@@ -353,6 +354,11 @@ namespace Guild.Simulation
                 if (heal && (unit.Role!=Role.Cleric || charges[actor]==0)) return 1;
                 if (charges[actor]==0 || (!heal && unit.Role==Role.Cleric)) return 0;
                 if (!heal && hp[target]<=unit.Modifier+1) return 0;
+                // Reserve the costliest power for a fresh foe, a cluster,
+                // or a patient who needs urgent help.
+                if (unit.Level>=5 && charges[actor]>=Prototype.FifthCost &&
+                    (heal || hp[target]*2>units[target].MaxHp || Nearby(target,target))) return 6;
+                if (unit.Level>=4 && charges[actor]>=Prototype.FourthCost) return 5;
                 if (unit.Level>=3 && charges[actor]>=2) return 4;
                 if (unit.Level>=2) return 3;
                 if (unit.Role==Role.Rogue && !flank) return 0;
@@ -380,16 +386,25 @@ namespace Guild.Simulation
                 bool flank=role==Role.Rogue && !brace && !heal && Nearby(actor,target);
                 int skillIndex=brace ? 0 : Choose(target,heal,flank);
                 var skill=Skills(role)[skillIndex];
-                int power=skillIndex==4 ? Prototype.MasterDamage : skillIndex==3 ? Prototype.VeteranDamage : 0;
+                int power=skill.Level switch
+                {
+                    5=>Prototype.FifthPower, 4=>Prototype.FourthPower,
+                    3=>Prototype.MasterDamage, 2=>Prototype.VeteranDamage, _=>0
+                };
                 if (!brace)
                     foreach (var perk in unit.Talents)
                         power+=Perks.Power(perk,heal,hp[target]==0,skill.Cost>0,flank,map.Distance[end,pos[target]],
                             hp[actor]*2<=unit.MaxHp,hp[target]*2<=units[target].MaxHp);
-                bool burst=skillIndex==4 && role!=Role.Rogue ||
-                    skillIndex>=3 && (role==Role.Cleric || role==Role.Wizard || role==Role.Fighter);
+                bool burst=role switch
+                {
+                    Role.Rogue=>skill.Level==5,
+                    Role.Ranger=>skill.Level==3 || skill.Level==5,
+                    Role.Barbarian=>skill.Level>=3,
+                    _=>skill.Level>=2
+                };
                 bool shelter=map.Sheltered[pos[target]] && map.Distance[end,pos[target]]>1;
                 int defense=ward[target]+(shelter ? Prototype.CoverAc : 0);
-                int edge=flank || skillIndex==4 && role==Role.Rogue ||
+                int edge=flank || skill.Level>=3 && role==Role.Rogue || skill.Level==5 && role==Role.Wizard ||
                     skillIndex>=2 && (role==Role.Ranger || role==Role.Barbarian) ? 1 : 0;
                 if (!heal && !brace && hindered[actor]) { edge--; hindered[actor]=false; }
                 bool rallied=actor<4 ? activeGuild>2 : activeMercs*2>units.Length-4;
@@ -410,10 +425,17 @@ namespace Guild.Simulation
                 if (brace) { ward[actor]=Prototype.BraceAc; return; }
                 if (role==Role.Fighter && skillIndex>=2)
                 {
-                    ward[actor]=Prototype.GuardAc+(unit.Has(Perk.Sentinel) ? Prototype.PerkWard : 0);
+                    action.SelfWard=true;
+                    ward[actor]=Prototype.GuardAc+(unit.Has(Perk.Sentinel) ? Prototype.PerkWard : 0)
+                        +(skill.Level>=4 ? Prototype.FortifiedAc : 0);
                     if (burst)
                         for (int i=0;i<units.Length;i++)
                             if (Friend(i) && Reach(end,i,1)) ward[i]=ward[actor];
+                }
+                if (skill.Level>=4 && (role==Role.Wizard || role==Role.Rogue || role==Role.Barbarian))
+                {
+                    action.SelfWard=true;
+                    ward[actor]=Prototype.WardAc;
                 }
                 if (action.Rescue)
                 {
@@ -435,11 +457,16 @@ namespace Guild.Simulation
                     if (Friend(i))
                     {
                         if (burst && role==Role.Cleric)
-                            ward[i]=Prototype.WardAc+(unit.Has(Perk.Shelter) ? Prototype.PerkWard : 0);
+                        {
+                            ward[i]=Prototype.WardAc+(unit.Has(Perk.Shelter) ? Prototype.PerkWard : 0)
+                                +(skill.Level==5 ? Prototype.FortifiedAc : 0);
+                            if (skill.Level>=4) pinned[i]=hindered[i]=false;
+                        }
                     }
                     else
                     {
-                        if (role==Role.Wizard && skillIndex>=2) hindered[i]=true;
+                        if (role==Role.Wizard && skillIndex>=2 || role==Role.Ranger && skill.Level>=4 ||
+                            skill.Level==5) hindered[i]=true;
                         if (skillIndex>=3) pinned[i]=true;
                     }
                 }

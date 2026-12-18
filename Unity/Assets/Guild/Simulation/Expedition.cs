@@ -163,7 +163,7 @@ namespace Guild.Simulation
                     {
                         var stat=hero[turn.Ability];
                         int before=stat.Score;
-                        int gain=stat.Gain(Prototype.QuestGain);
+                        int gain=hero.GainAttribute(turn.Ability,Prototype.QuestGain);
                         growth[id]=gain;
                         ledger.Add(new Entry(Block,hero,Activity.Expedition,false,0,gain,0,before,stat.Score)
                             { ExpeditionAbility=turn.Ability });

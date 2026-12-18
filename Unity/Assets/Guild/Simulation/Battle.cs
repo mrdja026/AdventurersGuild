@@ -59,9 +59,11 @@ namespace Guild.Simulation
             Talents = legacy || hero.ownedPerks.Count==0 ? Array.Empty<Perk>() : hero.ownedPerks.ToArray();
             Bold = hero.Bold;
             Watchful = hero.Watchful;
-            MaxHp = Health(hero) + (Has(Perk.IronHide) || Has(Perk.Endurance) ? Prototype.PerkHealth : 0);
+            MaxHp = Health(hero) + (Has(Perk.IronHide) || Has(Perk.Endurance) || Has(Perk.Everlight)
+                ? Prototype.PerkHealth : 0);
             Armor = Defense(hero) - AttackShift +
-                (Has(Perk.HolyMantle) || Has(Perk.Evasion) || Has(Perk.ArcaneShell) || Has(Perk.LeafMail)
+                (Has(Perk.HolyMantle) || Has(Perk.Evasion) || Has(Perk.ArcaneShell) || Has(Perk.LeafMail) ||
+                    Has(Perk.Bulwark) || Has(Perk.BearHide)
                     ? Prototype.PerkArmor : 0);
             InitiativeDie = initiativeDie;
             Initiative = initiativeDie + hero[Ability.Dexterity].Modifier;
@@ -138,7 +140,7 @@ namespace Guild.Simulation
             }
 
             Armor = units[target].Armor + defenseBonus;
-            Proficiency = Prototype.Proficiency;
+            Proficiency = Prototype.ProficiencyAt(source.Level);
             Morale = rallied ? source.Morale : 0;
             StanceBonus = source.AttackShift;
             int first = dice.Roll(20);
@@ -203,7 +205,8 @@ namespace Guild.Simulation
             return Combatant.Health(h) + Combatant.Defense(h) - 10 + kit.Die / 2 + h[kit.Ability].Modifier;
         }
 
-        static readonly string[] Names = { "Radan", "Lena", "Jovan", "Veselin", "Una", "Branko", "Vera", "Teo", "Sanja", "Zoran" };
+        static readonly string[] Names = { "Lord Pea", "Gnasher", "Sir Burp", "Wizbang", "Duke Mud",
+            "Muffinax", "Hexley", "Ogretta", "Orcward", "Fizzle" };
 
         public static Hero[] Mercenaries(int seed)
         {

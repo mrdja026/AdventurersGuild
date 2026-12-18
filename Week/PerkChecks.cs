@@ -7,53 +7,64 @@ static partial class Checks
 {
     static void PerkChecks()
     {
-        var seen=new HashSet<Perk>();
         var catalogue=(Perk[])Enum.GetValues(typeof(Perk));
+        var g=new GuildWeek(0);
+        Require(g.Heroes.All(h=>g.PerkOffers(h.Id).Count==0),"Perk before level 2");
+        // Delay all four choices. Both older offers must remain unchanged
+        // when a hero crosses the previous level ceiling before picking.
         bool personal=false;
-        for (int seed=0;seed<20 && seen.Count<catalogue.Length;seed++)
+        for (int trip=0;trip<50 && g.Heroes.Any(h=>h.Level<5);trip++)
         {
-            var g=new GuildWeek(seed);
-            Require(g.Heroes.All(h=>g.PerkOffers(h.Id).Count==0),"Perk before level 2");
-            // Accumulate both choices before opening the book. Use actual
-            // expeditions so this tests the packaged public API too.
-            for (int trip=0;trip<16 && g.Heroes.Any(h=>h.Level<3);trip++)
-            {
-                while (g.Heroes.Any(h=>g.Injured(h.Id))) g.Step();
-                var ids=g.Heroes.OrderBy(h=>h.Experience).Take(4).Select(h=>h.Id).ToArray();
-                Require(g.Dispatch(ids,new Priority[4],Stance.Balanced,Retreat.Never,Posting.Crossfire),
-                    "Perk training trip");
-                g.EndDay();
-                Require(g.OnQuest && ids.All(id=>g.PerkOffers(id).Count==0),"Picks available while travelling");
-                personal|=g.Encounter.Turns.Any(t=>t.PersonalChoice && t.Actor<4 && !t.Healing && !t.MovementOnly);
-                while (g.OnQuest) g.Step();
-            }
+            while (g.Heroes.Any(h=>g.Injured(h.Id))) g.Step();
+            var ids=g.Heroes.OrderBy(h=>h.Experience).Take(4).Select(h=>h.Id).ToArray();
+            Require(g.Dispatch(ids,new Priority[4],Stance.Balanced,Retreat.Never,Posting.Crossfire),
+                "Perk training trip");
             g.EndDay();
-            var bytes=g.Save();
+            Require(g.OnQuest && ids.All(id=>g.PerkOffers(id).Count==0),"Picks available while travelling");
+            personal|=g.Encounter.Turns.Any(t=>t.PersonalChoice && t.Actor<4 && !t.Healing && !t.MovementOnly);
+            while (g.OnQuest) g.Step();
+        }
+        Require(personal && g.Heroes.All(h=>h.Level==5),"Level 5 journey and personality ties");
+        for (int choice=0;choice<4;choice++)
+        {
+            var restored=GuildWeek.Load(g.Save());
             foreach (var h in g.Heroes)
             {
                 var picks=g.PerkOffers(h.Id);
-                Require(h.Level==3 && picks.Count==3 && picks.Distinct().Count()==3 &&
-                    picks.All(p=>Perks.Class(p)==h.Role) &&
-                    picks.SequenceEqual(GuildWeek.Load(bytes).PerkOffers(h.Id)),"Class offer or reload");
+                Require(picks.Count==3 && picks.Distinct().Count()==3 && !picks.Intersect(h.Perks).Any() &&
+                    picks.All(p=>Perks.Class(p)==h.Role && (choice>=2 || (int)p<30)) &&
+                    picks.SequenceEqual(restored.PerkOffers(h.Id)),"Class offer or reload");
+                if (h.Id=="milos" && choice<2)
+                    Require(picks.SequenceEqual(choice==0 ? new[]{Perk.IronHide,Perk.Swordplay,Perk.Sentinel}
+                        : new[]{Perk.LastStand,Perk.ShieldSpike,Perk.Sentinel}),"Original v5 offer changed");
                 Require(!g.ChoosePerk(h.Id,catalogue.First(p=>!picks.Contains(p))),"Unoffered perk accepted");
-                foreach (var p in picks)
-                {
-                    if (!seen.Add(p)) continue;
-                    var trial=GuildWeek.Load(bytes);
-                    Require(trial.ChoosePerk(h.Id,p) && !trial.ChoosePerk(h.Id,p),"Perk eligibility");
-                    var second=trial.PerkOffers(h.Id);
-                    Require(second.Count==3 && second.Distinct().Count()==3 && !second.Contains(p) &&
-                        second.All(k=>Perks.Class(k)==h.Role) && second.Intersect(picks).Any(),
-                        "Owned or declined perk filtering");
-                    var learned=trial.Heroes.First(hero=>hero.Id==h.Id);
-                    Require(PerkChangedCombat(g,h,learned),"No combat effect for "+p);
-                    Require(trial.ChoosePerk(h.Id,second[0]) && trial.PerkOffers(h.Id).Count==0 &&
-                        GuildWeek.Load(trial.Save()).Heroes.First(hero=>hero.Id==h.Id).Perks.SequenceEqual(new[]{p,second[0]}),
-                        "Second perk not retained");
-                }
+                Require(g.ChoosePerk(h.Id,picks[0]) && !g.ChoosePerk(h.Id,picks[0]),"Perk eligibility");
+                if (choice<3) Require(g.PerkOffers(h.Id).Intersect(picks).Any(),"Declined perks excluded");
             }
         }
-        Require(seen.Count==catalogue.Length && personal,"Class pool coverage and personality ties");
+        var saved=GuildWeek.Load(g.Save());
+        foreach (var h in g.Heroes)
+            Require(h.Perks.Count==4 && saved.PerkOffers(h.Id).Count==0 &&
+                saved.Heroes.First(x=>x.Id==h.Id).Perks.SequenceEqual(h.Perks),"Four perks not retained");
+
+        // Compare each perk against an otherwise identical hero. Prior picks
+        // are mirrored before continuing to the next level's draw.
+        var seen=new HashSet<Perk>();
+        for (int seed=0;seed<20 && seen.Count<catalogue.Length;seed++)
+        {
+            var control=GuildWeek.DevRoster(DevPreset.Founders,seed,5);
+            var trial=GuildWeek.DevRoster(DevPreset.Founders,seed,5);
+            foreach (var h in control.Heroes)
+            for (int choice=0;choice<4;choice++)
+            {
+                var p=control.PerkOffers(h.Id).OrderBy(k=>seen.Contains(k)).First();
+                Require(trial.ChoosePerk(h.Id,p),"Learn comparison perk");
+                var learned=trial.Heroes.First(hero=>hero.Id==h.Id);
+                if (seen.Add(p)) Require(PerkChangedCombat(control,h,learned),"No combat effect for "+p);
+                Require(control.ChoosePerk(h.Id,p),"Match control perk");
+            }
+        }
+        Require(seen.Count==36 && seen.Count==catalogue.Length,"Class pool coverage");
     }
 
     static bool PerkChangedCombat(GuildWeek g,Hero original,Hero learned)

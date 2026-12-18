@@ -8,8 +8,11 @@ namespace Guild.Simulation
     public static partial class Prototype
     {
         // Trial progression for the opening tier. Experience totals are cumulative.
-        public const int MaxLevel=3, StartingCharges=2;
-        public static int LevelThreshold(int level) => level switch { 1 => 100, 2 => 275, _ => 0 };
+        public const int MaxLevel=5, StartingCharges=2;
+        public static int LevelThreshold(int level) => level switch
+        {
+            1 => 100, 2 => 275, 3 => 500, 4 => 800, _ => 0
+        };
         internal static int ExperienceFor(Posting mission,bool won) =>
             won ? 60+25*(int)mission : 25+10*(int)mission;
         internal static int RewardFor(Posting mission) => QuestReward+50*(int)mission;

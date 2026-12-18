@@ -178,7 +178,11 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 
 **Confirmed.** Adventurers keep traditional classes. Adventuring earns experience. At each level the player chooses one of three class perks. Training improves skills and relevant attributes. Meaningful expedition attempts also develop attributes, even on failure. Paid jobs give a smaller gain. Ambitions influence training, morale grants bonuses and potential shapes how someone develops.
 
-**Playable progression · G67, G79–G82.** The trial covers levels 1–3. Every returning party member earns XP. Class powers unlock automatically. At home the manager chooses one of three random class perks at each of levels 2 and 3. Each class has five trial perks. Choices are distinct and exclude owned perks. Declined options may reappear. The seed, hero identity and prior choices reproduce pending draws on reload. See [the playable catalogue](../Unity/Assets/Guild/Simulation/Perks.cs).
+**Playtest 01 · G87–G88.** The trial covers levels 1–5. Every returning party member earns XP. Class powers unlock automatically. At home the manager chooses one of three random class feats at each of levels 2–5. The book calls these perks. A sixth perk joins each class pool at the third pick. Choices are distinct and exclude owned perks. Declined options may reappear. The seed, hero identity and prior choices reproduce pending draws on reload. See [the playable catalogue](../Unity/Assets/Guild/Simulation/Perks.cs).
+
+New heroes start with the [class standard arrays](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character). Our adaptation turns the starting increases and [level 4 improvement](https://www.dndbeyond.com/sources/dnd/br-2024/feats) into limits on growth earned through work, training and expeditions. At levels 1–3 each score can gain two points with three increases shared across all six. At levels 4–5 the cumulative limits rise to four per score and five shared. The ordinary maximum is 17, then 19. Existing higher scores survive. At the cap further practice can still improve the associated skill.
+
+The trial uses 100 practice points per proficiency step, up to +2 at levels 1–4 and +3 at 5. These meters are separate from combat proficiency, which follows the [level table](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). The XP thresholds of 100, 275, 500 and 800, charge counts and perk values remain provisional.
 
 ### Example Fighter level-up
 

@@ -70,7 +70,8 @@ public sealed partial class GuildBoard
             bool click=active || r.Contains(Event.current.mousePosition)
                 ? Hit(r,active ? Oxblood : Sage)
                 : GUI.Button(r,GUIContent.none,GUIStyle.none);
-            Text(r.x,r.y,r.width,r.height,hero.Name,16,active ? Paper : Ink,true,TextAnchor.MiddleCenter);
+            int size=hero.Name.Length<7 ? 16 : width<70 ? 12 : 14;
+            Text(r.x,r.y,r.width,r.height,hero.Name,size,active ? Paper : Ink,true,TextAnchor.MiddleCenter);
             if (HasChoice(hero)) Diamond(r.center.x,550,8,active ? Gold : Oxblood);
             if (click) PickMember(i);
         }
@@ -227,8 +228,9 @@ public sealed partial class GuildBoard
         for (int i=0;i<list.Count;i++)
         {
             var perk=list[i];
-            int y=265+78*i;
-            var r=new Rect(600,y,451,72);
+            int stride=choosing ? 78 : 68;
+            int y=265+stride*i;
+            var r=new Rect(600,y,451,stride-6);
             bool chosen=choosing && proposedPerk==perk;
             if (choosing && Hit(r,chosen ? Malachite : Wash))
             {
@@ -236,19 +238,24 @@ public sealed partial class GuildBoard
                 TouchBookmark();
             }
             Border(r,chosen ? Ink : PageTrim);
-            if (!choosing) WaxSeal(636,y+36,21,(i+2).ToString());
+            if (!choosing) WaxSeal(636,r.center.y,21,(i+2).ToString());
             else
             {
                 Diamond(636,y+36,27,chosen ? Gold : PageTrim);
                 Diamond(636,y+36,22,chosen ? Oxblood : Paper);
                 if (chosen) Diamond(636,y+36,9,Gold);
             }
-            Text(675,y+8,368,26,Perks.Name(perk),18,chosen ? Gold : Ink,true);
-            Text(675,y+34,368,31,Perks.Description(perk),15,chosen ? Paper : Fern);
+            Text(675,r.center.y-28,368,26,Perks.Name(perk),18,chosen ? Gold : Ink,true);
+            Text(675,r.center.y-2,368,31,Perks.Description(perk),15,chosen ? Paper : Fern);
         }
         if (choosing)
         {
-            if (owned.Count>0) MenuLabel(599,502,453,27,"Already learned   ·   "+Perks.Name(owned[0]),15,Fern);
+            if (owned.Count>0)
+            {
+                string learned="Learned";
+                foreach (var perk in owned) learned+="  ·  "+Perks.Name(perk);
+                MenuLabel(599,494,453,40,learned,14,Fern,true);
+            }
             if (proposedPerk.HasValue)
             {
                 var pick=proposedPerk.Value;

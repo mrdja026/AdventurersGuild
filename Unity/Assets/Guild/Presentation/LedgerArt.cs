@@ -184,6 +184,7 @@ public sealed partial class GuildBoard
                 Diamond(x+435,y,7,Sepia);
             }
         }
+        if (leaf==Leaf.DevTools) return;
         MenuLabel(120,101,392,20,"T H E    R I V E R S I D E    C H A P T E R",13,Oxblood);
         ScriptTitle(102,127,432,61,"Adventurers’",50);
         ScriptTitle(102,178,432,66,"Guild",61);

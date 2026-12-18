@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public sealed partial class GuildBoard
 {
-    enum Leaf { Closed, Title, Pause, Settings, DisplayCheck, Replace, Leave, Quit, SaveError, Camp, Morning }
+    enum Leaf { Closed, Title, Pause, Settings, DisplayCheck, Replace, Leave, Quit, SaveError, Camp, Morning, DevTools }
     Leaf leaf;
     bool inCampaign, allowQuit;
     int menuFrame = -1;
@@ -15,6 +15,7 @@ public sealed partial class GuildBoard
     {
         Application.runInBackground = true;
         inCampaign = SmokeTest;
+        if (!SmokeTest) Game=Guild.Simulation.GuildWeek.NewCampaign(devSeed);
         leaf = inCampaign ? Leaf.Closed : Leaf.Title;
         Application.wantsToQuit += CheckClose;
         InitSettings();
@@ -78,10 +79,16 @@ public sealed partial class GuildBoard
             RevertDisplay();
 
         var keys = Keyboard.current;
+        if (keys!=null && (Application.isFocused || SmokeTest) && keys.f2Key.wasPressedThisFrame)
+        {
+            ToggleDev();
+            return true;
+        }
         if (Application.isFocused && keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             switch (leaf)
             {
+                case Leaf.DevTools: DevClose(); break;
                 case Leaf.Closed:
                     if (WatchingBattle || !InCourtyard || credits) return false;
                     OpenPause();
@@ -104,7 +111,8 @@ public sealed partial class GuildBoard
         if (Event.current.type == EventType.Repaint)
             GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture,
                 ScaleMode.StretchToFill,true,0,new Color(.065f,.052f,.037f,.76f),0,0);
-        float scale = Mathf.Min(Screen.width / 1120f, Screen.height / 660f) * UiScale;
+        float scale = Mathf.Min(Screen.width / 1120f, Screen.height / 660f) *
+            (leaf==Leaf.DevTools ? Mathf.Min(UiScale,1f) : UiScale);
         var offset = new Vector3((Screen.width - 1120*scale)*.5f,(Screen.height - 660*scale)*.5f);
         GUI.matrix = Matrix4x4.TRS(offset,Quaternion.identity,Vector3.one*scale);
         DrawLedger();
@@ -117,6 +125,7 @@ public sealed partial class GuildBoard
         }
         switch (leaf)
         {
+            case Leaf.DevTools: DevPanel(); break;
             case Leaf.Title:
             case Leaf.Pause: CampaignPage(); break;
             case Leaf.Settings: SettingsPage(); break;
@@ -146,9 +155,13 @@ public sealed partial class GuildBoard
         if (inCampaign)
         {
             int slot=Game.Block % 28;
-            Heading("Guild paused", $"Week {Game.Block/28+1}    ·    {Days[slot/4]} {Times[slot%4]}");
+            Heading(DevActive ? "Playtest paused" : "Guild paused", $"Week {Game.Block/28+1}    ·    {Days[slot/4]} {Times[slot%4]}");
             if (LedgerButton(212,"Resume",true)) ResumeGame();
-            if (LedgerButton(269,"Save game")) notice = SaveCampaign() ? "Campaign saved." : SaveMessage;
+            if (DevActive)
+            {
+                if (LedgerButton(269,"End temporary playtest")) DevDone();
+            }
+            else if (LedgerButton(269,"Save game")) notice = SaveCampaign() ? "Campaign saved." : SaveMessage;
             if (LedgerButton(326,"Settings")) OpenSettings();
             if (LedgerButton(383,"Main menu")) TurnTo(Leaf.Leave);
             if (LedgerButton(440,"Quit game")) TurnTo(Leaf.Quit);
@@ -204,14 +217,16 @@ public sealed partial class GuildBoard
         Heading(title, display ? "Display settings" : "Please confirm");
         string detail=display ? $"The previous display will return in {Mathf.Max(0,Mathf.CeilToInt(revertAt-Time.realtimeSinceStartup))} seconds."
             : replace ? "Starting a new guild replaces the current campaign and its autosave."
+            : DevActive ? "The temporary test will be discarded. Your real campaign is kept."
             : inCampaign ? "Your campaign will be saved before you leave. Time stands still while the guild is closed."
             : CanContinue ? "Your saved campaign will be available the next time you open the guild."
             : "Close the guild and return to your desktop?";
         MenuLabel(632,218,330,92,detail,18,Ink,true);
-        string action=display ? "Keep display" : replace ? "Replace campaign" : leave ? "Save and return" :
+        string action=display ? "Keep display" : replace ? "Replace campaign" : DevActive ? "Discard test and leave" : leave ? "Save and return" :
             inCampaign ? "Save and quit" : "Quit game";
         if (LedgerButton(339,action,true))
         {
+            if (DevActive && !display) DevDone();
             if (display) KeepSettings();
             else if (replace) BeginGuild();
             else if (inCampaign && !SaveCampaign())

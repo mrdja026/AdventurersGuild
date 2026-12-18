@@ -93,12 +93,18 @@ namespace Guild.Simulation
             }
         }
 
-        public GuildWeek(int questSeed = 1)
+        public bool StandardStart { get; }
+        public GuildWeek(int questSeed = 1) : this(questSeed, false) { }
+
+        public GuildWeek(int questSeed, bool standard)
         {
+            StandardStart = standard;
+            if (standard)
+                candidates = new List<Candidate>(Prototype.Riverside).ConvertAll(c => c.StandardReport()).AsReadOnly();
             Heroes = heroes.AsReadOnly();
             Ledger = ledger.AsReadOnly();
             Bills = bills.AsReadOnly();
-            foreach (var hero in Prototype.Roster())
+            foreach (var hero in Prototype.Roster(standard))
             {
                 AddHero(hero);
                 hero.Remember(0,"Signed the founding roll of the guild.");
@@ -254,7 +260,8 @@ namespace Guild.Simulation
 
         private void Resolve(Hero hero, Activity activity, bool missed, Shift shift)
         {
-            var stat = hero[Prototype.Focus(activity == Activity.Idle ? shift.Request : activity)];
+            var ability = Prototype.Focus(activity == Activity.Idle ? shift.Request : activity);
+            var stat = hero[ability];
             int before = stat.Score;
             int pay = 0, progress = 0, skill = 0, drills = 0;
             if (!missed && activity != Activity.Idle)
@@ -268,7 +275,7 @@ namespace Guild.Simulation
                     hero.RecordPractice(activity, skill);
                     FinishPractice(hero, activity);
                 }
-                progress = stat.Gain(gains.progress);
+                progress = hero.GainAttribute(ability, gains.progress);
                 if (!forecasting && stat.Score>before && activity==hero.Interest)
                     hero.Remember(Block,$"{Prototype.Label(activity)} practice raised {Prototype.Focus(activity)} to {stat.Score}.");
                 if (pay > 0) schedules[hero.Id].LastPaidBlock = Block;

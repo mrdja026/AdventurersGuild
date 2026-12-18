@@ -171,7 +171,8 @@ public sealed partial class GuildBoard
             gross += shift.Pay;
             note = underway ? "Underway" : shift.Reason != Change.None ? OrderIssue(shift) :
                 shift.Pay > 0 ? Coins.Signed(shift.Pay) : Prototype.IsTraining(task) ?
-                $"Est. +{Prototype.Preview(hero, task, shift.Efficiency).skill} skill" : slot % 4 == 3 ? "Full recovery" : "Recover";
+                hero.SkillFor(task)>=hero.SkillLimit ? "Skill at limit" : $"Est. +{Prototype.Preview(hero, task, shift.Efficiency).skill} skill" :
+                slot % 4 == 3 ? "Full recovery" : "Recover";
             if (shift.Efficiency < 100) note += $"   ·   {shift.Efficiency}%";
             if (OrderCell(rect, shift, index == selected && slot == bookSlot)) return true;
         }

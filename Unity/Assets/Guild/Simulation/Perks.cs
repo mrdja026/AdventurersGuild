@@ -12,12 +12,14 @@ namespace Guild.Simulation
         Backstab, Evasion, QuickKnife, LastWord, NightBlade,
         ArcaneShell, DeepFreeze, ColdSnap, Frostbite, LongWinter,
         Farsight, Broadhead, LeafMail, Quarry, FieldDressing,
-        Endurance, Fury, Cleave, SkullSplit, GreatSwing
+        Endurance, Fury, Cleave, SkullSplit, GreatSwing,
+        Bulwark, Everlight, OpeningCut, Shatter, QuickDraw, BearHide
     }
 
     public static partial class Prototype
     {
-        // G79–82. The level 2 and 3 lists draw from the same pool.
+        // G79–82, G87. The third pick opens the extended pool.
+        internal const int EarlierPicks=2;
         internal const int PerkChoices=3, PerkHealth=3, PerkArmor=1, PerkWard=1;
         internal const int PerkPower=1, SituationalPower=2, RescuePower=3, FarShot=4;
         internal static readonly (Role role,string name,string description)[] PerkBook =
@@ -51,7 +53,13 @@ namespace Guild.Simulation
             (Role.Barbarian,"Fury",$"+{SituationalPower} damage at half HP or less."),
             (Role.Barbarian,"Cleave",$"+{SituationalPower} damage to foes above half HP."),
             (Role.Barbarian,"Skull split",$"+{PerkPower} damage with charged attacks."),
-            (Role.Barbarian,"Great swing",$"+{SituationalPower} damage with basic axe strikes.")
+            (Role.Barbarian,"Great swing",$"+{SituationalPower} damage with basic axe strikes."),
+            (Role.Fighter,"Bulwark",$"+{PerkArmor} armor class."),
+            (Role.Cleric,"Everlight",$"+{PerkHealth} maximum HP."),
+            (Role.Rogue,"Opening cut",$"+{SituationalPower} damage to foes above half HP."),
+            (Role.Wizard,"Shatter",$"+{SituationalPower} damage to foes at half HP or less."),
+            (Role.Ranger,"Quick draw",$"+{SituationalPower} damage with basic bow shots."),
+            (Role.Barbarian,"Bear hide",$"+{PerkArmor} armor class.")
         };
     }
 
@@ -69,7 +77,10 @@ namespace Guild.Simulation
             foreach (char c in hero.Id) seed=unchecked((seed^c)*16777619);
             var dice=new BattleDice(seed^hero.ownedPerks.Count);
             var pool=new List<Perk>();
-            for (int i=0;i<Prototype.PerkBook.Length;i++)
+            // Key off the number chosen, even with several levels pending.
+            // The first two draws must match the original v5 saves exactly.
+            int end=hero.ownedPerks.Count<Prototype.EarlierPicks ? (int)Perk.Bulwark : Prototype.PerkBook.Length;
+            for (int i=0;i<end;i++)
                 if (Class((Perk)i)==hero.Role && !hero.ownedPerks.Contains((Perk)i)) pool.Add((Perk)i);
             var offers=new Perk[Prototype.PerkChoices];
             for (int i=0;i<offers.Length;i++)
@@ -95,11 +106,11 @@ namespace Guild.Simulation
                 case Perk.Broadhead: case Perk.SkullSplit:
                     return charged ? Prototype.PerkPower : 0;
                 case Perk.Swordplay: case Perk.SunBrand: case Perk.QuickKnife:
-                case Perk.ColdSnap: case Perk.GreatSwing:
+                case Perk.ColdSnap: case Perk.GreatSwing: case Perk.QuickDraw:
                     return charged ? 0 : Prototype.SituationalPower;
                 case Perk.Fury: case Perk.LastStand: return wounded ? Prototype.SituationalPower : 0;
-                case Perk.LastWord: case Perk.Quarry: return targetWounded ? Prototype.SituationalPower : 0;
-                case Perk.Cleave: return targetWounded ? 0 : Prototype.SituationalPower;
+                case Perk.LastWord: case Perk.Quarry: case Perk.Shatter: return targetWounded ? Prototype.SituationalPower : 0;
+                case Perk.Cleave: case Perk.OpeningCut: return targetWounded ? 0 : Prototype.SituationalPower;
                 case Perk.Farsight: case Perk.LongWinter: return range>=Prototype.FarShot ? Prototype.SituationalPower : 0;
                 case Perk.Frostbite: return range==1 ? Prototype.SituationalPower : 0;
                 case Perk.Backstab: return flank ? Prototype.SituationalPower : 0;

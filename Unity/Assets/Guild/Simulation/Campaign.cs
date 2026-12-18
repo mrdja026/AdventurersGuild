@@ -8,14 +8,19 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 5;
+        const int SaveVersion = 6;
 
         public byte[] Save()
         {
+            if (IsPlaytest || forecasting)
+                throw new InvalidOperationException("Only a live campaign can be saved.");
             using var stream = new MemoryStream();
             using var w = new BinaryWriter(stream);
             w.Write("Riverside");
             w.Write(SaveVersion);
+            w.Write(StandardStart);
+            w.Write(castSeed.HasValue);
+            if (castSeed.HasValue) w.Write(castSeed.Value);
             w.Write(Block);
             w.Write(ElapsedMs);
             w.Write(Copper);
@@ -96,13 +101,18 @@ namespace Guild.Simulation
             Check(r.ReadString() == "Riverside");
             int version = r.ReadInt32();
             Check(version >= 1 && version <= SaveVersion);
-            var game = new GuildWeek
+            bool standard=version>=6 && r.ReadBoolean();
+            int? names=version>=6 && r.ReadBoolean() ? r.ReadInt32() : (int?)null;
+            var game = new GuildWeek(1,standard)
             {
                 Block = r.ReadInt32(), ElapsedMs = r.ReadInt32(), Copper = r.ReadInt32(),
                 gateAttempted = r.ReadBoolean()
             };
+            if (names.HasValue) game.RenameCast(names.Value);
             Check(game.Block >= 0 && (uint)game.ElapsedMs < Prototype.BlockMs && game.Copper >= 0);
             string scout = r.ReadString();
+            if (version<6 && scout=="Sena") scout=Prototype.RecruiterNames[0];
+            if (version<6 && scout=="Oleg") scout=Prototype.RecruiterNames[1];
             if (scout.Length > 0)
             {
                 Check(game.SendScout(scout));
@@ -113,7 +123,7 @@ namespace Guild.Simulation
             if (hire.Length > 0)
             {
                 foreach (var candidate in game.Shortlist)
-                    if (candidate.Id == hire) game.AddHero(candidate.Join());
+                    if (candidate.Id == hire) game.AddHero(candidate.Join(standard));
                 Check(game.schedules.ContainsKey(hire) && game.Heroes.Count == Prototype.Roster().Length+1);
                 game.HiredId = hire;
             }

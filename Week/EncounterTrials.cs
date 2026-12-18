@@ -7,7 +7,7 @@ static class EncounterTrials
     public static void Print()
     {
         const int count = 10000;
-        Console.WriteLine("Rested starters / Balanced / Class / Protect Casters / retreat with one left");
+        Console.WriteLine("Standard array starters / Balanced / Class / Protect Casters / retreat with one left");
         foreach (int start in new[] { 1, 50001 })
         foreach (Posting mission in Enum.GetValues(typeof(Posting)))
         {
@@ -15,7 +15,7 @@ static class EncounterTrials
             int turns = 0, away = 0, missed = 0;
             for (int seed = start; seed < start + count; seed++)
             {
-                var g = new GuildWeek(seed);
+                var g = GuildWeek.NewCampaign(seed);
                 if (!g.Dispatch(g.Party.ToArray(), new Priority[4], Stance.Balanced,
                     Retreat.LastStanding, mission, Formation.ProtectCasters))
                     throw new InvalidOperationException("Starting party unavailable");
@@ -34,7 +34,7 @@ static class EncounterTrials
             }
             double Mean(int value) => (double)value / count;
             Console.WriteLine($"{mission} {start}–{start+count-1}  wins {Mean(wins):P2}, withdrawn {withdrew}, " +
-                $"wiped {wiped}, limit {count-wins-withdrew-wiped}, Mira down before acting {early}, guild rescues {saves}, " +
+                $"wiped {wiped}, limit {count-wins-withdrew-wiped}, Wizard down before acting {early}, guild rescues {saves}, " +
                 $"mean turns {Mean(turns):F2}, blocks {Mean(away):F2}, missed shifts {Mean(missed):F2}");
         }
     }

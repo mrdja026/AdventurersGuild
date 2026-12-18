@@ -1788,7 +1788,7 @@
       "topic": "First character progression trial",
       "decision": "Retain the provisional level 3 ceiling for this trial. Offer all six classes perk choices at levels 2 and 3.",
       "rationale": "Assess how distinct heroes feel before extending their progression.",
-      "status": "implemented",
+      "status": "superseded",
       "proposed_by": [
         "lead"
       ],
@@ -1851,6 +1851,110 @@
       "evidence": [
         "Owner implementation request in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
         "Owner requested implementation after the design interview. See SCRATCHPAD, Heroes with Character. 49 checks in source and packaged simulation, both isolated player sizes, v3 and v4 migrations and 60,000 opening trials. Agent identifiers were available as task paths only."
+      ]
+    },
+    {
+      "id": "G86",
+      "topic": "Temporary F2 playtests",
+      "decision": "Open a modal with tools for clearing a test roster, resetting to level 1 with standard scores, clearing training, trying random heroes and jumping into an autonomous random battle. Keep the real campaign safe and make it easy to evaluate training pace.",
+      "rationale": "The owner saw rapid Cleric progression and wants short reproducible experiments without permanently changing the campaign.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the F2 modal and confirmed temporary playtests for training and random battles in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "DevPanel, DevTools, DevRoster and DevTraining. Isolated Windows tests at 960×600 and 1280×760 exercised F2, training, reset, battle and return to the original guild.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G87",
+      "supersedes": [
+        "G81"
+      ],
+      "topic": "Playtest 01 progression",
+      "decision": "Start new heroes with the standard array. Raise class ceiling to 5. Allow +2 per ability and three total earned increases at levels 1–3, +4 per ability and five total at levels 4–5. Stop each training meter at proficiency +2, rising to +3 at level 5. Preserve existing higher scores.",
+      "rationale": "Keep training meaningful without a low-level hero reaching 20 through repeated practice.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner chose the shared budget, per-score limits and proficiency meter in the F2 interview. Adaptation of 2024 D&D Basic Rules character creation, class tables and Ability Score Improvement. XP and training rates remain provisional.",
+        "ProgressionChecks, DevRosterChecks and DevTrainingChecks passed in source and the Windows player assembly. Nine v3–v5 journeys survived a v6 resave.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G88",
+      "topic": "Abilities and feats through level 5",
+      "decision": "Each class gains an automatic ability or spell and a choice at home from three random class feats at each of levels 4 and 5. Retain the earlier eligibility rules.",
+      "rationale": "Continue automatic use in battle and random specialization choices at home.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner confirmed automatic abilities and random feat choices through level 5 during the F2 interview.",
+        "PerkChecks, BattleChecks and the packaged level 5 quick battle cover the expanded pool of 36 perks, 12 new powers and four home choices per hero.",
+        "valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G89",
+      "topic": "Campaign controls and names",
+      "decision": "Offer explicit Clear campaign and Delete saves commands in the F2 modal. Use randomized humorous fantasy names for adventurers and recruits, plus fantasy names around Riverside.",
+      "rationale": "Let the owner test a fresh start deliberately and give the company a fantasy identity.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth",
+        "valor",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested clear campaign, delete saves and random funny high fantasy names during the F2 interview.",
+        "PlaytestChecks covers seeded cast names. DevCheck exercised replacement and deletion only on isolated test files. Campaign controls require separate confirmation. Existing guilds keep their heroes’ names.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
       ]
     }
   ]

@@ -55,18 +55,18 @@ namespace Guild.Simulation
         private static readonly (Role Specialist, Activity Work, Activity Training, int Pay, Ability Focus,
             string sponsor, string openings, bool physical)[] Subjects =
         {
-            (Role.Fighter, Activity.Timber, Activity.Shields, TimberPay, Ability.Strength, "Ognjen", "3333333", true),
-            (Role.Cleric, Activity.Clinic, Activity.Restoration, ClinicPay, Ability.Wisdom, "Vesna", "1111011", false),
-            (Role.Rogue, Activity.RepairLocks, Activity.Lockpicking, 11, Ability.Dexterity, "Luka", "1101111", false),
-            (Role.Wizard, Activity.Appraisal, Activity.Warding, 16, Ability.Intelligence, "Lenka", "1111101", false),
-            (Role.Ranger, Activity.Fletching, Activity.Archery, 6, Ability.Dexterity, "Radomir", "1111111", true),
-            (Role.Barbarian, Activity.Freight, Activity.HeavyAxe, 5, Ability.Strength, "Petar", "3333333", true),
-            (Role.Fighter, Activity.Patrol, Activity.Endurance, 12, Ability.Constitution, "Branka", "1000100", true),
-            (Role.Cleric, Activity.Mediation, Activity.Persuasion, 13, Ability.Charisma, "Neda", "0010000", false),
-            (Role.Rogue, Activity.TrapInspection, Activity.Investigation, 18, Ability.Intelligence, "Luka", "0000010", false),
-            (Role.Wizard, Activity.ScrollCopying, Activity.Calligraphy, 9, Ability.Dexterity, "Lenka", "0101000", false),
-            (Role.Ranger, Activity.Guiding, Activity.Tracking, 10, Ability.Wisdom, "Anka", "0010001", false),
-            (Role.Barbarian, Activity.CrewLead, Activity.Rallying, 14, Ability.Charisma, "Petar", "0000100", false)
+            (Role.Fighter, Activity.Timber, Activity.Shields, TimberPay, Ability.Strength, "Anvil", "3333333", true),
+            (Role.Cleric, Activity.Clinic, Activity.Restoration, ClinicPay, Ability.Wisdom, "Mossy", "1111011", false),
+            (Role.Rogue, Activity.RepairLocks, Activity.Lockpicking, 11, Ability.Dexterity, "Latch", "1101111", false),
+            (Role.Wizard, Activity.Appraisal, Activity.Warding, 16, Ability.Intelligence, "Inkblot", "1111101", false),
+            (Role.Ranger, Activity.Fletching, Activity.Archery, 6, Ability.Dexterity, "Fletch", "1111111", true),
+            (Role.Barbarian, Activity.Freight, Activity.HeavyAxe, 5, Ability.Strength, "Flint", "3333333", true),
+            (Role.Fighter, Activity.Patrol, Activity.Endurance, 12, Ability.Constitution, "Buckle", "1000100", true),
+            (Role.Cleric, Activity.Mediation, Activity.Persuasion, 13, Ability.Charisma, "Tankard", "0010000", false),
+            (Role.Rogue, Activity.TrapInspection, Activity.Investigation, 18, Ability.Intelligence, "Latch", "0000010", false),
+            (Role.Wizard, Activity.ScrollCopying, Activity.Calligraphy, 9, Ability.Dexterity, "Inkblot", "0101000", false),
+            (Role.Ranger, Activity.Guiding, Activity.Tracking, 10, Ability.Wisdom, "Tangle", "0010001", false),
+            (Role.Barbarian, Activity.CrewLead, Activity.Rallying, 14, Ability.Charisma, "Flint", "0000100", false)
         };
 
         public static IReadOnlyList<Activity> Works { get; } =
@@ -108,7 +108,7 @@ namespace Guild.Simulation
         public const int TripBlocks = 2;
         public const string Destination = "Riverside";
         public static IReadOnlyList<string> RecruiterNames { get; } =
-            Array.AsReadOnly(new[] { "Sena", "Oleg" });
+            Array.AsReadOnly(new[] { "Quillbit", "Sir Snoop" });
 
         private const string SteadyId = "rada", ProspectId = "dara";
         internal static IReadOnlyList<Candidate> Riverside { get; } = Array.AsReadOnly(new[]
@@ -133,9 +133,14 @@ namespace Guild.Simulation
             _ => (Drills, SkillPerDrill)
         };
 
-        // Show nominal gains before the cap without revealing a recruit's next drill count.
-        public static (int progress, int skill) Preview(Hero hero, Activity activity, int? efficiency = null) =>
-            Gains(hero, activity, efficiency ?? hero.Fatigue.Efficiency(activity), preview: true);
+        // Estimate without revealing the learner's next drill count. Real and
+        // projected work both stop at the same personal and shared limits.
+        public static (int progress, int skill) Preview(Hero hero, Activity activity, int? efficiency = null)
+        {
+            if (activity == Activity.Idle) return (0,0);
+            var gains = Gains(hero, activity, efficiency ?? hero.Fatigue.Efficiency(activity), preview: true);
+            return (hero.AllowedProgress(Focus(activity), gains.progress), gains.skill);
+        }
 
         internal static (int progress, int skill) Gains(Hero hero, Activity activity, int efficiency = 100, bool preview = false)
         {
@@ -149,14 +154,14 @@ namespace Guild.Simulation
             drills = Math.Max(1, drills * efficiency / 100);
             int skill = drills * rate;
             if (!specialist) skill = skill * OtherSkillPercent / 100;
-            return (drills, skill + hero.ToolBonus(activity));
+            return (drills, hero.AllowedSkill(activity, skill + hero.ToolBonus(activity)));
         }
 
-        internal static Hero[] Roster()
+        internal static Hero[] Roster(bool standard = false)
         {
             var fighter = new Hero(FighterId, FighterName, Role.Fighter, 15, 12, 14, 9, 10, 11);
             fighter[Ability.Strength].Gain(135);
-            return new[] {
+            var founders = new[] {
                 fighter,
                 new Hero(ClericId, ClericName, Role.Cleric, 10, 11, 13, 12, 15, 14),
                 new Hero("vuk", "Vuk", Role.Rogue, 11, 16, 12, 13, 10, 12),
@@ -164,6 +169,7 @@ namespace Guild.Simulation
                 new Hero("tara", "Tara", Role.Ranger, 12, 15, 13, 11, 14, 9),
                 new Hero("bora", "Bora", Role.Barbarian, 16, 12, 15, 9, 11, 10)
             };
+            return standard ? Array.ConvertAll(founders, h => new Hero(h.Id,h.Name,h.Role,StandardScores(h.Role))) : founders;
         }
 
         internal static void Seed(GuildWeek guild)

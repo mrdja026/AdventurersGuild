@@ -16,7 +16,7 @@ static partial class Checks
             NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity,
             Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison,
             BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes, FormationContinuity, CampResources,
-            HabitChecks, PerkChecks, CharacterContinuity
+            HabitChecks, PerkChecks, CharacterContinuity, DevRosterChecks, DevTrainingChecks, ProgressionChecks, PlaytestChecks
         })
         {
             try { test(); }
@@ -187,7 +187,7 @@ static partial class Checks
                     if (g.Plan(h.Id,i)==Activity.Idle && (!sleep || i%4!=3))
                         g.Assign(h.Id,i,Prototype.Routine(h.Role).Training);
             for(int i=0;i<28;i++) g.Step();
-            Require(g.Copper==(sleep ? 154 : 149) && g.Heroes.Sum(h=>h.Skill)==(sleep ? 1200 : 1152) &&
+            Require(g.Copper==(sleep ? 154 : 149) && g.Heroes.Sum(h=>h.Skill)==(sleep ? 1152 : 1104) &&
                 g.Ledger.Count(e=>e.Reason==Change.Overworked)==(sleep ? 0 : 45),
                 $"Sleep protects pay and training (camp {sleep}, skill {g.Heroes.Sum(h=>h.Skill)})");
         }

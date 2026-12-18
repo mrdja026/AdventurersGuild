@@ -45,12 +45,13 @@ sealed partial class CourtyardWorld
             float after=InverseLerp(.55f,1,t);
             bool defense=turn.Actor==turn.Target && !turn.Healing;
             bool powered=turn.Cost>0;
-            if (defense || turn.Action=="Shield bash" || turn.Action=="Hold the line" || turn.Action=="Bastion")
+            if (defense || turn.SelfWard)
             {
                 float guard=Ease(.25f,.44f,t)*(1-Ease(.77f,1,t));
                 var face=at+source.forward*.52f+Vector3.up;
-                Sweep(face,source.localRotation*Quaternion.Euler(90,0,0),0,2*PI,.57f,.065f,GoldLine*guard);
-                Tile(at,.7f,.06f,GoldLine,guard);
+                var ward=defense ? GoldLine : hue;
+                Sweep(face,source.localRotation*Quaternion.Euler(90,0,0),0,2*PI,.57f,.065f,ward*guard);
+                Tile(at,.7f,.06f,ward,guard);
                 if (defense) return;
             }
             if (turn.Healing)
@@ -96,7 +97,8 @@ sealed partial class CourtyardWorld
             if (powered)
             {
                 Tile(target,.19f+.58f*after,.062f,hue,burst);
-                if (role==Role.Wizard || turn.Action=="Cut pursuit" || turn.Action=="Pinning shot")
+                if (role==Role.Wizard || turn.Action=="Cut pursuit" || turn.Action=="Pinning shot" ||
+                    turn.Action=="Snare shot" || turn.Action=="Thorn volley")
                 {
                     for (int i=0;i<6;i++)
                     {

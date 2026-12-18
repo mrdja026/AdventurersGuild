@@ -77,26 +77,28 @@ namespace Guild.Simulation
         // eventually affect Constitution and which shifts a hero can work.
         public GuildWeek Forecast()
         {
-            var copy = new GuildWeek { Block = Block, ElapsedMs = ElapsedMs, gateAttempted = gateAttempted,
+            var copy = new GuildWeek(1, StandardStart) { Block = Block, ElapsedMs = ElapsedMs, gateAttempted = gateAttempted,
                 Camping = Camping, forecasting = true, Copper = Copper, UnpaidBills = UnpaidBills };
             copy.schedules.Clear();
             copy.heroes.Clear();
             foreach (var hero in Heroes)
             {
+                var from = schedules[hero.Id];
                 var scores = new int[6];
-                for (int i = 0; i < scores.Length; i++) scores[i] = hero[(Ability)i].Score;
+                for (int i = 0; i < scores.Length; i++) scores[i] = from.OpeningStats[(Ability)i].Score;
                 var h = new Hero(hero.Id, hero.Name, hero.Role, scores) { Fatigue = hero.Fatigue, Level=hero.Level, Charges=hero.Charges, Experience=hero.Experience };
                 hero.CopyHabitsTo(h);
                 hero.CopyCombatTraits(h);
                 h.Tools.UnionWith(hero.Tools);
                 h.Owed = hero.Owed;
                 h.TodayGross = hero.TodayGross;
-                for (int i = 0; i < scores.Length; i++) h[(Ability)i].Gain(hero[(Ability)i].Progress);
+                h.CopyScoresFrom(hero);
                 foreach (var subject in Prototype.Trainings)
                     h.RestorePractice(subject, hero.SkillFor(subject), hero.SessionsFor(subject));
                 copy.AddHero(h);
-                var from = schedules[h.Id];
                 var to = copy.schedules[h.Id];
+                foreach (var stat in from.OpeningStats)
+                    to.OpeningStats[stat.Key] = new Stat(stat.Value.Score, stat.Value.Progress);
                 from.Plan.CopyTo(to.Plan, 0);
                 from.Fallback.CopyTo(to.Fallback, 0);
                 to.Underway = from.Underway;

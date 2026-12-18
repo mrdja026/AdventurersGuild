@@ -20,6 +20,7 @@ public sealed partial class GuildBoard
 
     bool SaveCampaign()
     {
+        if (DevActive || Game.IsPlaytest) return false;
         try
         {
             Directory.CreateDirectory(SaveDirectory);
@@ -48,7 +49,7 @@ public sealed partial class GuildBoard
 
     void Autosave()
     {
-        if (inCampaign && !SmokeTest) SaveCampaign();
+        if (inCampaign && !SmokeTest && !DevActive) SaveCampaign();
     }
 
     void SetCampaign(GuildWeek next)
@@ -63,6 +64,10 @@ public sealed partial class GuildBoard
         viewSize=DefaultSize;
         history=Vector2.zero;
         PickMember(0);
+        hovered=-1;
+        overNotice=false;
+        // OnGUI can draw the new campaign before LateUpdate runs a first tick.
+        world.Tick(Game,selected,0,0);
         ShowCourtyard(true);
         ReviewWeek();
     }
@@ -70,7 +75,7 @@ public sealed partial class GuildBoard
     bool NewCampaign()
     {
         var old=Game;
-        Game=new GuildWeek(Guid.NewGuid().GetHashCode());
+        Game=GuildWeek.NewCampaign(Guid.NewGuid().GetHashCode());
         if (!SaveCampaign()) { Game=old; return false; }
         SetCampaign(Game);
         return true;

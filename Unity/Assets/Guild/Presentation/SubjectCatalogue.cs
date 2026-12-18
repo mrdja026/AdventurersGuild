@@ -127,7 +127,8 @@ public sealed partial class GuildBoard
             string middle = training ? Prototype.Focus(task).ToString() : Prototype.Sponsor(task);
             string count = training ? hero.SkillFor(task).ToString() : Prototype.Openings(task, draftKey.date / 4).ToString();
             string reward = result.Reason != Change.None ? OrderIssue(result) :
-                training ? $"+{Prototype.Preview(hero, task, result.Efficiency).skill}" : Coins.Format(result.Pay);
+                !training ? Coins.Format(result.Pay) : orderHero.SkillFor(task)>=orderHero.SkillLimit ? "At limit" :
+                $"+{Prototype.Preview(orderHero, task, result.Efficiency).skill}";
             if (!training && Game.WorkConflict(hero.Id, bookSlot) >= 0) reward = "Shift limit";
             OrderLabel(new Rect(x + 20, rect.y, 140, height), Prototype.Label(task), tone);
             Text(x + 161, rect.y, 111, height, middle, 14, muted);
@@ -182,13 +183,21 @@ public sealed partial class GuildBoard
     (Hero hero, Activity task, int sessions) lastPractice;
     int lastDrills;
 
+    static void SkillMeter(int x,int y,int width,int skill,int limit)
+    {
+        Fill(new Rect(x,y,width,4),Sage);
+        if (skill>0) Fill(new Rect(x,y,width*Mathf.Clamp01((float)skill/limit),4),Malachite);
+    }
+
     void TrainingDetail(Hero hero, Activity task)
     {
         int skill = hero.SkillFor(task);
         string focus = Prototype.StatLabel(Prototype.Focus(task));
         DrawPortrait(new Rect(762, 253, 126, 126), hero, trainingSubject);
-        MenuLabel(603, 287, 159, 22, "Current skill", 15, Sepia);
-        ScriptTitle(603, 310, 159, 36, skill.ToString(), 24);
+        MenuLabel(603, 268, 159, 22, "Skill points", 15, Sepia);
+        ScriptTitle(603, 290, 159, 32, $"{skill} / {hero.SkillLimit}", 20);
+        SkillMeter(621,320,123,skill,hero.SkillLimit);
+        MenuLabel(603,325,159,22,$"Proficiency +{hero.TrainedBonus(task)}",14,Malachite);
         int sessions=hero.SessionsFor(task);
         if (sessions>0 && lastPractice!=(hero,task,sessions))
         {
@@ -204,8 +213,12 @@ public sealed partial class GuildBoard
         }
         if (sessions>0 && lastDrills>0)
             MenuLabel(603,346,159,24,$"Last time · {lastDrills} drills",14,Malachite);
-        MenuLabel(889, 287, 159, 22, "Ability score", 15, Sepia);
-        ScriptTitle(889, 310, 159, 36, $"{focus}   {hero[Prototype.Focus(task)].Score}", 21);
+        var stat=hero[Prototype.Focus(task)];
+        int limit=hero.TrainingCap(Prototype.Focus(task));
+        MenuLabel(889, 268, 159, 22, "Ability score", 15, Sepia);
+        ScriptTitle(889, 290, 159, 32, $"{focus}   {stat.Score}", 21);
+        MenuLabel(889,323,159,22,$"Training limit {limit}",14,stat.Score>=limit ? Oxblood : Malachite);
+        MenuLabel(889,346,159,24,stat.Score>=limit ? "At limit" : $"{stat.Progress} / {stat.Threshold} progress",14,Sepia);
         var (seller, tool) = Stock(task);
         bool owned = hero.Equipped(task);
         Text(605, 381, 298, 23, $"{tool}    ·    +{Prototype.ToolGain} skill", 16, Ink, true);

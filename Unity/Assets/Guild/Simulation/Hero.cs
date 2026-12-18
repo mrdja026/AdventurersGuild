@@ -48,7 +48,7 @@ namespace Guild.Simulation
     {
         private readonly Stat[] stats;
         public string Id { get; }
-        public string Name { get; }
+        public string Name { get; internal set; }
         public Role Role { get; }
         private readonly Dictionary<Activity, (int skill, int sessions)> practice =
             new Dictionary<Activity, (int skill, int sessions)>();
@@ -61,6 +61,12 @@ namespace Guild.Simulation
         public Stat this[Ability ability] => stats[(int)ability];
         public int SkillFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.skill : 0;
         public int SessionsFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.sessions : 0;
+
+        internal void CopyScoresFrom(Hero hero)
+        {
+            for (int i = 0; i < stats.Length; i++)
+                stats[i] = new Stat(hero.stats[i].Score,hero.stats[i].Progress);
+        }
 
         internal void RecordPractice(Activity subject, int skill)
         {
@@ -80,6 +86,7 @@ namespace Guild.Simulation
             Name = name;
             Role = role;
             stats = Array.ConvertAll(scores, score => new Stat(score));
+            startingScores = (int[])scores.Clone();
             Morale = Prototype.InitialMorale(this);
         }
     }

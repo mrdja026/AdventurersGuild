@@ -37,6 +37,8 @@ namespace Guild.Simulation
         internal const int FirstAidHp=4, BraceAc=2, CoverAc=2, WardAc=2, GuardAc=2;
         internal const int Steps=2, RogueSteps=3, SpellReach=4, BowReach=5, HexRounds=14;
         internal const int VeteranDamage=2, MasterDamage=4;
+        internal const int FourthPower=5, FifthPower=6, FourthCost=2, FifthCost=3;
+        internal const int FortifiedAc=1;
         internal static int MercenaryLevel(int i) => i==1 ? 2 : 1;
         internal static int Range(Role role) => role == Role.Ranger ? BowReach :
             role == Role.Wizard || role == Role.Cleric ? SpellReach : 1;
@@ -46,32 +48,46 @@ namespace Guild.Simulation
         {
             KitList(Role.Fighter, "Shield bash","Brace behind the shield while striking.",
                 "Hold the line","Root a foe on a hit and guard adjacent allies.",
-                "Bastion","Guard the line and ward nearby allies while attacking."),
+                "Bastion","Guard the line and ward nearby allies while attacking.",
+                "Shield lock","Pin a foe and fortify nearby allies’ guard.",
+                "King's guard","Fortify allies and hinder the foe’s next attack."),
             KitList(Role.Cleric, "Heal","Restore a wounded or fallen ally within sight.",
                 "Sanctuary","Heal and ward companions around the patient.",
-                "Radiance","A stronger heal and a circle of protection."),
+                "Radiance","A stronger heal and a circle of protection.",
+                "Dawn bell","Heal and lift nearby pins and hindrances.",
+                "Holy refuge","Heal, cleanse and fortify nearby wards."),
             KitList(Role.Rogue, "Flank","Strike with advantage beside an ally.",
                 "Cut pursuit","Pin a foe on a hit. Seek an open flank.",
-                "Shadow strike","A powerful ambush with advantage."),
+                "Shadow strike","A powerful ambush with advantage.",
+                "Smoke veil","Strike with advantage and gain a ward.",
+                "Nightfall","Ward yourself and blind foes around the mark."),
             KitList(Role.Wizard, "Ice lance","Hinder the target’s next attack on a hit.",
                 "Binding frost","On a hit, pin foes around the target.",
-                "Blizzard","A heavier blast that pins and hinders nearby foes."),
+                "Blizzard","A heavier blast that pins and hinders nearby foes.",
+                "Ice mirror","Ward yourself and freeze a cluster of foes.",
+                "Whiteout","Cast a ward and freeze foes with advantage."),
             KitList(Role.Ranger, "Marked shot","Aim with advantage at an exposed threat.",
                 "Pinning shot","On a hit, stop the target’s next move.",
-                "Hail of arrows","Pin enemies around the point of impact on a hit."),
+                "Hail of arrows","Pin enemies around the point of impact on a hit.",
+                "Snare shot","Pin one foe and hinder their next attack.",
+                "Thorn volley","Pin and hinder foes around the target."),
             KitList(Role.Barbarian, "Rage","Gain advantage on a fierce axe strike.",
                 "Break through","A crushing hit pins a foe blocking the way.",
-                "Earthshaker","Stagger enemies around the point of impact on a hit.")
+                "Earthshaker","Stagger enemies around the point of impact on a hit.",
+                "Iron roar","Gain a ward and pin foes around the impact.",
+                "War quake","Ward yourself, pin and daze nearby foes.")
         };
 
         static IReadOnlyList<SkillInfo> KitList(Role role, string early, string effect,
-            string veteran, string effect2, string master, string effect3) =>
+            string veteran, string effect2, string master, string effect3,
+            string fourth, string effect4, string fifth, string effect5) =>
             Array.AsReadOnly(new[] {
                 new SkillInfo(Kit(role).Action, Range(role)==1 ? "Strike a foe on an adjacent hex." :
                     $"Attack within {Range(role)} hexes along a clear line.", 1, 0),
                 new SkillInfo("First aid", "Rescue a fallen neighbor once per patient per battle.",1,0),
                 new SkillInfo(early,effect,1,1), new SkillInfo(veteran,effect2,2,1),
-                new SkillInfo(master,effect3,3,2)
+                new SkillInfo(master,effect3,3,2), new SkillInfo(fourth,effect4,4,FourthCost),
+                new SkillInfo(fifth,effect5,5,FifthCost)
             });
     }
 

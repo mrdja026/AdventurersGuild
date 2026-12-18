@@ -13,6 +13,12 @@
 - Basic attacks and cantrips are unlimited. Strong spells and martial abilities have limited uses that return at camp.
 - Equal-level mercenaries have the same class skills and follow the same rules. Vary composition, levels and starting positions to tune the opening.
 
+## Playtest 01 · G86–G89
+
+The standard-array opening trial ran 20,000 times per posting with the same orders and seed ranges below. Broken Wall won 66.985%, Split Patrol 25.285% and Crossfire 7.57%. The new starting roster falls below the original 75% opening target. No enemy or payout retuning was applied. Use `dotnet run --project Week -- encounters` for the current trial.
+
+F2 → Quick battle skips to the first turn in an isolated trial. New campaigns and test heroes use fantasy names. At levels 4 and 5 the Fighter learns Shield lock and King's guard, Cleric Dawn bell and Holy refuge, Rogue Smoke veil and Nightfall, Wizard Ice mirror and Whiteout, Ranger Snare shot and Thorn volley, and Barbarian Iron roar and War quake. See the field manual in **Heroes → Abilities** for costs and effects.
+
 ## Heroes with Character · G84
 
 Personality breaks ties between equally useful attack positions. Repeated rescues can make a hero stay closer to help. The guild still sets all policies before departure. Level 2 mercenaries draw one perk from their own class.

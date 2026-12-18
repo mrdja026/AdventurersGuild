@@ -59,7 +59,8 @@ static partial class Checks
         var g=new GuildWeek(168);
         var ids=g.Party.ToArray();
         bool spent=false, nightWork=false;
-        for (int trip=0;trip<12;trip++)
+        // Even a run of 32 defeats earns the 800 XP needed for level 5.
+        for (int trip=0;trip<32;trip++)
         {
             while (g.Injured(ids[0])) g.Step();
             g.EndDay();
@@ -82,9 +83,13 @@ static partial class Checks
                 }
             }
             g=GuildWeek.Load(g.Save());
-            Require(g.Heroes[0].Experience>0 && BattleTrace(g.Encounter).Length>0,"Campaign progress lost");
+            int xp=g.Heroes[0].Experience;
+            int expected=xp>=800 ? 5 : xp>=500 ? 4 : xp>=275 ? 3 : xp>=100 ? 2 : 1;
+            Require(xp>0 && BattleTrace(g.Encounter).Length>0 &&
+                g.Heroes.Take(4).All(hero=>hero.Level==expected && hero.MaxCharges==expected+1),
+                "Campaign progress or earned ability charges lost");
         }
-        Require(spent && nightWork && g.Heroes.Take(4).All(h=>h.Level==3) &&
+        Require(spent && nightWork && g.Heroes.Take(4).All(h=>h.Level==5) &&
             g.Heroes.Skip(4).All(h=>h.Level==1),"Development and recovery");
     }
 }

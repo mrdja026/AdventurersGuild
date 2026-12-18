@@ -50,7 +50,7 @@ public sealed partial class GuildBoard
         ScriptTitle(311,318,202,32,"Charges",21);
         for (int i = 0; i < hero.MaxCharges; i++)
         {
-            float x = 412+(i-(hero.MaxCharges-1)*.5f)*35;
+            float x = 412+(i-(hero.MaxCharges-1)*.5f)*32;
             Diamond(x,373,25,Sepia);
             Diamond(x,373,21,Gold);
             Diamond(x,373,17,i < charges ? Malachite : Wash);
@@ -58,15 +58,26 @@ public sealed partial class GuildBoard
         }
         MenuLabel(311,390,202,26,$"{charges} of {hero.MaxCharges} remaining",15,charges > 0 ? Ink : Oxblood);
         Rule(68,441,453);
-        MenuLabel(68,447,453,24,"A full night at camp restores spent charges.",15,Fern);
+        MenuLabel(68,443,453,20,"A full night at camp restores spent charges.",15,Fern);
+        MenuLabel(68,463,453,20,Game.LegacyTrip && Game.OnQuest ?
+            "These skills apply from the next posting." : "Heroes choose how and when to use their skills.",14,Fern);
 
         float width = 453f/Game.Heroes.Count;
         for (int i = 0; i < Game.Heroes.Count; i++)
-            if (BookButton(new Rect(69+i*width,483,width-2,33),Game.Heroes[i].Name,i==skillIndex) && i!=skillIndex)
+        {
+            string title=Game.Heroes[i].Name;
+            var r=new Rect(69+i*width,491,width-2,33);
+            bool active=i==skillIndex;
+            bool clicked=Hit(r,active ? Malachite : Wash);
+            Border(r,active ? Ink : PageTrim);
+            int size=title.Length>=7 && width<70 ? 12 : 14;
+            Text(r.x,r.y,r.width,r.height,title,size,active ? Paper : Ink,true,TextAnchor.MiddleCenter);
+            if (clicked && !active)
             {
                 skillIndex = i;
                 TouchBookmark();
             }
+        }
         if (BookButton(new Rect(83,538,424,39),skillFromQuest ? "Return to quests" : "Return to hero sheet"))
             CloseSkillBook();
 
@@ -78,37 +89,38 @@ public sealed partial class GuildBoard
         for (int i = 0; i < skills.Count; i++)
         {
             var skill = skills[i];
-            int y = 199+i*71;
+            int y = 194+i*56;
             bool unlocked = level >= skill.Level;
             var available = unlocked && charges >= skill.Cost;
             if (Event.current.type == EventType.Repaint)
             {
                 var prior = GUI.color;
                 if (!unlocked) GUI.color = new Color(1,1,1,.52f);
-                GUI.DrawTextureWithTexCoords(new Rect(599,y+5,56,56),skillPlates[role],new Rect(i*.2f,0,.2f,1));
+                float widthFraction=1f/skills.Count;
+                GUI.DrawTextureWithTexCoords(new Rect(599,y+3,49,49),skillPlates[role],
+                    new Rect(i*widthFraction,0,widthFraction,1));
                 GUI.color = prior;
             }
-            OrderLabel(new Rect(662,y+1,203,24),skill.Name,unlocked ? Ink : Sepia);
+            OrderLabel(new Rect(655,y,205,22),skill.Name,unlocked ? Ink : Sepia);
             string uses = skill.Cost == 0 ? (i == 1 ? "Free" : "Unlimited") :
                 skill.Cost == 1 ? "1 charge" : $"{skill.Cost} charges";
             string badge = !unlocked ? $"Level {skill.Level}   ·   {uses}" :
                 available ? uses : "Spent   ·   "+uses;
-            Text(863,y+1,186,24,badge,14,available ? Malachite : Oxblood,true,TextAnchor.MiddleRight);
-            Text(662,y+25,387,39,skill.Description,15,unlocked ? Ink : Sepia,false,TextAnchor.UpperLeft,true);
-            Fill(new Rect(599,y+67,453,1),OrderLine);
+            Text(863,y,186,22,badge,14,available ? Malachite : Oxblood,true,TextAnchor.MiddleRight);
+            Text(655,y+22,395,33,skill.Description,14,unlocked ? Ink : Sepia,false,TextAnchor.UpperLeft,true);
+            Fill(new Rect(599,y+54,453,1),OrderLine);
         }
-        MenuLabel(599,555,453,26,Game.LegacyTrip && Game.OnQuest ?
-            "These skills apply from the next posting." : "Heroes choose how and when to use their skills.",15,Fern);
     }
 
     // Each entry gets a miniature copper engraving and its own rank marks.
-    // The plate follows the five class-kit rows in the simulation catalogue.
+    // The plate follows the class kit's rows in the simulation catalogue.
     sealed partial class GuildEngraving
     {
         public static Texture2D SkillPlate(Role role)
         {
-            var p = new GuildEngraving(560,112);
-            for (int i = 0; i < 5; i++) p.Emblem(role,i);
+            int count=Battle.Skills(role).Count;
+            var p = new GuildEngraving(112*count,112);
+            for (int i = 0; i < count; i++) p.Emblem(role,i);
             return LedgerTexture(role+" field manual",p.W,p.H,p.pixels);
         }
 
@@ -118,8 +130,10 @@ public sealed partial class GuildBoard
             var jade = new Color32(72,128,108,255);
             var blue = new Color32(96,139,162,255);
             var brass = new Color32(228,175,89,255);
-            Polygon(brass,x,2,x+22,15,x+22,41,x,54,x-22,41,x-22,15);
+            Polygon(row>=5 ? (Color32)Malachite : brass,x,2,x+22,15,x+22,41,x,54,x-22,41,x-22,15);
             Polygon(paper,x,5,x+19,16,x+19,40,x,51,x-19,40,x-19,16);
+            if (row==5) Polygon(brass,x,1,x+5,6,x,11,x-5,6);
+            if (row==6) Polygon(brass,x-7,10,x-9,2,x-3,6,x,1,x+3,6,x+9,2,x+7,10);
             if (row == 1)
             {
                 // Folded linen and a bandage pin.
@@ -131,8 +145,8 @@ public sealed partial class GuildBoard
             }
             for (int i = 1; i < row; i++)
             {
-                float a = x+7*(i-row*.5f);
-                Polygon(roof,a,40,a+3,43,a,46,a-3,43);
+                float a = x+6*(i-row*.5f);
+                Polygon(roof,a,40,a+2.5f,43,a,46,a-2.5f,43);
             }
             switch (role)
             {
