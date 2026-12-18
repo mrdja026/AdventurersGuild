@@ -1,0 +1,98 @@
+using Guild.Simulation;
+using System;
+using System.IO;
+using UnityEngine;
+
+public sealed partial class GuildBoard
+{
+    readonly bool SmokeTest = Array.IndexOf(Environment.GetCommandLineArgs(),"-guildSmoke")>=0;
+    string SaveDirectory, SaveMessage;
+    string CampaignPath => Path.Combine(SaveDirectory,"campaign.guild");
+    bool CanContinue => File.Exists(CampaignPath) || File.Exists(CampaignPath+".bak");
+    bool recovered, saveFailed;
+
+    void InitCampaignFiles()
+    {
+        SaveDirectory = SmokeTest
+            ? Path.Combine(Application.temporaryCachePath,"GuildSmoke",Guid.NewGuid().ToString("N"))
+            : Path.Combine(Application.persistentDataPath,"AdventurersGuild");
+    }
+
+    bool SaveCampaign()
+    {
+        try
+        {
+            Directory.CreateDirectory(SaveDirectory);
+            string file=CampaignPath, temp=file+".tmp";
+            byte[] bytes=Game.Save();
+            using (var output=new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                output.Write(bytes,0,bytes.Length);
+                output.Flush(true);
+            }
+            // Never replace the good backup with a damaged primary.
+            if (File.Exists(file)) File.Replace(temp,file,recovered?null:file+".bak");
+            else File.Move(temp,file);
+            recovered=saveFailed=false;
+            SaveMessage="Campaign saved.";
+            return true;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning(e.Message);
+            saveFailed=true;
+            SaveMessage="Could not save. Check disk space and folder access.";
+            return false;
+        }
+    }
+
+    void Autosave()
+    {
+        if (inCampaign && !SmokeTest) SaveCampaign();
+    }
+
+    void SetCampaign(GuildWeek next)
+    {
+        Game=next;
+        ChangeSpeed(0);
+        fractionMs=0;
+        watch=following=showSkills=false;
+        previous=openingWeek=null;
+        comparison=summary=recruiter=null;
+        focus=Vector3.up;
+        viewSize=DefaultSize;
+        history=Vector2.zero;
+        SelectHero(0);
+        ShowCourtyard(true);
+        ReviewWeek();
+    }
+
+    bool NewCampaign()
+    {
+        var old=Game;
+        Game=new GuildWeek();
+        if (!SaveCampaign()) { Game=old; return false; }
+        SetCampaign(Game);
+        return true;
+    }
+
+    bool LoadCampaign()
+    {
+        foreach (string file in new[]{CampaignPath,CampaignPath+".bak"})
+        {
+            if (!File.Exists(file)) continue;
+            try
+            {
+                var loaded=GuildWeek.Load(File.ReadAllBytes(file));
+                SetCampaign(loaded);
+                recovered=file!=CampaignPath;
+                SaveMessage=recovered?"Recovered the previous save.":"Campaign loaded.";
+                saveFailed=false;
+                return true;
+            }
+            catch (Exception e) { Debug.LogWarning(e.Message); }
+        }
+        SaveMessage="No readable campaign found. Your files have been kept.";
+        return false;
+    }
+}

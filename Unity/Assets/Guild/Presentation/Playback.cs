@@ -14,11 +14,11 @@ public sealed partial class GuildBoard
     float FrameSeconds => Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
     float MotionDelta => Game.Speed == 0 ? 0 : FrameSeconds * TravelRate;
     private string summary, comparison;
-    private (int gold, int strength, int shields, string hire, int wages, int drills, int skill)? previous, openingWeek;
+    private (int copper, int progress, int skills, string hire, int wages, int drills, int hireSkill)? previous, openingWeek;
 
     private void Update()
     {
-        if (Game.Speed == 0) return;
+        if (MenuInput() || Game.Speed == 0) return;
         // Carry fractional milliseconds so high refresh rates don't lose time.
         fractionMs += FrameSeconds * 1000.0 / (watch ? WatchDivisor : 1);
         int ms = (int)fractionMs;
@@ -30,7 +30,9 @@ public sealed partial class GuildBoard
             while (Game.BlocksUntilReturn > 0) NextBlock();
             return;
         }
+        int day=Game.Block/4;
         Game.Advance(ms);
+        if (Game.Block/4!=day) Autosave();
         ReviewWeek();
     }
 
@@ -50,7 +52,9 @@ public sealed partial class GuildBoard
     public bool SendScout(string recruiterName)
     {
         if (!Game.SendScout(recruiterName)) return false;
+        pickerSlot = -1;
         recruiting = true;
+        Autosave();
         return true;
     }
 
@@ -59,6 +63,7 @@ public sealed partial class GuildBoard
         if (!Game.Hire(candidateId)) return false;
         ChangeSpeed(0);
         SelectHero(Game.Heroes.Count - 1);
+        Autosave();
         history = Vector2.zero;
         return true;
     }
@@ -70,6 +75,7 @@ public sealed partial class GuildBoard
         Game.Step();
         ReviewWeek();
         stepPreview = 4.25f;
+        if (Game.Block%4==0) Autosave();
     }
 
     public void FinishWeek()
@@ -84,10 +90,15 @@ public sealed partial class GuildBoard
         openingWeek = null;
         comparison = summary = null;
         var fresh = new GuildWeek();
+        // Clear seeded jobs before copying a plan with a different shift on the same day.
+        foreach (var hero in fresh.Heroes)
+            for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
+                fresh.Assign(hero.Id, slot, Activity.Idle);
         foreach (var hero in fresh.Heroes)
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
                 fresh.Assign(hero.Id, slot, Game.Plan(hero.Id, slot));
         Game = fresh;
+        Autosave();
         watch = false;
         stepPreview = 0;
         SelectHero(0);
@@ -100,42 +111,41 @@ public sealed partial class GuildBoard
     private void ReviewWeek()
     {
         if (Game.Block < GuildWeek.BlocksPerWeek || openingWeek.HasValue) return;
-        int work = 0, practice = 0, missed = 0, gold = 0, strength = 0, shields = 0;
+        int work = 0, practice = 0, missed = 0, copper = 0, progress = 0, skills = 0;
         string hire = null;
         int wages = 0, drills = 0, skill = 0;
         foreach (var entry in Game.Ledger)
         {
             if (entry.Block >= GuildWeek.BlocksPerWeek) break;
             if (entry.Missed) missed++;
-            else if (entry.Gold > 0) work++;
+            else if (entry.Copper > 0) work++;
             else if (entry.Skill > 0) practice++;
-            gold += entry.Gold;
-            if (entry.HeroId == Game.HiredId)
+            copper += entry.Copper;
+            if (Game.HiredId != null && entry.HeroId == Game.HiredId)
             {
                 hire = entry.Name;
-                if (entry.Gold > 0) wages += entry.Gold;
+                if (entry.Copper > 0) wages += entry.Copper;
                 drills += entry.Drills;
                 skill += entry.Skill;
             }
-            if (entry.HeroId != Prototype.FighterId) continue;
-            strength += entry.Progress;
-            shields += entry.Skill;
+            progress += entry.Progress;
+            skills += entry.Skill;
         }
-        openingWeek = (gold, strength, shields, hire, wages, drills, skill);
-        summary = $"Week 1    /    {gold:+0;-0;0} net gold     {work} paid     {practice} training     {missed} missed";
+        openingWeek = (copper, progress, skills, hire, wages, drills, skill);
+        summary = $"Week 1    /    {Coins.Signed(copper)} net     {work} paid     {practice} training     {missed} missed";
         if (previous.HasValue)
         {
             var last = previous.Value;
             if (hire != null && last.hire != null)
             {
-                string pay = wages == last.wages ? "same pay" : $"{wages - last.wages:+0;-0;0} pay";
+                string pay = wages == last.wages ? "same pay" : $"{Coins.Signed(wages-last.wages)} pay";
                 comparison = $"Week 1   {hire} vs {last.hire}   /   {pay}, " +
-                    $"{drills - last.drills:+0;-0;0} drills, {skill - last.skill:+0;-0;0} skill   /   Guild {gold - last.gold:+0;-0;0} gold";
+                    $"{drills - last.drills:+0;-0;0} drills, {skill - last.hireSkill:+0;-0;0} skill   /   Guild {Coins.Signed(copper-last.copper)}";
                 return;
             }
-            comparison = $"Week 1 vs last run    /    Guild {gold - last.gold:+0;-0;0} gold     " +
-                $"{Prototype.FighterName} {strength - last.strength:+0;-0;0} STR progress, {shields - last.shields:+0;-0;0} shield skill";
+            comparison = $"Week 1 vs last run    /    Guild {Coins.Signed(copper-last.copper)}     " +
+                $"{progress - last.progress:+0;-0;0} stat progress, {skills - last.skills:+0;-0;0} total skill";
         }
-        else comparison = "Use Replay plan to compare a different hire or a different Tuesday morning.";
+        else comparison = "Use Replay plan to compare a different hire or try a new training schedule.";
     }
 }

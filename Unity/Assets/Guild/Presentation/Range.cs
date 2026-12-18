@@ -16,7 +16,7 @@ sealed partial class FigureMotion
         bool lifting = task == Activity.Freight, swinging = task == Activity.HeavyAxe;
         if (!shooting && !carving && !lifting && !swinging) return false;
         shield.gear?.Show(false);
-        sword.gear?.Show(swinging);
+        sword.gear?.Show(swinging && id=="bora");
         float t = RangePhase = Repeat(seconds / (shooting ? 2.2f : carving ? 2.6f : lifting ? 2.45f : 1.75f), 1);
         float lean, twist, nod;
         Vector3 shift, left, right;
@@ -96,95 +96,115 @@ sealed partial class FigureMotion
         Brace(legR,-1);
         var pole = shooting ? new Vector3(side,.17f,-1) : new Vector3(side,-1,-.55f);
         EffectPoint = root.TransformPoint(sword.Reach(Mount(sword.upper),left,pole,grip));
+        if (swinging && id!="bora") heavyAxe.Set(root.InverseTransformPoint(EffectPoint),grip);
         OffHand = root.TransformPoint(shield.Reach(Mount(shield.upper),right,new Vector3(-side,-1,-.45f),grip));
         return true;
     }
 }
 
-sealed partial class CourtyardWorld
+sealed partial class Workshop
 {
     Transform crateLoad, practicePost, shaft, knife, longbow;
     readonly Transform[] bowParts = new Transform[14];
     readonly Transform[] chips = new Transform[6];
 
-    void RangeStations()
+    void RangeStations(Activity task)
     {
-        Transform Group(string label, Activity task)
+        Transform Group(string label)
         {
             Transform g = new GameObject(label).transform;
             g.SetParent(root,false);
-            g.SetPositionAndRotation(StationPoint(task),Quaternion.Euler(0,StationYaw(task),0));
+            g.SetPositionAndRotation(root.position,root.rotation);
             return g;
         }
         const PrimitiveType box = PrimitiveType.Cube, rod = PrimitiveType.Cylinder;
-        var bench = Group("Fletcher's bench",Activity.Fletching);
-        foreach (int i in new[]{-1,1})
+        if (task==Activity.Fletching)
         {
-            foreach (float z in new[]{.56f,1f})
-                Piece(box,"YardOak",new Vector3(i*.56f,.42f,z),new Vector3(.11f,.84f,.11f),bench);
-            Piece(box,"YardPine",new Vector3(0,.85f,.78f+i*.16f),new Vector3(1.44f,.10f,.31f),bench);
-            Piece(box,"YardWalnut",new Vector3(i*.4f,.936f,.68f),new Vector3(.075f,.072f,.25f),bench);
+            var bench = Group("Fletcher's bench");
+            foreach (int i in new[]{-1,1})
+            {
+                foreach (float z in new[]{.56f,1f})
+                    Piece(box,"YardOak",new Vector3(i*.56f,.42f,z),new Vector3(.11f,.84f,.11f),bench);
+                Piece(box,"YardPine",new Vector3(0,.85f,.78f+i*.16f),new Vector3(1.44f,.10f,.31f),bench);
+                Piece(box,"YardWalnut",new Vector3(i*.4f,.936f,.68f),new Vector3(.075f,.072f,.25f),bench);
+            }
+            Piece(box,"FigPine",new Vector3(0,.91f,.955f),new Vector3(1.23f,.021f,.26f),bench);
+            for (int j=0;j<3;j++)
+            {
+                float z = .88f+.078f*j;
+                Piece(box,"FigFlax",new Vector3(0,.956f,z),new Vector3(.95f,.032f,.032f),bench);
+                Piece(box,"FigLinen",new Vector3(.36f,.956f,z),new Vector3(.15f,.064f,.055f),bench);
+                Piece(box,"FigIron",new Vector3(-.47f,.956f,z),Vector3.one*.062f,bench).localEulerAngles = new Vector3(0,45,0);
+            }
+            knife = Group("Feather knife");
+            Piece(rod,"FigHide",Vector3.up*.054f,new Vector3(.05f,.19f,.05f),knife);
+            Piece(box,"FigSilver",new Vector3(0,-.06f,.04f),new Vector3(.022f,.087f,.14f),knife);
         }
-        Piece(box,"FigPine",new Vector3(0,.91f,.955f),new Vector3(1.23f,.021f,.26f),bench);
-        for (int j=0;j<3;j++)
+        if (task==Activity.Archery || task==Activity.Fletching)
         {
-            float z = .88f+.078f*j;
-            Piece(box,"FigFlax",new Vector3(0,.956f,z),new Vector3(.95f,.032f,.032f),bench);
-            Piece(box,"FigLinen",new Vector3(.36f,.956f,z),new Vector3(.15f,.064f,.055f),bench);
-            Piece(box,"FigIron",new Vector3(-.47f,.956f,z),Vector3.one*.062f,bench).localEulerAngles = new Vector3(0,45,0);
+            shaft = Group("Flight arrow");
+            Piece(rod,"FigSun",Vector3.forward*.45f,new Vector3(.036f,.9f,.036f),shaft).localEulerAngles = new Vector3(90,0,0);
+            Piece(box,"FigIron",Vector3.forward*.9f,new Vector3(.085f,.04f,.085f),shaft).localEulerAngles = new Vector3(0,45,0);
+            for (int j=0;j<3;j++)
+            {
+                var q = Quaternion.Euler(0,0,j*120);
+                Piece(box,j==0?"FigLinen":"FigRed",q*new Vector3(0,.032f,.115f),
+                    new Vector3(.019f,.072f,.16f),shaft).localRotation = q*Quaternion.Euler(14,0,0);
+            }
         }
-        knife = Group("Feather knife",Activity.Fletching);
-        Piece(rod,"FigHide",Vector3.up*.054f,new Vector3(.05f,.19f,.05f),knife);
-        Piece(box,"FigSilver",new Vector3(0,-.06f,.04f),new Vector3(.022f,.087f,.14f),knife);
-        shaft = Group("Flight arrow",Activity.Archery);
-        Piece(rod,"FigSun",Vector3.forward*.45f,new Vector3(.036f,.9f,.036f),shaft).localEulerAngles = new Vector3(90,0,0);
-        Piece(box,"FigIron",Vector3.forward*.9f,new Vector3(.085f,.04f,.085f),shaft).localEulerAngles = new Vector3(0,45,0);
-        for (int j=0;j<3;j++)
+        if (task==Activity.Archery)
         {
-            var q = Quaternion.Euler(0,0,j*120);
-            Piece(box,j==0?"FigLinen":"FigRed",q*new Vector3(0,.032f,.115f),
-                new Vector3(.019f,.072f,.16f),shaft).localRotation = q*Quaternion.Euler(14,0,0);
+            longbow = Group("Yew bow");
+            for (int i=0;i<bowParts.Length;i++)
+                bowParts[i] = Piece(rod,i>=12?"FigLinen":i==5 || i==6?"FigBrass":"FigOak",
+                    Vector3.zero,Vector3.one,longbow);
         }
-        longbow = Group("Yew bow",Activity.Archery);
-        for (int i=0;i<bowParts.Length;i++)
-            bowParts[i] = Piece(rod,i>=12?"FigLinen":i==5 || i==6?"FigBrass":"FigOak",
-                Vector3.zero,Vector3.one,longbow);
-
-        var pallet = Group("Freight pallet",Activity.Freight);
-        for (int j=-1;j<=1;j++)
+        if (task==Activity.Freight)
         {
-            Piece(box,"YardWalnut",new Vector3(j*.36f,.135f,.69f),new Vector3(.16f,.27f,.6f),pallet);
-            Piece(box,"YardPine",new Vector3(0,.3f,.69f+j*.222f),new Vector3(.99f,.06f,.214f),pallet);
+            var pallet = Group("Freight pallet");
+            for (int j=-1;j<=1;j++)
+            {
+                Piece(box,"YardWalnut",new Vector3(j*.36f,.135f,.69f),new Vector3(.16f,.27f,.6f),pallet);
+                Piece(box,"YardPine",new Vector3(0,.3f,.69f+j*.222f),new Vector3(.99f,.06f,.214f),pallet);
+            }
+            crateLoad = Group("Guild cargo");
+            Piece(box,"YardCedar",Vector3.zero,new Vector3(.685f,.44f,.44f),crateLoad);
+            foreach (int i in new[]{-1,1})
+            {
+                Piece(box,"FigBrass",new Vector3(i*.238f,0,0),new Vector3(.064f,.46f,.462f),crateLoad);
+                Piece(box,"YardEndgrain",new Vector3(0,i*.174f,0),new Vector3(.71f,.075f,.45f),crateLoad);
+                Piece(box,"FigIron",new Vector3(i*.35f,0,0),new Vector3(.055f,.08f,.24f),crateLoad);
+                Piece(box,"FigSun",new Vector3(0,0,i*.225f),new Vector3(.135f,.135f,.02f),crateLoad)
+                    .localEulerAngles = new Vector3(0,0,45);
+            }
         }
-        crateLoad = Group("Guild cargo",Activity.Freight);
-        Piece(box,"YardCedar",Vector3.zero,new Vector3(.685f,.44f,.44f),crateLoad);
-        foreach (int i in new[]{-1,1})
+        if (task==Activity.HeavyAxe)
         {
-            Piece(box,"FigBrass",new Vector3(i*.238f,0,0),new Vector3(.064f,.46f,.462f),crateLoad);
-            Piece(box,"YardEndgrain",new Vector3(0,i*.174f,0),new Vector3(.71f,.075f,.45f),crateLoad);
-            Piece(box,"FigIron",new Vector3(i*.35f,0,0),new Vector3(.055f,.08f,.24f),crateLoad);
-            Piece(box,"FigSun",new Vector3(0,0,i*.225f),new Vector3(.135f,.135f,.02f),crateLoad)
-                .localEulerAngles = new Vector3(0,0,45);
+            practicePost = Group("Banded practice post");
+            practicePost.position += practicePost.forward*1.23f;
+            Piece(rod,"YardOak",Vector3.up*.52f,new Vector3(.47f,1.04f,.47f),practicePost);
+            Piece(rod,"YardEndgrain",Vector3.up*1.045f,new Vector3(.46f,.014f,.46f),practicePost);
+            foreach (float y in new[]{.13f,.82f})
+                Piece(rod,"FigIron",Vector3.up*y,new Vector3(.5f,.094f,.5f),practicePost);
+            foreach (int i in new[]{-1,1})
+                Piece(box,"FigRed",Vector3.up*1.056f,new Vector3(.052f,.01f,.36f),practicePost)
+                    .localEulerAngles = new Vector3(0,i*45,0);
+            for (int j=0;j<chips.Length;j++)
+                chips[j] = Piece(box,j%2==0?"FigSun":"YardEndgrain",Vector3.zero,Vector3.zero,root);
         }
-        practicePost = Group("Banded practice post",Activity.HeavyAxe);
-        practicePost.position += practicePost.forward*1.23f;
-        Piece(rod,"YardOak",Vector3.up*.52f,new Vector3(.47f,1.04f,.47f),practicePost);
-        Piece(rod,"YardEndgrain",Vector3.up*1.045f,new Vector3(.46f,.014f,.46f),practicePost);
-        foreach (float y in new[]{.13f,.82f})
-            Piece(rod,"FigIron",Vector3.up*y,new Vector3(.5f,.094f,.5f),practicePost);
-        foreach (int i in new[]{-1,1})
-            Piece(box,"FigRed",Vector3.up*1.056f,new Vector3(.052f,.01f,.36f),practicePost)
-                .localEulerAngles = new Vector3(0,i*45,0);
-        for (int j=0;j<chips.Length;j++)
-            chips[j] = Piece(box,j%2==0?"FigSun":"YardEndgrain",Vector3.zero,Vector3.zero,root);
     }
 
-    void RangeReset()
+    void RangeReset(Activity task)
     {
-        crateLoad.position = StationPoint(Activity.Freight)+crateLoad.rotation*new Vector3(0,.56f,.69f);
-        practicePost.rotation = Quaternion.Euler(0,StationYaw(Activity.HeavyAxe),0);
-        longbow.localScale = knife.localScale = shaft.localScale = Vector3.zero;
-        foreach (var chip in chips) chip.localScale = Vector3.zero;
+        if (task==Activity.Freight) crateLoad.localPosition = new Vector3(0,.56f,.69f);
+        if (task==Activity.HeavyAxe)
+        {
+            practicePost.localRotation = Quaternion.identity;
+            foreach (var chip in chips) chip.localScale = Vector3.zero;
+        }
+        if (shaft) shaft.localScale = Vector3.zero;
+        if (longbow) longbow.localScale = Vector3.zero;
+        if (knife) knife.localScale = Vector3.zero;
     }
 
     void RangeEffects(Walker actor, Activity task)
@@ -239,7 +259,7 @@ sealed partial class CourtyardWorld
             // its length along the final tangent so the tip hits the bullseye.
             Vector3 start = t<.62f ? nock : pose.ReleasePoint;
             Vector3 arc = Vector3.up*.34f;
-            Vector3 end = Bullseye-(Bullseye-start-arc).normalized*.94f;
+            Vector3 end = bullseye-(bullseye-start-arc).normalized*.94f;
             Vector3 path = Vector3.Lerp(start,end,flight)+arc*(flight*(1-flight));
             Vector3 direction = end-start+arc*(1-2*flight);
             shaft.SetPositionAndRotation(path,Quaternion.LookRotation(direction));

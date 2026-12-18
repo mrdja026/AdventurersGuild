@@ -12,13 +12,16 @@ namespace Guild.Simulation
             get
             {
                 string stamp = $"W{Block / GuildWeek.BlocksPerWeek + 1} {Days[Block / 4 % 7]} {Times[Block % 4]}  {Name}";
-                if (Activity == Activity.Hire) return $"{stamp} joined the guild   {Gold} gold (hiring fee)";
+                if (Activity == Activity.Hire) return $"{stamp} joined the guild   {Coins.Signed(Copper)} (hiring fee)";
+                if (Activity == Activity.Purchase) return $"{stamp} bought a {Prototype.Label(PurchaseSubject)} training tool   {Coins.Signed(Copper)}";
+                if (Activity == Activity.Upkeep) return $"{stamp} paid wages and upkeep   {Coins.Signed(Copper)}";
+                if (Activity == Activity.Repayment) return $"{stamp} repaid arrears   {Coins.Signed(Copper)}";
                 if (Missed) return $"{stamp} missed {Prototype.Label(Activity)} (late return, no rewards)";
                 string source = Activity == Activity.Gate ? "Gate failed" : Prototype.Label(Activity);
                 string gain = Progress > 0 ? $"+{Progress}" : "capped";
-                string stat = Prototype.StatLabel(Prototype.Routine(Role).Focus);
+                string stat = Prototype.StatLabel(Prototype.Focus(Activity));
                 string raised = ScoreBefore == ScoreAfter ? "" : $" ({ScoreBefore} to {ScoreAfter})";
-                string reward = Gold > 0 ? $"+{Gold} gold, " : Drills > 0 ? $"{Drills} drills, +{Skill} skill, " : "";
+                string reward = Copper > 0 ? $"{Coins.Signed(Copper)}, " : Drills > 0 ? $"{Drills} drills, +{Skill} skill, " : "";
                 return $"{stamp} - {source}   {reward}{stat} {gain}{raised}";
             }
         }
@@ -34,17 +37,25 @@ namespace Guild.Simulation
             {
                 result.AppendLine(e.Text);
                 if (e.Missed) missed++;
-                else if (e.Gold > 0) work++;
+                else if (e.Copper > 0) work++;
                 else if (e.Skill > 0) training++;
             }
-            result.AppendLine($"Gold {Prototype.StartingGold} -> {Gold} | Work {work} | Training {training} | Missed {missed}");
+            result.AppendLine($"Treasury {Coins.Format(Prototype.StartingCopper)} -> {Coins.Format(Copper)} | Work {work} | Training {training} | Missed {missed}");
+            if (Arrears > 0)
+                result.AppendLine($"Arrears {Coins.Format(Arrears)} | Wages {Coins.Format(Arrears - UnpaidBills)} | Bills {Coins.Format(UnpaidBills)} | Hiring suspended");
             foreach (var hero in Heroes)
             {
-                var routine = Prototype.Routine(hero.Role);
-                var ability = routine.Focus;
-                var opening = schedules[hero.Id].OpeningStat;
-                string skill = Prototype.Label(routine.Training);
-                result.AppendLine($"{hero.Name}  {ability} {Describe(opening)} -> {Describe(hero[ability])} | {skill} +{hero.Skill} | Earned {hero.Earned} gold");
+                result.Append(hero.Name);
+                foreach (var pair in schedules[hero.Id].OpeningStats)
+                {
+                    var current = hero[pair.Key];
+                    if (current.Score != pair.Value.Score || current.Progress != pair.Value.Progress)
+                        result.Append($"  {pair.Key} {Describe(pair.Value)} -> {Describe(current)}");
+                }
+                foreach (var subject in Prototype.Trainings)
+                    if (hero.SkillFor(subject) > 0)
+                        result.Append($" | {Prototype.Label(subject)} +{hero.SkillFor(subject)}");
+                result.AppendLine($" | Earned {Coins.Format(hero.Earned)} | Paid {Coins.Format(hero.Pocket)} | Owed {Coins.Format(hero.Owed)}");
             }
             return result.ToString();
         }

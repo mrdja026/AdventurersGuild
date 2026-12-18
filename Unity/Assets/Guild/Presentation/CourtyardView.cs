@@ -23,6 +23,7 @@ public sealed partial class GuildBoard
     public void ShowCourtyard(bool show)
     {
         InCourtyard = show;
+        SetPage(0);
         dragging = credits = recruiting = false;
     }
 
@@ -34,6 +35,7 @@ public sealed partial class GuildBoard
 
     void LateUpdate()
     {
+        if (MenuCaptured) return;
         float preview = Mathf.Min(stepPreview, FrameSeconds);
         stepPreview -= preview;
         world.Tick(Game, selected, MotionDelta + preview, FrameSeconds);
@@ -55,6 +57,7 @@ public sealed partial class GuildBoard
         if (keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             if (credits) credits = false;
+            else if (pickerSlot >= 0) pickerSlot = -1;
             else if (!InCourtyard) ShowCourtyard(true);
             else following = false;
             return;
@@ -93,7 +96,7 @@ public sealed partial class GuildBoard
             if (keys.dKey.isPressed || keys.rightArrowKey.isPressed) pan.x++;
             if (keys.wKey.isPressed || keys.upArrowKey.isPressed) pan.y++;
             if (keys.sKey.isPressed || keys.downArrowKey.isPressed) pan.y--;
-            pan = pan.normalized * (viewSize * Time.unscaledDeltaTime);
+            pan = pan.normalized * CameraSpeed * (viewSize * Time.unscaledDeltaTime);
         }
         var mouse = Mouse.current;
         if (mouse != null)
@@ -107,12 +110,12 @@ public sealed partial class GuildBoard
                 dragging = !overHud;
             if (!mouse.rightButton.isPressed && !mouse.middleButton.isPressed) dragging = false;
             if (dragging)
-                pan -= mouse.delta.ReadValue() * (2 * viewSize / Screen.height);
+                pan -= mouse.delta.ReadValue() * MouseSensitivity * (2 * viewSize / Screen.height);
             else if (!overHud)
             {
                 float scroll = mouse.scroll.ReadValue().y;
                 if (scroll != 0)
-                    viewSize = Mathf.Clamp(viewSize * (scroll > 0 ? .9f : 1.111111f), 4, 13);
+                    viewSize = Mathf.Clamp(viewSize * Mathf.Pow(scroll > 0 ? .9f : 1.111111f, MouseSensitivity), 2.8f, 13);
                 hovered = world.Pick(lens.ScreenPointToRay(pixel));
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
@@ -134,12 +137,12 @@ public sealed partial class GuildBoard
             (pan.y / Mathf.Sin(ViewAngle.eulerAngles.x * Mathf.Deg2Rad));
     }
 
-    static float HudScale => Mathf.Min(Screen.width / 1120f, Screen.height / 720f);
+    float HudScale => UiScale * Mathf.Min(Screen.width / 1120f, Screen.height / 720f);
 
-    static (Rect day, Rect clock, Rect hero, Rect actions, Rect hints) HudPanels()
+    (Rect day, Rect clock, Rect hero, Rect actions, Rect hints) HudPanels()
     {
         float w = Screen.width / HudScale, h = Screen.height / HudScale;
-        return (new Rect(16, 16, 324, 55), new Rect(w - 485, 16, 469, 55),
+        return (new Rect(16, 16, 410, 55), new Rect(w - 485, 16, 469, 55),
             new Rect(16, h - 84, 308, 68), new Rect(w - 310, h - 76, 294, 60),
             new Rect(w / 2 - 210, h - 51, 420, 35));
     }
@@ -147,8 +150,8 @@ public sealed partial class GuildBoard
     static void Diamond(float x, float y, float size, Color color)
     {
         var saved = GUI.matrix;
-        GUIUtility.RotateAroundPivot(45, new Vector2(x, y));
-        Fill(new Rect(x - size / 2, y - size / 2, size, size), color);
+        GUI.matrix = saved * Matrix4x4.TRS(new Vector3(x, y, 0), Quaternion.Euler(0, 0, 45), Vector3.one);
+        Fill(new Rect(-size / 2, -size / 2, size, size), color);
         GUI.matrix = saved;
     }
 
@@ -192,8 +195,14 @@ public sealed partial class GuildBoard
         Text(day.x + 55, day.y + 6, 160, 17, $"WEEK {Game.Block / GuildWeek.BlocksPerWeek + 1}", 12, Linen, true);
         Text(day.x + 55, day.y + 22, 170, 26, $"{Days[slot / 4]}  ·  {Times[slot % 4]}", 18, Paper, true);
         Fill(new Rect(day.x + 215, day.y + 12, 1, 31), Bronze);
-        Text(day.x + 216, day.y, 100, day.height, $"{Game.Gold} gold", 17, Gold, true, TextAnchor.MiddleCenter);
+        Text(day.x + 216, day.y, 100, day.height, Coins.Format(Game.Copper), 17, Gold, true, TextAnchor.MiddleCenter);
 
+        if (HudButton(new Rect(day.x + 322, day.y + 9, 79, 35), "Menu")) OpenPause();
+        if (Warning != null)
+        {
+            Fill(new Rect(day.x, 73, 410, 29), Oxblood);
+            Text(day.x + 12, 73, 390, 29, Warning, 16, Paper, true);
+        }
         Frame(clock);
         float x = clock.x + 9;
         foreach (int rate in Rates)
@@ -216,7 +225,7 @@ public sealed partial class GuildBoard
         var member = Game.Heroes[selected];
         Text(hero.x + 16, hero.y + 7, 189, 28, $"{member.Name}   ·   {member.Role}", 19, Paper, true);
         string duty = Prototype.Label(Game.Current(member.Id));
-        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {member.Earned} gold";
+        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {Coins.Format(member.Earned)}";
         Text(hero.x + 16, hero.y + 33, 189, 25, detail, 15, Gold);
         if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
             following = !following;

@@ -6,7 +6,10 @@ namespace Guild.Simulation
     public enum Activity
     {
         Idle, Timber, Shields, Clinic, Restoration, Gate, Hire,
-        RepairLocks, Lockpicking, Appraisal, Warding, Fletching, Archery, Freight, HeavyAxe
+        RepairLocks, Lockpicking, Appraisal, Warding, Fletching, Archery, Freight, HeavyAxe,
+        Patrol, Endurance, Mediation, Persuasion, TrapInspection, Investigation,
+        ScrollCopying, Calligraphy, Guiding, Tracking, CrewLead, Rallying,
+        Upkeep, Repayment, Purchase
     }
 
     public sealed partial class Entry
@@ -17,7 +20,7 @@ namespace Guild.Simulation
         public Role Role { get; }
         public Activity Activity { get; }
         public bool Missed { get; }
-        public int Gold { get; }
+        public int Copper { get; }
         public int Progress { get; }
         public int Skill { get; }
         public int Drills { get; }
@@ -25,15 +28,15 @@ namespace Guild.Simulation
         public int ScoreAfter { get; }
 
         internal Entry(int block, Hero hero, Activity activity, bool missed,
-            int gold, int progress, int skill, int scoreBefore, int scoreAfter, int drills = 0)
+            int copper, int progress, int skill, int scoreBefore, int scoreAfter, int drills = 0)
         {
             Block = block;
-            HeroId = hero.Id;
-            Name = hero.Name;
-            Role = hero.Role;
+            HeroId = hero?.Id ?? "";
+            Name = hero?.Name ?? "Guild";
+            Role = hero?.Role ?? default;
             Activity = activity;
             Missed = missed;
-            Gold = gold;
+            Copper = copper;
             Progress = progress;
             Skill = skill;
             Drills = drills;
@@ -49,14 +52,18 @@ namespace Guild.Simulation
         {
             public readonly Hero Hero;
             public readonly Activity[] Plan = new Activity[BlocksPerWeek];
+            public int LastPaidBlock = -1;
             public Activity Underway; // A mid-block signing starts idle.
-            public readonly Stat OpeningStat;
+            public readonly Dictionary<Ability, Stat> OpeningStats = new Dictionary<Ability, Stat>();
 
             public Schedule(Hero hero)
             {
                 Hero = hero;
-                var stat = hero[Prototype.Routine(hero.Role).Focus];
-                OpeningStat = new Stat(stat.Score, stat.Progress);
+                foreach (Ability ability in Enum.GetValues(typeof(Ability)))
+                {
+                    var stat = hero[ability];
+                    OpeningStats.Add(ability, new Stat(stat.Score, stat.Progress));
+                }
             }
         }
 
@@ -70,7 +77,7 @@ namespace Guild.Simulation
         public IReadOnlyList<Entry> Ledger { get; }
         public int ActiveSlots => 4;
         public int Recruiters => Prototype.RecruiterNames.Count;
-        public int Gold { get; private set; } = Prototype.StartingGold;
+        public int Copper { get; private set; } = Prototype.StartingCopper;
         public int Block { get; private set; }
         public int ElapsedMs { get; private set; }
         public bool GateOpen => false; // Scripted failure, even after the score increases.
@@ -89,6 +96,7 @@ namespace Guild.Simulation
         {
             Heroes = heroes.AsReadOnly();
             Ledger = ledger.AsReadOnly();
+            Bills = bills.AsReadOnly();
             foreach (var hero in Prototype.Roster()) AddHero(hero);
             Prototype.Seed(this);
         }
@@ -127,10 +135,27 @@ namespace Guild.Simulation
         {
             if ((uint)slot >= BlocksPerWeek) throw new ArgumentOutOfRangeException(nameof(slot));
             var schedule = ScheduleFor(heroId);
-            var routine = Prototype.Routine(schedule.Hero.Role);
-            if (activity != routine.Work && activity != routine.Training && activity != Activity.Idle)
-                throw new ArgumentException("Unavailable assignment for this role.", nameof(activity));
+            if (!Prototype.CanAssign(activity))
+                throw new ArgumentException("Choose paid work, training or rest.", nameof(activity));
+            if (Prototype.Pay(activity)>0 && WorkConflict(heroId,slot)>=0)
+                throw new InvalidOperationException("Only one paid shift per adventurer per day.");
             schedule.Plan[slot] = activity;
+        }
+
+        // Return the blocking weekly slot. Editing a template cannot undo a
+        // settled shift or cancel a paid job that has already started.
+        public int WorkConflict(string heroId, int slot)
+        {
+            if ((uint)slot >= BlocksPerWeek) throw new ArgumentOutOfRangeException(nameof(slot));
+            var schedule = ScheduleFor(heroId);
+            int dayStart = slot / 4 * 4;
+            for (int i = dayStart; i < dayStart + 4; i++)
+                if (i != slot && Prototype.Pay(schedule.Plan[i]) > 0) return i;
+            int now = Block % BlocksPerWeek;
+            if (now / 4 != slot / 4 || slot < now || (slot == now && ElapsedMs > 0)) return -1;
+            if (schedule.LastPaidBlock >= Block - Block % 4) return schedule.LastPaidBlock % BlocksPerWeek;
+            if (ElapsedMs > 0 && !Away(heroId) && Prototype.Pay(schedule.Underway) > 0) return now;
+            return -1;
         }
 
         private Activity Scheduled(Schedule schedule) =>
@@ -168,6 +193,7 @@ namespace Guild.Simulation
                 var activity = Scheduled(schedules[hero.Id]);
                 if (activity != Activity.Idle) Resolve(hero, activity, Away(hero.Id));
             }
+            SettleUpkeep();
             Block++;
             ElapsedMs = 0;
             return true;
@@ -183,25 +209,24 @@ namespace Guild.Simulation
 
         private void Resolve(Hero hero, Activity activity, bool missed)
         {
-            var routine = Prototype.Routine(hero.Role);
-            var stat = hero[routine.Focus];
+            var stat = hero[Prototype.Focus(activity)];
             int before = stat.Score;
             int pay = 0, progress = 0, skill = 0, drills = 0;
             if (!missed)
             {
-                bool training = activity == routine.Training;
-                pay = activity == routine.Work ? routine.Pay : 0;
-                if (training)
+                pay = Prototype.Pay(activity);
+                var gains = Prototype.Gains(hero, activity);
+                if (Prototype.IsTraining(activity))
                 {
-                    var practice = Prototype.Practice(hero.Id, hero.TrainingSessions++);
-                    drills = practice.drills;
-                    skill = drills * practice.rate;
+                    drills = gains.progress;
+                    skill = gains.skill;
+                    hero.RecordPractice(activity, skill);
                 }
-                progress = stat.Gain(training ? drills :
-                    activity == Activity.Gate ? Prototype.GateGain : Prototype.WorkGain);
-                Gold += pay;
+                progress = stat.Gain(gains.progress);
+                if (pay > 0) schedules[hero.Id].LastPaidBlock = Block;
+                Copper += pay;
                 hero.Earned += pay;
-                hero.Skill += skill;
+                hero.TodayGross += pay;
             }
             ledger.Add(new Entry(Block, hero, activity, missed, pay, progress, skill, before, stat.Score, drills));
         }

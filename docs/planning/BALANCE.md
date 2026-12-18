@@ -1,10 +1,29 @@
 # Guild balance and activity playtest
 
-**Decision G23.** Every hero can try every paid job and training subject, with class advantages. This is the design target. The current player still has one job and one subject per class. The bonus, new activities and economy changes below are proposals.
+## Current playtest · G23–G32
+
+Run `dotnet run --project Week -- balance`. Costs, pay and fees remain provisional. Results use six adventurers, 80 copper at the start, immediate scouting and no purchases. The report arrives Monday evening. Each hiring date is the first affordable alternative assuming no one has signed.
+
+| Weekly plan | Rada (100c) | Dara (150c) | Paid shifts | Upkeep | Cash Sunday | Overdue | Total skill |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Default | Mon | Fri | 30 | 250c | 189c | 0 | 464 |
+| Replace rest with training | Mon | Fri | 30 | 250c | 189c | 0 | 2192 |
+| Daily specialties | Mon | Wed | 42 | 287c | 255c | 0 | 2000 |
+| Daily clinic | Mon | Tue | 42 | 343c | 577c | 0 | 2000 |
+| Daily timber | Wed | Sun | 42 | 259c | 157c | 0 | 2000 |
+| All training | — | — | 0 | 133c | 0 | 53c | 2672 |
+
+Default gross receipts of 359c cover 129c in wages and shares plus 121c in bills. The guild reserves the current night's costs plus 3c for the new member when hiring. Buying a tool can postpone a signing. At scout return only 2c remains free after signing Rada.
+
+**Watch in playtesting.** Repeating clinic shifts across the roster makes Dara affordable on Tuesday. Rest currently has no mechanical advantage over training. Test demand limits and recovery incentives separately before changing pay. Neither is approved.
+
+## Historical comparison
+
+The following baseline and design notes predate the copper economy and cross-class build.
 
 ## Week one baseline · G21
 
-Run `dotnet run --project Week -- balance` from the repository root. The comparison uses the original six, 30 opening gold, a scout sent immediately and the same scripted absence. The report arrives after two blocks. Each candidate balance shows a separate hypothetical purchase. The simulation continues **without hiring** so every schedule uses the same roster. Skill sums practice gains across the guild.
+The earlier comparison used the original six, 30 opening gold, a scout sent immediately and the same scripted absence. The report arrives after two blocks. Each candidate balance shows a separate hypothetical purchase. The simulation continues **without hiring** so every schedule uses the same roster. Skill sums practice gains across the guild.
 
 | Plan | Gold at report | After Rada | After Dara | Sunday gold | Paid shifts | Practices | Skill |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

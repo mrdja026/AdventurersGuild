@@ -10,9 +10,9 @@ public sealed partial class GuildBoard
         if (Game.Shortlist.Count != 0)
         {
             Text(293, 97, 600, 32, $"{Prototype.Destination}   /   {Game.Scout}’s report", 24, Paper, true);
-            Text(865, 99, 235, 28, $"{Game.Gold} gold available", 18, Gold, true, TextAnchor.MiddleRight);
+            Text(865, 99, 235, 28, $"{Coins.Format(Game.AvailableCopper)} to spend", 18, Gold, true, TextAnchor.MiddleRight);
             string note = Game.HiredId == null
-                ? "One opening. Compare the two Fighters. Hiring pauses the clock and opens their weekly plan."
+                ? "One opening. The hiring budget reserves tonight’s bills and the new member’s wage and board."
                 : "Signing complete. These are the original reports. Choose a name on the roster for current scores.";
             Text(294, 133, 805, 26, note, 17, Sage);
             for (int i = 0; i < Game.Shortlist.Count; i++)
@@ -20,7 +20,7 @@ public sealed partial class GuildBoard
             return;
         }
 
-        Fill(new Rect(292, 92, 808, 356), Paper);
+        PaperPage(new Rect(292, 92, 808, 356));
         Text(316, 111, 500, 32, "Recruitment", 24, Ink, true);
         Text(790, 111, 286, 32, "ONE OPENING   /   FIGHTER", 15, Fern, true, TextAnchor.MiddleRight);
         Fill(new Rect(316, 157, 760, 2), Rest);
@@ -64,10 +64,10 @@ public sealed partial class GuildBoard
 
     void CandidateCard(int x, Candidate candidate)
     {
-        Fill(new Rect(x, 173, 396, 467), Paper);
+        PaperPage(new Rect(x, 173, 396, 467));
         Fill(new Rect(x, 173, 396, 67), Pine);
         Text(x + 20, 185, 202, 40, $"{candidate.Name}   /   {candidate.Role}", 22, Paper, true);
-        Text(x + 225, 185, 151, 40, $"{candidate.Cost} gold", 21, Gold, true, TextAnchor.MiddleRight);
+        Text(x + 225, 185, 151, 40, $"{Coins.Format(candidate.Cost)}", 21, Gold, true, TextAnchor.MiddleRight);
         for (int i = 0; i < 6; i++)
         {
             var ability = (Ability)i;
@@ -83,15 +83,15 @@ public sealed partial class GuildBoard
         Text(x + 20, 464, 356, 20, "SCOUT’S NOTES", 14, Fern, true);
         Text(x + 20, 486, 356, 80, candidate.Observation, 17, Ink, false, TextAnchor.UpperLeft, true);
         var action = new Rect(x + 20, 575, 356, 46);
-        int balance = Game.Gold - candidate.Cost;
-        if (Game.HiredId != null || balance < 0)
+        int balance = Game.AvailableCopper - candidate.Cost;
+        if (Game.HiredId != null || !Game.CanAfford(candidate))
         {
             bool signed = candidate.Id == Game.HiredId;
-            string result = signed ? "Joined the guild" : Game.HiredId == null ? $"Need {-balance} more gold" : "Opening filled";
+            string result = signed ? "Joined the guild" : Game.HiredId == null ? Game.Arrears > 0 ? "Clear outstanding debts first" : $"Need {Coins.Format(-balance)} more" : "Opening filled";
             Fill(action, signed ? Practice : Rest);
             Text(action.x, action.y, action.width, action.height, result, 17, Ink, true, TextAnchor.MiddleCenter);
         }
-        else if (Button(action, $"Hire {candidate.Name}   /   {balance} gold left", true))
+        else if (Button(action, $"Hire {candidate.Name}   /   {Coins.Format(balance)} free", true))
             Hire(candidate.Id);
     }
 }

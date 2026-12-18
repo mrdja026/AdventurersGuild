@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Guild.Simulation
 {
@@ -43,16 +44,30 @@ namespace Guild.Simulation
         }
     }
 
-    public sealed class Hero
+    public sealed partial class Hero
     {
         private readonly Stat[] stats;
         public string Id { get; }
         public string Name { get; }
         public Role Role { get; }
-        public int Skill { get; internal set; }
+        private readonly Dictionary<Activity, (int skill, int sessions)> practice =
+            new Dictionary<Activity, (int skill, int sessions)>();
+        public int Skill { get; private set; }
         public int Earned { get; internal set; }
-        internal int TrainingSessions { get; set; }
+        public int Pocket { get; internal set; }
+        public int Owed { get; internal set; }
+        internal int TodayGross { get; set; }
+        public int PayDue => Prototype.DailyWage + Prototype.WorkShare(TodayGross);
         public Stat this[Ability ability] => stats[(int)ability];
+        public int SkillFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.skill : 0;
+        public int SessionsFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.sessions : 0;
+
+        internal void RecordPractice(Activity subject, int skill)
+        {
+            practice.TryGetValue(subject, out var previous);
+            practice[subject] = (previous.skill + skill, previous.sessions + 1);
+            Skill += skill;
+        }
 
         public Hero(string id, string name, Role role, params int[] scores)
         {

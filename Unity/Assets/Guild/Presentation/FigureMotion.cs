@@ -80,14 +80,19 @@ sealed partial class FigureMotion
     }
 
     readonly Transform root;
+    readonly Dictionary<string,Material> paints;
+    Transform Prop(Transform parent,PrimitiveType shape,string key,Vector3 localPosition,Vector3 size) =>
+        CourtyardWorld.MakePiece(shape,paints[key],localPosition,size,parent);
     readonly string id;
-    readonly Part pelvis, chest, head, cape, axe;
+    readonly Part pelvis, chest, head, cape, axe, healStaff, wardStaff, heavyAxe;
+    readonly bool fighter;
     readonly Limb sword, shield, legL, legR;
     readonly float side, phase;
     const float Stride = 1.30f;
 
-    public FigureMotion(Transform root, string id)
+    public FigureMotion(Transform root, string id, Dictionary<string,Material> paints)
     {
+        this.paints = paints;
         this.root = root;
         this.id = id;
         var parts = new Dictionary<string, Part>();
@@ -98,7 +103,11 @@ sealed partial class FigureMotion
         chest = parts["Chest"];
         head = parts["Head"];
         parts.TryGetValue("Cape", out cape);
-        parts.TryGetValue("ChopAxe", out axe);
+        fighter = parts.TryGetValue("ChopAxe", out axe);
+        if (!fighter) parts.TryGetValue("BorrowedAxe", out axe);
+        parts.TryGetValue("HealStaff",out healStaff);
+        parts.TryGetValue("WardStaff",out wardStaff);
+        parts.TryGetValue("HeavyAxe",out heavyAxe);
         Limb Arm(string s) => new Limb(parts["Arm"+s], parts["Forearm"+s], parts["Hand"+s],
             parts.TryGetValue("Gear"+s, out var gear) ? gear : null);
         Limb Leg(string s) => new Limb(parts["Thigh"+s], parts["Shin"+s], parts["Foot"+s]);
@@ -123,11 +132,16 @@ sealed partial class FigureMotion
         bool cast = task == Activity.Restoration;
         bool guard = task == Activity.Gate;
         axe?.Show(chop);
+        healStaff?.Show(cast);
+        wardStaff?.Show(task==Activity.Warding);
+        heavyAxe?.Show(task==Activity.HeavyAxe);
+        if (activeKit!=null && fieldTask!=task) HideFieldKit();
         Impact = 0;
         EffectPoint = root.position;
-        if (CraftPose(task,seconds) || RangePose(task,seconds)) return;
-        sword.gear?.Show(!chop && !clinic);
-        shield.gear?.Show(!chop && !clinic);
+        if (DrillPose(task,seconds) || FieldPose(task,seconds) || CraftPose(task,seconds) || RangePose(task,seconds)) return;
+        bool carryGear = !chop && !clinic && (!bash || fighter) && (!cast || id=="iva");
+        sword.gear?.Show(carryGear);
+        shield.gear?.Show(carryGear);
 
         float cycle = Repeat(distance / Stride, 1);
         float stride = Cos(2*PI*cycle)*walk;
@@ -218,6 +232,7 @@ sealed partial class FigureMotion
             var block = Quaternion.Euler(7,side*22,0);
             var punch = Reach(shield,new Vector3(-side*(.34f-.21f*strike),1.17f+.09f*draw,
                 .49f-.14f*draw+.25f*strike),block);
+            if (!fighter) GuardShield(punch,block);
             EffectPoint = root.TransformPoint(punch+Vector3.forward*.19f);
         }
         else if (clinic)
@@ -233,6 +248,7 @@ sealed partial class FigureMotion
             Reach(sword,new Vector3(side*.33f,1.21f+.13f*channel,.46f),Quaternion.Euler(-20,0,0));
             Quaternion staff = Quaternion.Euler(8+15*channel,0,-side*6);
             var hand = Reach(shield,new Vector3(-side*.45f,1.23f+.41f*channel,.38f+.07f*channel),staff);
+            if (id!="iva") healStaff.Set(hand,staff);
             EffectPoint = root.TransformPoint(hand+staff*Vector3.up*.81f);
         }
         else

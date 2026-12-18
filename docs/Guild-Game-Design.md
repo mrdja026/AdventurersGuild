@@ -53,7 +53,7 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 **Confirmed.** Repeat four blocks every day of a seven-day week. They are morning, afternoon, evening and night. The player picks training subjects, assigns paid work suited to skills and assembles expedition parties. The shared clock supports pause, 1×, 2×, 5× and 10×. Idle progress happens while simulated time runs. Closing the game does not advance the world.
 
-**Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. The form and size of the advantages are open. The [balance notes](planning/BALANCE.md) describe a proposed first test. The current courtyard build still limits assignments by class.
+**Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. Every hero has access to twelve jobs and twelve subjects in the courtyard. The [balance notes](planning/BALANCE.md) track provisional class bonuses and hiring dates.
 
 ### Example weekly template
 
@@ -77,16 +77,18 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 If guild work always earns more than adventuring, the safest strategy is to stay home forever. Track how often the player chooses to leave a profitable shift empty for a training session or a trip. Travel timing and clashes with departures need Q02.
 
-## 04. Gold, weapons and personal loot
+## 04. Guild treasury, weapons and personal loot
 
-**Confirmed.** Gold is the only currency. Fighters can cut wood or take physical jobs. Clerics can earn gold by healing people. Both jobs grant a little relevant attribute progress. The player buys weapons and can buy armor. Adventurers choose armor from their own finds and the gear assigned to them. The player can reassign loot.
+**Confirmed.** Copper, silver and gold share one treasury. Each adventurer may work one paid shift per day. The remaining blocks allow training or rest. Paid work grants relevant attribute progress. The guild pays a daily wage and a share of each worker's receipts, plus meals, lodging, repairs and guildhall maintenance. Arrears take priority over recruitment. The Riverside market sells personal tools for specific practice skills. See G25–G32 and [Riverside](planning/RIVERSIDE.md).
+
+**Equipment direction.** The player buys weapons and can buy armor. Adventurers choose armor from their own finds and the gear assigned to them. The player can reassign loot.
 
 ### Proposed first economy
 
 | Transaction | Input | Result |
 | --- | --- | --- |
-| Timber shift | A qualified worker spends a block at the yard. | The employer pays gold. The guild does not need a timber stockpile. |
-| Clinic shift | A healer spends a block treating locals. | The town pays gold. The healer is unavailable for an expedition during that block. |
+| Timber shift | A qualified worker spends a block at the yard. | The employer pays in coin. The guild does not need a timber stockpile. |
+| Clinic shift | A healer spends a block treating locals. | The town pays in coin. The healer is unavailable for an expedition during that block. |
 | Purchase | The player selects an item and recipient. | Check funds, deduct once and put one item in the recipient’s inventory. |
 | Transfer | The player selects an owned item and a recipient. | Move that exact item and reevaluate armor for affected holders. |
 
@@ -175,6 +177,8 @@ The fighter is holding two enemies when the shaman begins a spell. The player or
 **Open details.** Q06 covers recovery rules and a second defeat. Q09 covers injuries and restrictions on work. Q10 covers XP, growth rates and bonuses at the cap.
 
 ## 08. First playable scenario
+
+The gold-only numbers in the original example below are historical. See [the current playtest](planning/BALANCE.md) for the active fixture.
 
 **Proposed test fixture.** Follow one recruit from scouting to a failed expedition and a successful recovery. Use fixed rolls and short travel times. The following values exist only to make mistakes visible during development.
 

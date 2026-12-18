@@ -23,7 +23,14 @@
     "jobs": "/root/jobs — class activities and planner",
     "craft": "/root/craft — Rogue and Wizard animation and props",
     "range": "/root/range — Ranger and Barbarian animation and props",
-    "curriculum": "/root/curriculum — secondary activities design review"
+    "curriculum": "/root/curriculum — secondary activities design review",
+    "skills": "/root/skills — cross-class simulation and tests",
+    "planner": "/root/planner — assignments and skill displays",
+    "drills": "/root/drills — physical and social activity animations",
+    "treasury": "/root/treasury — economy design and hiring analysis",
+    "ledger": "/root/ledger — illustrated menus and settings",
+    "upkeep": "/root/upkeep — payroll and operating costs",
+    "village": "/root/village — settlement research"
   },
   "decisions": [
     {
@@ -198,7 +205,8 @@
       "resolve_with": "lead",
       "evidence": [
         "Owner requested GTA DJOKA-style JSON hook. See Codex-Decision-Hook.md and tests.",
-        "Owner authorized setup in 01 — Technical Director. Codex hooks/list confirmed the two project commands enabled and trusted for the guild parent."
+        "Owner authorized setup in 01 — Technical Director. Codex hooks/list confirmed the two project commands enabled and trusted for the guild parent.",
+        "Corrected the project launch command for PowerShell and added large-record handling and explicit recovery. Four recovered files. Live hook delivery requires verification."
       ],
       "limitations": [
         "Synthetic tests passed. Live compaction is unverified. Hooks apply to sessions in the guild directory tree."
@@ -470,14 +478,27 @@
       "topic": "Secondary activities",
       "decision": "Explore additional work and training for every class with an attribute specific to each activity and independent skill progress.",
       "rationale": "A single activity pair per role currently leaves no choice of training subject.",
-      "status": "proposed",
-      "proposed_by": ["user", "lead", "curriculum"],
-      "decided_by": [],
-      "implemented_by": [],
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead",
+        "curriculum"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "skills",
+        "planner",
+        "drills",
+        "lead"
+      ],
       "resolve_with": "user",
       "evidence": [
         "Owner requested agent review and a recommended next step. GDD 03, 12 and Q10.",
-        "/root/curriculum reviewed the single-skill model and suggested secondary activities and an Endurance test. Runtime agent ID unavailable. Lead adapted the proposals for G23 in docs/planning/BALANCE.md."
+        "/root/curriculum reviewed the single-skill model and suggested secondary activities and an Endurance test. Lead adapted the proposals for G23 in docs/planning/BALANCE.md.",
+        "The owner requested implementation in G24. See Prototype.cs and the cross-class player check.",
+        "/root/curriculum agent_id 01a28976-e5af-7e80-9fcc-66f9397a0116"
       ]
     },
     {
@@ -485,15 +506,255 @@
       "topic": "Cross-class activity access",
       "decision": "Let any hero try any paid work or training activity, with class advantages.",
       "rationale": "Expand each hero's choices beyond their class's current routine and retain specialties.",
-      "status": "accepted",
-      "proposed_by": ["lead"],
-      "decided_by": ["user"],
-      "implemented_by": [],
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "skills",
+        "planner",
+        "lead"
+      ],
       "resolve_with": "user",
       "evidence": [
-        "Owner selected 'Let any hero try any activity, with class advantages' in the activity sharing question. See GDD 03."
+        "Owner selected 'Let any hero try any activity, with class advantages' in the activity sharing question. See GDD 03.",
+        "Week/Checks.cs covers all assignments and class advantages.",
+        "/root/skills agent_id 01a2897d-3b87-7b33-bcc8-6090ee3e1e98",
+        "/root/planner agent_id 01a2897d-5fcb-7ac0-9823-66f6b0a5bfa6"
       ],
-      "limitations": ["Design decision only. The advantage mechanic, activity list and tuning remain open. G19's six routines are still class-restricted in the player."]
+      "limitations": [
+        "Exact advantages and tuning remain provisional."
+      ]
+    },
+    {
+      "id": "G24",
+      "topic": "Cross-class development playtest",
+      "decision": "Open all jobs and practice subjects, keep individual skills, preview rewards and animate the six additional pairs from the balance review.",
+      "rationale": "Give each adventurer a choice of subjects and a reason to develop secondary attributes.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "curriculum"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "skills",
+        "planner",
+        "drills",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested implementation of the recommendation including new activities and appropriate animations. See docs/planning/BALANCE.md.",
+        "PlayerCheck.cs passed all 144 class and activity combinations in the Windows build.",
+        "/root/drills agent_id 01a2897d-8083-7821-b285-6d8f05f077c8"
+      ],
+      "limitations": [
+        "Q07 and Q10 remain open. The playtest does not settle wages or skill growth rates."
+      ]
+    },
+    {
+      "id": "GDD04-gold",
+      "topic": "Original gold-only economy",
+      "decision": "Use gold as the only currency.",
+      "rationale": "Original draft. Earlier attribution unspecified.",
+      "status": "superseded",
+      "proposed_by": [],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": ["GDD 0.3 section 04 at 5c47e24. Historical rule superseded by G25."]
+    },
+    {
+      "id": "G25",
+      "topic": "Guild coinage and work",
+      "decision": "Use copper, silver and gold with shared guild earnings. Rebalance jobs by skill, risk and demand alongside starting funds and hire fees. Rada is affordable early and Dara requires several working days on the default schedule. Each adventurer can work one paid shift a day. Other slots can be practice or rest.",
+      "rationale": "Routine local jobs should pay small coins and the premium recruit should require saving.",
+      "status": "implemented",
+      "supersedes": "GDD04-gold",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "skills",
+        "upkeep",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's economy request and follow-up answers, including 'Each adventurer can work once per day. All six can work that day.'",
+        "Coins.cs, GuildWeek.WorkConflict and Week/Checks.cs exercise denominations and daily work limits.",
+        "/root/treasury agent_id 01a28989-2064-7b23-a902-31d17d005a7f"
+      ]
+    },
+    {
+      "id": "G26",
+      "topic": "Coin and fee playtest",
+      "decision": "Trial decimal denominations, a 40 copper treasury, fees of one and two gold and 5 to 20 copper per job.",
+      "rationale": "Make small amounts legible and the default premium signing possible on Friday.",
+      "status": "proposed",
+      "proposed_by": [
+        "treasury",
+        "lead"
+      ],
+      "decided_by": [],
+      "implemented_by": [
+        "skills",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "/root/treasury compared 10 and 20 silver per gold. The prototype trials 10, with 10 copper per silver.",
+        "Decimal conversion and a 5c to 20c job range remain in Prototype. The first fee trial was replaced in the G30 fixture.",
+        "/root/treasury agent_id 01a28989-2064-7b23-a902-31d17d005a7f"
+      ],
+      "limitations": [
+        "Pre-upkeep comparison. G29 adds payroll and G30 revisits starting funds and fees."
+      ]
+    },
+    {
+      "id": "G27",
+      "topic": "Campaign and menu",
+      "decision": "Use an illustrated guild ledger with ink, wax seals and tabs. Provide Continue, New Game, local autosave and manual save for one campaign. Pause for menus and confirm exit. Keep time running unfocused.",
+      "rationale": "Give the game an entrance and let a player safely return to the same guild.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "ledger",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested intro, settings, pause, save and quit research followed by implementation and selected the campaign and style options.",
+        "Campaign.cs, CampaignFiles.cs and GuildMenus.cs. Windows checks covered menu pause, save and recovery.",
+        "/root/ledger agent_id 01a2898c-988d-76e2-a844-98e9192ba1e0"
+      ]
+    },
+    {
+      "id": "G28",
+      "topic": "Player settings",
+      "decision": "Provide display mode, resolution, graphics quality, UI scale, camera speed and mouse sensitivity.",
+      "rationale": "Support different desktop displays and input preferences.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "ledger",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's settings selection. /root/ledger reviewed standalone quality tiers and background behavior.",
+        "GuildSettings.cs and CourtyardView.cs. Shadow changes tested in the player. Manual display switching remains unverified.",
+        "/root/ledger agent_id 01a2898c-988d-76e2-a844-98e9192ba1e0"
+      ]
+    },
+    {
+      "id": "G29",
+      "topic": "Mercenary payroll and upkeep",
+      "decision": "From the shared receipts, settle a guaranteed daily wage and personal job share at night. Account for meals, lodging, equipment repair and hall maintenance. Track unpaid obligations, warn and repay before recruitment.",
+      "rationale": "Mercenaries keep part of what they earn and the guild costs money to run.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "upkeep",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested upkeep research and implementation and selected daily pay, four operating costs, arrears and retuning. This extends G25's shared treasury with end-of-day distribution.",
+        "Upkeep.cs and Commerce.cs. NightlyCosts and ArrearsAndRecovery passed against the Windows assembly.",
+        "/root/upkeep agent_id 01a2898e-a5b8-7662-b253-76cafbad257b"
+      ]
+    },
+    {
+      "id": "G30",
+      "topic": "Payroll playtest",
+      "decision": "Retune the prototype for an early budget hire and several days of saving for a premium hire after operating costs.",
+      "rationale": "Compare net hiring power across different schedules.",
+      "status": "proposed",
+      "proposed_by": [
+        "lead",
+        "upkeep"
+      ],
+      "decided_by": [],
+      "implemented_by": [
+        "upkeep",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "G29 follow-up. The exact costs, fees and earnings remain provisional.",
+        "Default 80c start, Rada 100c after block 2 and Dara 150c after block 17. See Week/Balance.cs.",
+        "/root/upkeep agent_id 01a2898e-a5b8-7662-b253-76cafbad257b"
+      ]
+    },
+    {
+      "id": "G31",
+      "topic": "Riverside market",
+      "decision": "Provide merchants serving every class, including a leatherworker and stonemason. Let the player buy tools that benefit training.",
+      "rationale": "Tie the guild's development to the people and trades of a large village.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested D&D village research and selected the playable market with purchases and skill benefits.",
+        "docs/planning/RIVERSIDE.md and Commerce.cs cover nine merchants and all twelve subjects.",
+        "/root/village agent_id 01a2898f-cb97-72b0-96bc-2998baebee3e"
+      ]
+    },
+    {
+      "id": "G32",
+      "topic": "Market inventory playtest",
+      "decision": "Trial a personal tool per training subject that gives one extra skill per practice and costs between 12 and 25 copper.",
+      "rationale": "Make the same merchants useful to specialists and cross-class learners.",
+      "status": "proposed",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [],
+      "implemented_by": [
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "First market fixture under G31. Prices and bonus remain provisional.",
+        "MarketTools verifies personal gains, duplicate protection and the nightly reserve in Market.cs.",
+        "/root/village agent_id 01a2898f-cb97-72b0-96bc-2998baebee3e"
+      ]
     }
   ]
 }

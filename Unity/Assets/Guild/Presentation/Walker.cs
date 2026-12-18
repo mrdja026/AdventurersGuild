@@ -15,10 +15,10 @@ sealed class Walker
     float along, stride, speed, departure;
     Activity task;
 
-    public Walker(Transform root,string id,int order)
+    public Walker(Transform root,string id,int order,System.Collections.Generic.Dictionary<string,Material> paints)
     {
         Root = root;
-        Motion = new FigureMotion(root,id);
+        Motion = new FigureMotion(root,id,paints);
         idleOffset = order * .49f;
         Root.gameObject.SetActive(false);
     }

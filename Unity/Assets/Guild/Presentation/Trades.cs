@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Guild.Simulation;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -9,6 +10,22 @@ sealed partial class CourtyardWorld
 
     static Vector3 StationPoint(Activity task) => task switch
     {
+        Activity.Timber => new Vector3(-6.45f,0,-3.45f),
+        Activity.Clinic => new Vector3(6.62f,0,2.85f),
+        Activity.Restoration => new Vector3(6.1f,0,1.48f),
+        Activity.Shields => new Vector3(5.1f,0,-1.4f),
+        Activity.Patrol => new Vector3(-3,.02f,-7.96f),
+        Activity.Endurance => new Vector3(-2.9f,0,-5.98f),
+        Activity.Mediation => new Vector3(-3.22f,0,1.87f),
+        Activity.Persuasion => new Vector3(-2.14f,0,-1.26f),
+        Activity.TrapInspection => new Vector3(3.4f,0,-1.73f),
+        Activity.Investigation => new Vector3(4.52f,0,-5.82f),
+        Activity.ScrollCopying => new Vector3(.31f,0,-5.83f),
+        Activity.Calligraphy => new Vector3(2.4f,0,-5.71f),
+        Activity.Guiding => new Vector3(-1.23f,0,-5.88f),
+        Activity.Tracking => new Vector3(9.85f,0,-4.56f),
+        Activity.CrewLead => new Vector3(-4.46f,0,-1.51f),
+        Activity.Rallying => new Vector3(6.39f,0,-2.39f),
         Activity.RepairLocks => new Vector3(-.93f,0,-4.28f),
         Activity.Lockpicking => new Vector3(-4.85f,0,2.04f),
         Activity.Appraisal => new Vector3(1.1f,0,2.65f),
@@ -22,6 +39,20 @@ sealed partial class CourtyardWorld
 
     static float StationYaw(Activity task) => task switch
     {
+        Activity.Shields => 58,
+        Activity.Timber => -110,
+        Activity.Clinic => 68,
+        Activity.Restoration => 145,
+        Activity.Patrol => 180,
+        Activity.Endurance => 154,
+        Activity.ScrollCopying or Activity.Calligraphy => 161,
+        Activity.TrapInspection => 169,
+        Activity.Investigation => 159,
+        Activity.Tracking => 149,
+        Activity.Guiding => 136,
+        Activity.CrewLead => 162,
+        Activity.Mediation => 158,
+        Activity.Rallying => 188,
         Activity.Lockpicking => -85,
         Activity.Freight => -98,
         Activity.HeavyAxe => -148,
@@ -29,6 +60,64 @@ sealed partial class CourtyardWorld
         Activity.Warding => 107,
         _ => 112
     };
+
+    // Two permanent cutting blocks and shield dummies. Other duplicate
+    // assignments use individual portable stations on the river terrace.
+    readonly Dictionary<(Activity,int),Workshop> workshops = new Dictionary<(Activity,int),Workshop>();
+    readonly Dictionary<Activity,int> occupied = new Dictionary<Activity,int>();
+    readonly List<Workshop> previousStations = new List<Workshop>();
+    readonly List<Workshop> activeStations = new List<Workshop>();
+    int terrace;
+
+    static bool Twin(Activity task) => task==Activity.Shields || task==Activity.Timber;
+    static Vector3 Second(Activity task) => task==Activity.Shields
+        ? new Vector3(7.6f,0,-1.4f) : new Vector3(-8.65f,0,-5.15f);
+
+    Workshop Bench(Activity task,int seat,Vector3 point,float yaw)
+    {
+        if (workshops.TryGetValue((task,seat),out var bench)) return bench;
+        var anchor = new GameObject(Prototype.Label(task)+" "+seat).transform;
+        anchor.SetParent(root,false);
+        anchor.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));
+        bench=new Workshop(this,anchor,task,Arcane,Bullseye,seat>=2);
+        workshops.Add((task,seat),bench);
+        return bench;
+    }
+
+    void OpenYard()
+    {
+        paints.Add("Remedy",new Material(Resources.Load<Shader>(Folder+"Remedy")));
+        foreach (Role role in System.Enum.GetValues(typeof(Role)))
+        {
+            var routine=Prototype.Routine(role);
+            var work=routine.Work;
+            var subject=routine.Training;
+            Bench(work,0,StationPoint(work),StationYaw(work));
+            Bench(subject,0,StationPoint(subject),StationYaw(subject));
+        }
+        foreach (var task in new[]{Activity.Timber,Activity.Shields})
+            Bench(task,1,Second(task),StationYaw(task));
+    }
+
+    Workshop Seat(Activity task,out Vector3 point,out float yaw)
+    {
+        occupied.TryGetValue(task,out int count);
+        occupied[task]=count+1;
+        if (count==0 || (count==1 && Twin(task)))
+        {
+            point=count==0 ? StationPoint(task) : Second(task);
+            yaw=StationYaw(task);
+            workshops.TryGetValue((task,count),out var station);
+            return station;
+        }
+        int place=terrace++;
+        point=new Vector3(11.26f-2.22f*place,0,-8.12f);
+        yaw=task==Activity.Archery ? Quaternion.LookRotation(Bullseye-point).eulerAngles.y : 155;
+        if (!workshops.ContainsKey((task,0))) return null;
+        var extra=Bench(task,place+2,point,yaw);
+        extra.Display(true);
+        return extra;
+    }
 
     // The imported straw target leans back 14 degrees. Register the coloured
     // scoring rings and arrow impact against the front face, not its origin.

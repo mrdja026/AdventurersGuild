@@ -5,7 +5,8 @@ sealed partial class CourtyardWorld
 {
     readonly System.Random random = new System.Random(42);
     float Range(float a,float b) => Mathf.Lerp(a,b,(float)random.NextDouble());
-    static float Shore(float x) => -10 + .24f*(x+3) + .67f*Mathf.Sin((x+3)*.32f);
+    static float Shore(float x) => Mathf.Lerp(-10 + .24f*(x+3) + .67f*Mathf.Sin((x+3)*.32f),
+        -12.64f+.23f*Mathf.Sin(x),Mathf.SmoothStep(0,1,(x+1.9f)/2.2f));
 
     static float Trail(float x,float z)
     {
@@ -15,6 +16,7 @@ sealed partial class CourtyardWorld
         float yard = new Vector2((x-7)*.77f,z+1.6f).magnitude;
         float square = new Vector2(x*.73f,z).magnitude;
         float d = Mathf.Min(lane-1.3f,cross-1.16f);
+        d = Mathf.Min(d,Mathf.Max(Mathf.Abs(x-5.6f)-6.1f,Mathf.Abs(z+7.24f)-1.94f));
         d = Mathf.Min(d,new Vector2((x+5.1f)*1.5f,z+.9f).magnitude-3.4f);
         d = Mathf.Min(d,new Vector2(x-.4f,(z+4)*1.9f).magnitude-2.1f);
         d = Mathf.Min(d,new Vector2(x-1,z-2.5f).magnitude-1.25f);
@@ -46,7 +48,7 @@ sealed partial class CourtyardWorld
         Place("Fir",-12,2.1f,89,1.28f);
         Place("Oak",-13.4f,-5.5f,51,1.15f);
         Place("GoldOak",-10,-9.5f,118,.87f);
-        Place("Fir",13,-10.2f,51,1.2f);
+        Place("Fir",17.8f,-8.47f,51,1.12f);
         for(int i=0;i<210;i++)
         {
             float x=Range(-23,23), z=Shore(x)+(i%2==0 ? 1 : -1)*Range(1.35f,2.4f);
@@ -57,11 +59,11 @@ sealed partial class CourtyardWorld
         {
             float x=Range(-20,20),z=Range(-15,15);
             if (Trail(x,z)>.16f || Mathf.Abs(z-Shore(x))<2) continue;
-            if (x>-13 && x<12 && z>-7 && z<9.5f) continue;
+            if (x>-13 && x<12 && z>-10 && z<9.5f) continue;
             Place(i%2==0?"Bush":"Rock",x,z,Range(0,360),Range(.5f,1.55f),-.2f);
         }
         foreach (var p in new[]{(-7.3f,-1.1f),(1.45f,4.4f),(2.35f,4.55f),(4.45f,5f),
-            (10.85f,3.7f),(-8f,-6.8f),(-6.6f,-7.15f),(1f,-6.5f),(2.6f,-5.4f),(12.4f,-.7f)})
+            (10.85f,3.7f),(-8f,-6.8f),(-6.6f,-7.15f),(1f,-10.15f),(3.2f,-10.34f),(12.4f,-.7f)})
         {
             Place("Rock",p.Item1,p.Item2,Range(0,360),.71f,-.23f);
             Place("Bush",p.Item1+.52f,p.Item2+.28f,Range(0,360),.92f);

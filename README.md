@@ -1,10 +1,10 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Roster/GuildWeek.exe` with its supporting files in place. The 24-second preview `FullGuild.mp4` is beside the executable. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Skills/GuildWeek.exe` with its supporting files in place. The 24-second preview `CrossClass.mp4` is beside the executable. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
-Click **Watch** and use the number keys to follow a hero up close. Everyone works on Monday morning and trains that afternoon, including the reserves. The gold ring follows the selected adventurer. **Home** returns to the wide view.
+Choose **New game** or **Continue**. Click **Watch** and use the number keys to follow a hero up close. Everyone works on Monday morning and trains that afternoon, including the reserves. The gold ring follows the selected adventurer. **Home** returns to the wide view.
 
 | Key | Adventurer | Paid work | Practice | Focus |
 | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Click **Watch** and use the number keys to follow a hero up close. Everyone work
 | 6 | Bora, Barbarian | Lift freight | Heavy axe | Strength |
 | 7 | Rada or Dara, after hiring | Cut timber | Shield strikes | Strength |
 
-**Watch** gives each block 12 seconds. **Next block** advances once and previews the transition while the clock stays paused. Use **Paused** to stop that preview. Faster speeds shorten the walk. Gold and skill gains follow the schedule even if you skip an animation.
+**Watch** gives each block 12 seconds. **Next block** advances once and previews the transition while the clock stays paused. Use **Paused** to stop that preview. Faster speeds shorten the walk. Pay and skill gains follow the schedule even if you skip an animation.
 
 | Control | Action |
 | --- | --- |
@@ -24,33 +24,31 @@ Click **Watch** and use the number keys to follow a hero up close. Everyone work
 | WASD, arrows, middle or right drag | Pan and leave follow mode |
 | Wheel, Home | Zoom, reset the view |
 | F, Space | Toggle follow, pause or resume |
-| Tab, Esc | Switch between courtyard and weekly plan, close a panel or leave follow mode |
+| Tab, Esc | Tab switches views. Esc closes a panel or opens the pause menu in the courtyard |
 
 Select **Weekly plan** for assignments, the ledger, **Finish week** and **Replay plan**. **Recruit** opens scouting. Return to the courtyard during a trip to see the scout on the bridge. **View shortlist** lights up on their return.
 
 Editable Blender files and generation scripts live in [Art](Art). The player animates jointed FBX parts in C# and uses a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
 
+### Manage the guild
+
+- Select **Weekly plan**, select a hero, then click a block. Every adventurer can try all twelve paid jobs and twelve practice subjects. A hero gets one paid shift per day. All six can earn on the same day. Move a planned shift by assigning rest or training there first. A job in progress still counts.
+- Gold rows identify specialties in the picker. Matching work grants two points toward the relevant attribute instead of one. Other classes get 75% of normal practice skill. Each hero tracks each skill separately. **Skills** shows all twelve.
+- Open **Market** and choose the recipient from the roster. A personal tool costs 12–25 copper and adds one skill point to each completed practice in that subject. Anka sells weighted packs for Endurance. Petar sells fault samples for Investigation. See [Riverside](docs/planning/RIVERSIDE.md).
+- **Treasury** shows available cash, today's bill, last night's costs and personal wages. Ten copper make one silver and ten silver make one gold. Each night everyone earns 1c plus 20% of their own work, rounded up. A meal and a bed each cost 1c per person, gear repairs cost 1c per completed job and guildhall maintenance costs 1c daily. Receipts clear overdue pay and bills before a new hire. Purchases reserve tonight's costs.
+
 ### Try both hires
 
-1. Start paused on Monday morning. Click **Recruit**, select **Sena** or **Oleg**, then send them to **Riverside**. Both scouts cover the same route in this test.
-2. Choose **2×** and stay on the scouting screen. The game pauses when the report arrives two blocks later. You can also press **Next block** twice. If you leave the scouting screen, time keeps running at the chosen speed. Open **Compare candidates** when ready.
-3. With the opening jobs unchanged, you have 88 gold. Compare the six scores, estimated potential, ambitions and observations. Rada costs 18 gold. Dara costs 42. One signing fills the opening for this run. If short of gold, complete more paid work and reopen the report.
-4. Hire one Fighter. Their reserve slot and blank weekly plan are selected. Click **Monday evening** once for Timber. Click **Monday night** twice for Shields, then **Tuesday morning** twice for Shields. Press **Next block** three times. Read the wage and drill entries in the ledger and check the recruit’s Strength progress and shield skill. Milos keeps his own plan.
-5. **Finish week**, then **Replay plan**. Replay keeps the original six schedules and resets hires, scouting, gold and growth. Hire the other Fighter and give them the same three assignments. Finish the week and move the pointer off the grid to compare wages, drills, skill and guild gold. Closing the player discards the session.
+1. From a new guild choose **Recruit**, select Sena or Oleg and send them to Riverside. Choose **2×** on the scouting page to pause at the report or press **Next block** twice.
+2. With the default jobs, the guild has 1g 4s 6c and can spend 1g 2c on hiring after reserves. Rada costs 1g. Keep saving to hire Dara for 1g 5s after Friday morning. Market purchases and plan changes affect these dates.
+3. Hire either Fighter and use the blank plan to assign one Timber shift and two Shields sessions. Compare skill with the other candidate on a replay. **Finish week** settles the remaining blocks. **Replay plan** asks before resetting progression, hires, cash, scouting and tools. It keeps the original six plans.
+4. For a second comparison, change Milos from Timber to Shields on Tuesday morning. The default week ends at 1g 8s 9c before any purchases or hiring. The Shields variant ends at 1g 8s 4c with six extra Strength progress and 16 extra shield skill.
 
-The trip, fees, candidates and repeatable practice patterns are temporary tests in [Prototype.cs](Unity/Assets/Guild/Simulation/Prototype.cs). Reports stay as originally written. Ambitions describe the candidates. Morale, mentoring, staff and a full motivation model are deferred.
+### Save and settings
 
-### Try two Tuesdays
+**Menu** pauses play. Settings cover windowed or borderless display, resolution, shadow quality, UI scale, camera speed and mouse sensitivity. An unconfirmed display change rolls back after 15 seconds. The simulation keeps running in the background at its selected speed while menus are closed.
 
-1. From a fresh run, open **Weekly plan**. Keep Milos on **Timber** on Tuesday morning. Click **Next block** to settle Monday morning. The six jobs bring the guild from 30 to 88 gold. Click **Finish week** to settle through Sunday night and pause at the next Monday.
-2. Click **Replay plan**. This resets the clock, skills, scores and gold while keeping your assignments. Click Tuesday morning once to change **Timber** to **Shields**, then **Finish week** again. Compare week one against the previous run above the ledger.
-3. Select any hero. Clicking a cell cycles through work, practice and rest. An assignment already underway finishes as started. A change to that cell applies next week.
-4. Use **1×**, **2×**, **5×** or **10×** for continuous play. Pause freezes the clock. Scroll the ledger for individual gains and missed shifts. Closing the player discards the session.
-
-| Milos on Tuesday morning | Final gold | Strength | Progress toward 17 | Shield skill |
-| --- | ---: | ---: | ---: | ---: |
-| Timber | 204 | 16 (+3) | 21/160 | 48 |
-| Shields | 192 | 16 (+3) | 27/160 | 64 |
+**Save game** writes one local campaign. The game autosaves after plan changes, purchases, scouting, hiring, replay and nightly settlement. Confirming a return to the title or quitting during play saves too. **Continue** loads paused. The prototype uses `AdventurersGuild/campaign.guild` under Unity's persistent data directory, a previous-save backup and a separate display preferences file. Save compatibility and all tuning remain provisional.
 
 In week one Milos fails at the gate and returns during Tuesday afternoon. The attempt earns six Strength progress once. The missed afternoon shift pays nothing and remains scheduled for week two. The names, scores, schedule, four-second blocks, wages and growth rates are test values in [Prototype.cs](Unity/Assets/Guild/Simulation/Prototype.cs). The base cap of 20 is confirmed.
 
@@ -64,7 +62,7 @@ dotnet run --project Week -- test
 dotnet run --project Week -- balance
 ~~~
 
-The `balance` command compares opening recruitment and week-one results across six schedules. See the [balance notes](docs/planning/BALANCE.md) for the baseline and proposed cross-class playtest.
+The `balance` command compares opening recruitment and week-one results across eight schedules. See the [balance notes](docs/planning/BALANCE.md) for week-one costs and policy comparisons.
 
 The console project compiles the same plain C# files as the Unity assembly `Guild.Simulation`. The separate `Guild.Unity` assembly handles input and presentation. The simulation accepts explicit elapsed milliseconds. It never reads the wall clock.
 
@@ -84,6 +82,8 @@ python -I -B tools/post_compact.py --check
 ~~~
 
 The installer preserves the project instructions and existing decision register. It writes the project’s Python hook and local .codex/hooks.json. The latter stays out of Git because it contains local paths. If files conflict, inspect the proposed merge. Keep the current files intact. Review the code before granting trust. Short excerpts of user and agent messages can be written to local checkpoints. To disable excerpts set CAPTURE_EXCERPTS to False in tools/post_compact.py before trusting the hooks.
+
+Codex requires review again after hook command changes. Check both events in `/hooks`. The command `python -I -B tools/post_compact.py --check` validates the decision register only. To recover missing records from this Codex session run `python -I -B tools/post_compact.py --recover`. Recovery uses the current register and labels its output. It cannot recreate the historical register or missing agent reports.
 
 See hook-kit/Codex-Decision-Hook.md for the event format, optional privacy setting and troubleshooting. The generic guide explains standalone use. The register already exists here, so no --guild switch is needed.
 

@@ -6,7 +6,12 @@ using UnityEngine.Rendering;
 public sealed partial class GuildBoard
 {
     CourtyardWorld world;
-    void Awake() => world = new CourtyardWorld(transform);
+    void Awake()
+    {
+        world = new CourtyardWorld(transform);
+        InitCampaignFiles();
+        InitMenus();
+    }
 }
 
 // All locations are a presentation of the existing clock. No new work or travel rules.
@@ -60,12 +65,8 @@ sealed partial class CourtyardWorld
         Place("sheildWall",5.1f,1.33f,0);
         Place("spearRack",9.8f,1.08f,180);
         Targets();
-        dummies[0] = Place("Dummy",6.024f,-.822f,238,1.12f);
-        dummies[1] = Place("Dummy",8.524f,-.822f,238,1.12f);
-        Workstations();
         Arcane = SpellLight();
-        CraftStations();
-        RangeStations();
+        OpenYard();
         Place("Barrel",3.05f,.78f,175);
         Place("crate",3.38f,.04f,192);
         ring = MakeRing();
@@ -153,35 +154,29 @@ sealed partial class CourtyardWorld
             foreach (var actor in actors.Values) actor.Root.gameObject.SetActive(false);
         }
         roster.Clear();
-        ResetEffects();
-        CraftReset();
-        RangeReset();
+        occupied.Clear();
+        terrace=0;
+        activeStations.Clear();
         for (int i=0;i<game.Heroes.Count;i++)
         {
             var hero=game.Heroes[i];
-            bool hire=hero.Id==game.HiredId;
             var pos=Resting[i];
             float angle= i==4 ? 42 : 132 + i*12;
             var task = game.Current(hero.Id);
-            switch(task)
-            {
-                case Activity.Timber: pos=Woodcutters[hire ? 1 : 0]; angle=-110; break;
-                case Activity.Clinic: pos=new Vector3(6.62f,0,2.85f); angle=68; break;
-                case Activity.Restoration: pos=new Vector3(6.1f,0,1.48f); angle=145; break;
-                case Activity.Shields: pos=new Vector3(hire ? 7.6f : 5.1f,0,-1.4f); angle=58; break;
-                case Activity.Gate: pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; break;
-                case Activity.Idle: break;
-                default: pos=StationPoint(task); angle=StationYaw(task); break;
-            }
+            Workshop workshop=null;
+            if (task==Activity.Gate) { pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; }
+            else if (task!=Activity.Idle) workshop=Seat(task,out pos,out angle);
             var actor = Actor(hero.Id);
             actor.Move(pos,angle,task,elapsed,realSeconds);
-            if (!actor.Walking)
-            {
-                Effects(actor,task,hire ? 1 : 0);
-                CraftEffects(actor,task);
-                RangeEffects(actor,task);
-            }
+            if (workshop==null) continue;
+            activeStations.Add(workshop);
+            if (!actor.Walking) workshop.Perform(actor);
+            else workshop.Reset();
         }
+        foreach (var seat in previousStations)
+            if (!activeStations.Contains(seat)) seat.Vacate();
+        previousStations.Clear();
+        previousStations.AddRange(activeStations);
         for(int i=0;i<game.Recruiters;i++)
         {
             string scout=Prototype.RecruiterNames[i];
@@ -201,7 +196,8 @@ sealed partial class CourtyardWorld
             pivot.SetParent(root,false);
             string model = id.ToLowerInvariant();
             Place(model,0,0,0).SetParent(pivot,false);
-            actor = new Walker(pivot,model,roster.Count);
+            if (model != "sena" && model != "oleg") Equip(pivot,model);
+            actor = new Walker(pivot,model,roster.Count,paints);
             actors.Add(id,actor);
         }
         roster.Add(actor);
@@ -209,6 +205,33 @@ sealed partial class CourtyardWorld
     }
 
     public Vector3 Position(int index) => roster[index].Root.position;
+
+    // Preserve the grip pivot and FBX bind rotation when sharing equipment.
+    readonly Dictionary<string,Transform> equipment = new Dictionary<string,Transform>();
+    void Equip(Transform pivot,string model)
+    {
+        void Borrow(string owner,string mesh,string name)
+        {
+            if (owner==model) return;
+            string key = owner+"_"+mesh;
+            if (!equipment.TryGetValue(key,out var template))
+            {
+                var donor = Place(owner,0,0,0);
+                donor.gameObject.SetActive(false);
+                foreach (var renderer in donor.GetComponentsInChildren<MeshRenderer>(true))
+                    if (renderer.name==key) template=renderer.transform;
+                template.SetParent(root,true);
+                template.gameObject.SetActive(false);
+                Object.Destroy(donor.gameObject);
+                equipment.Add(key,template);
+            }
+            Object.Instantiate(template,pivot,false).name=model+"_"+name;
+        }
+        if (model!="rada" && model!="dara") Borrow("milos","ChopAxe","BorrowedAxe");
+        Borrow("bora","GearL","HeavyAxe");
+        Borrow("iva","GearR","HealStaff");
+        Borrow("mira","GearL","WardStaff");
+    }
     public bool Walking(int index) => roster[index].Walking;
 #if UNITY_STANDALONE && !UNITY_EDITOR
     public Vector3 Joint(int index,string name) => roster[index].Root.Find(name).position;

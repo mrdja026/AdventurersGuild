@@ -3,14 +3,10 @@ using UnityEngine;
 
 sealed partial class CourtyardWorld
 {
-    static readonly Vector3[] Woodcutters = {new Vector3(-6.45f,0,-3.45f), new Vector3(-8.65f,0,-5.15f)};
-    readonly Transform[] dummies = new Transform[2];
-    readonly Transform[,] fragments = new Transform[2,8];
-    readonly Transform[] sparks = new Transform[9];
-    Transform pestle;
-    Vector3 bowl;
+    internal Transform Piece(PrimitiveType shape, string paintKey, Vector3 position, Vector3 size, Transform parent) =>
+        MakePiece(shape,paints[paintKey],position,size,parent);
 
-    Transform Piece(PrimitiveType shape, string paintKey, Vector3 position, Vector3 size, Transform parent)
+    internal static Transform MakePiece(PrimitiveType shape,Material material,Vector3 position,Vector3 size,Transform parent)
     {
         var go = GameObject.CreatePrimitive(shape);
         Object.Destroy(go.GetComponent<Collider>());
@@ -19,23 +15,77 @@ sealed partial class CourtyardWorld
         piece.localPosition = position;
         if (shape == PrimitiveType.Cylinder) size.y *= .5f;
         piece.localScale = size;
-        go.GetComponent<MeshRenderer>().sharedMaterial = paints[paintKey];
+        go.GetComponent<MeshRenderer>().sharedMaterial = material;
         return piece;
     }
 
+    internal Transform Dummy(Transform anchor)
+    {
+        var dummy=Place("Dummy",0,0,0,1.12f);
+        dummy.SetParent(anchor,false);
+        dummy.localPosition=Vector3.forward*1.09f;
+        dummy.localRotation=Quaternion.Euler(0,180,0);
+        return dummy;
+    }
+}
+
+// Each occupied station owns its tools. A second learner never moves the first one's props.
+sealed partial class Workshop
+{
+    readonly CourtyardWorld world;
+    readonly Transform root;
+    readonly Material Arcane;
+    readonly Vector3 bullseye;
+    readonly Activity task;
+    readonly bool portable;
+    Transform dummy, pestle;
+    Vector3 bowl;
+    readonly Transform[] fragments = new Transform[8], sparks = new Transform[9];
+
+    public Workshop(CourtyardWorld world,Transform root,Activity task,Material arcane,Vector3 target,bool portable)
+    {
+        this.world=world;
+        this.root=root;
+        this.task=task;
+        this.portable=portable;
+        Arcane=arcane;
+        bullseye=target;
+        switch(task)
+        {
+            case Activity.Appraisal: case Activity.Warding:
+            case Activity.Lockpicking: case Activity.RepairLocks:
+                CraftStations(task);
+                break;
+            case Activity.Archery: case Activity.Fletching:
+            case Activity.Freight: case Activity.HeavyAxe:
+                RangeStations(task);
+                break;
+            default: Workstations(); break;
+        }
+        Reset();
+    }
+
+    public void Display(bool visible)
+    {
+        if (root.gameObject.activeSelf!=visible) root.gameObject.SetActive(visible);
+    }
+
+    public void Vacate()
+    {
+        if (portable) Display(false);
+        else Reset();
+    }
+
+    Transform Piece(PrimitiveType shape,string key,Vector3 point,Vector3 size,Transform parent) =>
+        world.Piece(shape,key,point,size,parent);
+
     void Workstations()
     {
-        Transform Station(string name, Vector3 at)
-        {
-            var station = new GameObject(name).transform;
-            station.SetParent(root,false);
-            station.position = at;
-            return station;
-        }
         const PrimitiveType round = PrimitiveType.Cylinder, block = PrimitiveType.Cube;
-        for (int i=0;i<2;i++)
+        if (task==Activity.Shields) dummy=world.Dummy(root);
+        if (task==Activity.Timber)
         {
-            var stump = Station("Splitting block",Woodcutters[i] + Quaternion.Euler(0,-110,0)*Vector3.forward*1.04f);
+            var stump = CraftGroup(root,"Splitting block",Vector3.forward*1.04f);
             Piece(round,"YardOak",new Vector3(0,.2f,0),new Vector3(.72f,.4f,.72f),stump);
             Piece(round,"YardEndgrain",new Vector3(0,.4f,0),new Vector3(.68f,.015f,.68f),stump);
             for (int j=0;j<9;j++)
@@ -48,32 +98,33 @@ sealed partial class CourtyardWorld
             Piece(round,"YardPine",new Vector3(0,.52f,0),new Vector3(.3f,.24f,.3f),stump);
             Piece(round,"YardSand",new Vector3(0,.64f,0),new Vector3(.28f,.012f,.28f),stump);
             Piece(block,"YardWalnut",new Vector3(0,.647f,0),new Vector3(.013f,.005f,.25f),stump);
+        }
+        if (task==Activity.Timber || task==Activity.Shields)
             for (int j=0;j<8;j++)
-                fragments[i,j] = Piece(block,j%2==0?"YardEndgrain":"YardLinen",Vector3.zero,Vector3.zero,root);
-        }
-
-        var table = Station("Apothecary",new Vector3(7.38f,0,3.16f));
-        table.rotation = Quaternion.Euler(0,68,0);
-        bowl = table.TransformPoint(0,1.005f,-.08f);
-        foreach (float x in new[]{-.6f,.6f})
-            foreach (float z in new[]{-.19f,.19f})
-                Piece(block,"YardOak",new Vector3(x,.43f,z),new Vector3(.1f,.86f,.1f),table);
-        for (int i=-1;i<=1;i++)
-            Piece(block,i==0?"YardCedar":"YardPine",new Vector3(0,.85f,i*.19f),new Vector3(1.46f,.10f,.184f),table);
-        Piece(block,"YardLinen",new Vector3(0,.91f,0),new Vector3(.68f,.02f,.56f),table);
-        Piece(round,"YardFlint",new Vector3(0,.988f,-.08f),new Vector3(.38f,.15f,.38f),table);
-        Piece(round,"YardLeaf3",new Vector3(0,1.065f,-.08f),new Vector3(.32f,.012f,.32f),table);
-        foreach (float x in new[]{-.52f,.5f})
+                fragments[j] = Piece(block,j%2==0?"YardEndgrain":"YardLinen",Vector3.zero,Vector3.zero,root);
+        if (task==Activity.Clinic)
         {
-            var pos = new Vector3(x,1.02f,.04f);
-            string glass = x<0?"FigTeal":"FigWine";
-            Piece(PrimitiveType.Sphere,glass,pos,new Vector3(.21f,.25f,.21f),table);
-            Piece(round,glass,pos+Vector3.up*.13f,new Vector3(.1f,.14f,.1f),table);
-            Piece(round,"YardGold",pos+Vector3.up*.2f,new Vector3(.115f,.05f,.115f),table);
+            var table = CraftGroup(root,"Apothecary",Vector3.forward*.82f);
+            bowl = table.TransformPoint(0,1.005f,-.08f);
+            foreach (float x in new[]{-.6f,.6f})
+                foreach (float z in new[]{-.19f,.19f})
+                    Piece(block,"YardOak",new Vector3(x,.43f,z),new Vector3(.1f,.86f,.1f),table);
+            for (int i=-1;i<=1;i++)
+                Piece(block,i==0?"YardCedar":"YardPine",new Vector3(0,.85f,i*.19f),new Vector3(1.46f,.10f,.184f),table);
+            Piece(block,"YardLinen",new Vector3(0,.91f,0),new Vector3(.68f,.02f,.56f),table);
+            Piece(round,"YardFlint",new Vector3(0,.988f,-.08f),new Vector3(.38f,.15f,.38f),table);
+            Piece(round,"YardLeaf3",new Vector3(0,1.065f,-.08f),new Vector3(.32f,.012f,.32f),table);
+            foreach (float x in new[]{-.52f,.5f})
+            {
+                var pos = new Vector3(x,1.02f,.04f);
+                string glass = x<0?"FigTeal":"FigWine";
+                Piece(PrimitiveType.Sphere,glass,pos,new Vector3(.21f,.25f,.21f),table);
+                Piece(round,glass,pos+Vector3.up*.13f,new Vector3(.1f,.14f,.1f),table);
+                Piece(round,"YardGold",pos+Vector3.up*.2f,new Vector3(.115f,.05f,.115f),table);
+            }
+            pestle = Piece(round,"YardChalk",Vector3.zero,new Vector3(.078f,.3f,.078f),root);
         }
-        pestle = Piece(round,"YardChalk",Vector3.zero,new Vector3(.078f,.3f,.078f),root);
-        var glow = new Material(Resources.Load<Shader>(Folder+"Remedy"));
-        paints.Add("Remedy",glow);
+        if (task!=Activity.Clinic && task!=Activity.Restoration) return;
         for (int j=0;j<sparks.Length;j++)
         {
             sparks[j] = Piece(PrimitiveType.Quad,"Remedy",Vector3.zero,Vector3.zero,root);
@@ -82,25 +133,35 @@ sealed partial class CourtyardWorld
         }
     }
 
-    void ResetEffects()
+    public void Reset()
     {
-        for (int i=0;i<2;i++)
+        CraftReset(task);
+        RangeReset(task);
+        if (dummy) dummy.localRotation=Quaternion.Euler(0,180,0);
+        if (fragments[0]) foreach(var chip in fragments) chip.localScale=Vector3.zero;
+        if (pestle)
         {
-            dummies[i].rotation = Quaternion.Euler(0,238,0);
-            for (int j=0;j<8;j++) fragments[i,j].localScale = Vector3.zero;
+            pestle.position = bowl + Vector3.up*.175f;
+            pestle.rotation = Quaternion.Euler(0,0,24);
         }
-        pestle.position = bowl + Vector3.up*.175f;
-        pestle.rotation = Quaternion.Euler(0,0,24);
-        foreach (var spark in sparks) spark.localScale = Vector3.zero;
+        if (sparks[0]) foreach (var spark in sparks) spark.localScale = Vector3.zero;
     }
 
-    void Effects(Walker actor,Activity task,int station)
+    public void Perform(Walker actor)
+    {
+        Reset();
+        Effects(actor,task);
+        CraftEffects(actor,task);
+        RangeEffects(actor,task);
+    }
+
+    void Effects(Walker actor,Activity task)
     {
         float pulse = actor.Motion.Impact;
         Vector3 tip = actor.Motion.EffectPoint;
         float seconds = actor.Seconds;
         if (task == Activity.Shields)
-            dummies[station].rotation = Quaternion.Euler(-6*pulse,238+4*pulse,0);
+            dummy.localRotation = Quaternion.Euler(-6*pulse,180+4*pulse,0);
         if (task == Activity.Timber || task == Activity.Shields)
         {
             bool wood = task==Activity.Timber;
@@ -109,7 +170,7 @@ sealed partial class CourtyardWorld
             Vector3 source = actor.Root.TransformPoint(0,wood ? .64f : 1.16f,wood ? 1.04f : .89f);
             for (int j=0;j<8;j++)
             {
-                var chip = fragments[station,j];
+                var chip = fragments[j];
                 float a = j*2.4f;
                 var velocity = new Vector3(Mathf.Sin(a)*1.65f,1.35f+.42f*(j%4),Mathf.Cos(a)*1.2f);
                 chip.position = source + velocity*age - Vector3.up*(5*age*age);

@@ -29,7 +29,7 @@ sealed class YardRoute
     {
         (-7.427f,-3.806f,.91f), (-9.627f,-5.506f,.91f), (-9.5f,-2.95f,.8f),
         (-7.1f,-1.1f,1.13f), (-6.4f,-7f,1.24f), (-2.8f,-3.6f,1.54f),
-        (1,-6.5f,1.4f), (2.7f,-5.4f,1.25f), (6.024f,-.822f,.96f), (8.524f,-.822f,.96f),
+        (1,-6.5f,1.1f), (2.7f,-6.5f,1.05f), (6.024f,-.822f,.96f), (8.524f,-.822f,.96f),
         (3.38f,.04f,1.04f), (3.36f,1.2f,1), (4.85f,1.33f,.97f),
         (4.8f,4.1f,.92f), (5.35f,4.2f,.92f), (7.38f,3.16f,.78f),
         // Benches, lockbox, relic plinth, freight pallet, ward and axe post.
@@ -94,7 +94,12 @@ sealed class YardRoute
     static bool Clear(Vector3 a, Vector3 b)
     {
         // Only enter the bridge along a lane between the rails.
-        if (Mathf.Min(a.z,b.z)<-6.6f && Mathf.Max(a.z,b.z)>-6.45f) return false;
+        bool OnBridge(Vector3 p) => p.z < -6.6f && p.x < -1.8f;
+        if (OnBridge(a)!=OnBridge(b))
+        {
+            var bank=OnBridge(a)?b:a;
+            if (bank.z > -6.45f || bank.x < -3.7f || bank.x > -2.3f) return false;
+        }
         Vector3 delta = b-a;
         float length2 = delta.sqrMagnitude;
         if (length2 < .000001f) return true;

@@ -60,11 +60,11 @@ namespace Guild.Simulation
             if (HiredId != null) return false;
             foreach (var candidate in Shortlist)
             {
-                if (candidate.Id != candidateId || candidate.Cost > Gold) continue;
+                if (candidate.Id != candidateId || !CanAfford(candidate)) continue;
                 var hero = candidate.Join();
                 AddHero(hero);
                 HiredId = hero.Id;
-                Gold -= candidate.Cost;
+                Copper -= candidate.Cost;
                 int score = hero[Ability.Strength].Score;
                 ledger.Add(new Entry(Block, hero, Activity.Hire, false, -candidate.Cost, 0, 0, score, score));
                 return true;
