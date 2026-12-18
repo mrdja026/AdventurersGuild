@@ -11,15 +11,14 @@ namespace Guild.Simulation
         {
             get
             {
-                bool fighter = Role == Role.Fighter;
-                string name = fighter ? Prototype.FighterName : Prototype.ClericName;
-                string stamp = $"W{Block / 28 + 1} {Days[Block / 4 % 7]} {Times[Block % 4]}  {name}";
+                string stamp = $"W{Block / GuildWeek.BlocksPerWeek + 1} {Days[Block / 4 % 7]} {Times[Block % 4]}  {Name}";
+                if (Activity == Activity.Hire) return $"{stamp} joined the guild   {Gold} gold (hiring fee)";
                 if (Missed) return $"{stamp} missed {Prototype.Label(Activity)} (late return, no rewards)";
                 string source = Activity == Activity.Gate ? "Gate failed" : Prototype.Label(Activity);
                 string gain = Progress > 0 ? $"+{Progress}" : "capped";
-                string stat = fighter ? "STR" : "WIS";
+                string stat = Role == Role.Fighter ? "STR" : "WIS";
                 string raised = ScoreBefore == ScoreAfter ? "" : $" ({ScoreBefore} to {ScoreAfter})";
-                string reward = Gold > 0 ? $"+{Gold} gold, " : Skill > 0 ? $"+{Skill} skill, " : "";
+                string reward = Gold > 0 ? $"+{Gold} gold, " : Drills > 0 ? $"{Drills} drills, +{Skill} skill, " : "";
                 return $"{stamp} - {source}   {reward}{stat} {gain}{raised}";
             }
         }
@@ -39,13 +38,13 @@ namespace Guild.Simulation
                 else if (e.Skill > 0) training++;
             }
             result.AppendLine($"Gold {Prototype.StartingGold} -> {Gold} | Work {work} | Training {training} | Missed {missed}");
-            var opening = Prototype.Roster();
-            foreach (var role in new[] { Role.Fighter, Role.Cleric })
+            foreach (var hero in Heroes)
             {
-                var ability = role == Role.Fighter ? Ability.Strength : Ability.Wisdom;
-                var hero = Heroes[(int)role];
-                string skill = role == Role.Fighter ? "Shields" : "Restoration";
-                result.AppendLine($"{hero.Name}  {ability} {Describe(opening[(int)role][ability])} -> {Describe(hero[ability])} | {skill} +{hero.Skill}");
+                if (hero.Role != Role.Fighter && hero.Role != Role.Cleric) continue;
+                var ability = Focus(hero);
+                var opening = schedules[hero.Id].OpeningStat;
+                string skill = hero.Role == Role.Fighter ? "Shields" : "Restoration";
+                result.AppendLine($"{hero.Name}  {ability} {Describe(opening)} -> {Describe(hero[ability])} | {skill} +{hero.Skill} | Earned {hero.Earned} gold");
             }
             return result.ToString();
         }

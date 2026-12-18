@@ -3,30 +3,36 @@ using System.Collections.Generic;
 
 namespace Guild.Simulation
 {
-    public enum Activity { Idle, Timber, Shields, Clinic, Restoration, Gate }
+    public enum Activity { Idle, Timber, Shields, Clinic, Restoration, Gate, Hire }
 
     public sealed partial class Entry
     {
         public int Block { get; }
+        public string HeroId { get; }
+        public string Name { get; }
         public Role Role { get; }
         public Activity Activity { get; }
         public bool Missed { get; }
         public int Gold { get; }
         public int Progress { get; }
         public int Skill { get; }
+        public int Drills { get; }
         public int ScoreBefore { get; }
         public int ScoreAfter { get; }
 
-        internal Entry(int block, Role role, Activity activity, bool missed,
-            int gold, int progress, int skill, int scoreBefore, int scoreAfter)
+        internal Entry(int block, Hero hero, Activity activity, bool missed,
+            int gold, int progress, int skill, int scoreBefore, int scoreAfter, int drills = 0)
         {
             Block = block;
-            Role = role;
+            HeroId = hero.Id;
+            Name = hero.Name;
+            Role = hero.Role;
             Activity = activity;
             Missed = missed;
             Gold = gold;
             Progress = progress;
             Skill = skill;
+            Drills = drills;
             ScoreBefore = scoreBefore;
             ScoreAfter = scoreAfter;
         }
@@ -35,8 +41,23 @@ namespace Guild.Simulation
     public sealed partial class GuildWeek
     {
         public const int BlocksPerWeek = 7 * 4;
-        private readonly Activity[,] plan;
-        private readonly Activity[] underway;
+        private sealed class Schedule
+        {
+            public readonly Hero Hero;
+            public readonly Activity[] Plan = new Activity[BlocksPerWeek];
+            public Activity Underway; // A mid-block signing starts idle.
+            public readonly Stat OpeningStat;
+
+            public Schedule(Hero hero)
+            {
+                Hero = hero;
+                var stat = hero[Focus(hero)];
+                OpeningStat = new Stat(stat.Score, stat.Progress);
+            }
+        }
+
+        private readonly List<Hero> heroes = new List<Hero>();
+        private readonly Dictionary<string, Schedule> schedules = new Dictionary<string, Schedule>();
         private readonly List<Entry> ledger = new List<Entry>();
         private int speed;
         private bool gateAttempted;
@@ -44,7 +65,7 @@ namespace Guild.Simulation
         public IReadOnlyList<Hero> Heroes { get; }
         public IReadOnlyList<Entry> Ledger { get; }
         public int ActiveSlots => 4;
-        public int Recruiters => 2;
+        public int Recruiters => Prototype.RecruiterNames.Count;
         public int Gold { get; private set; } = Prototype.StartingGold;
         public int Block { get; private set; }
         public int ElapsedMs { get; private set; }
@@ -62,31 +83,59 @@ namespace Guild.Simulation
 
         public GuildWeek()
         {
-            Heroes = Array.AsReadOnly(Prototype.Roster());
+            Heroes = heroes.AsReadOnly();
             Ledger = ledger.AsReadOnly();
-            plan = new Activity[Heroes.Count, BlocksPerWeek];
-            underway = new Activity[Heroes.Count];
+            foreach (var hero in Prototype.Roster()) AddHero(hero);
             Prototype.Seed(this);
         }
 
-        public Activity Plan(Role role, int slot) => plan[(int)role, slot];
+        private void AddHero(Hero hero)
+        {
+            schedules.Add(hero.Id, new Schedule(hero));
+            heroes.Add(hero);
+        }
 
-        public void Assign(Role role, int slot, Activity activity)
+        private Schedule ScheduleFor(string heroId)
+        {
+            if (!schedules.TryGetValue(heroId, out var schedule))
+                throw new ArgumentException("No such guild member.", nameof(heroId));
+            return schedule;
+        }
+
+        // The original week demo addresses the starting hero of each class.
+        private string Starter(Role role)
+        {
+            if (!Enum.IsDefined(typeof(Role), role)) throw new ArgumentOutOfRangeException(nameof(role));
+            return heroes.Find(hero => hero.Role == role).Id;
+        }
+
+        public Activity Plan(Role role, int slot) => Plan(Starter(role), slot);
+        public void Assign(Role role, int slot, Activity activity) => Assign(Starter(role), slot, activity);
+        public Activity Current(Role role) => Current(Starter(role));
+
+        public Activity Plan(string heroId, int slot)
         {
             if ((uint)slot >= BlocksPerWeek) throw new ArgumentOutOfRangeException(nameof(slot));
-            if ((uint)role >= Heroes.Count) throw new ArgumentOutOfRangeException(nameof(role));
+            return ScheduleFor(heroId).Plan[slot];
+        }
+
+        public void Assign(string heroId, int slot, Activity activity)
+        {
+            if ((uint)slot >= BlocksPerWeek) throw new ArgumentOutOfRangeException(nameof(slot));
+            var schedule = ScheduleFor(heroId);
+            var role = schedule.Hero.Role;
             bool fighter = role == Role.Fighter && (activity == Activity.Timber || activity == Activity.Shields);
             bool cleric = role == Role.Cleric && (activity == Activity.Clinic || activity == Activity.Restoration);
             if (!fighter && !cleric && activity != Activity.Idle)
                 throw new ArgumentException("Unavailable assignment for this role.", nameof(activity));
-            plan[(int)role, slot] = activity;
+            schedule.Plan[slot] = activity;
         }
 
-        private Activity Scheduled(Role role) =>
-            ElapsedMs == 0 ? Plan(role, Block % BlocksPerWeek) : underway[(int)role];
+        private Activity Scheduled(Schedule schedule) =>
+            ElapsedMs == 0 ? schedule.Plan[Block % BlocksPerWeek] : schedule.Underway;
 
-        private bool Away(Role role) => role == Role.Fighter && Block == Prototype.GateBlock;
-        public Activity Current(Role role) => Away(role) ? Activity.Gate : Scheduled(role);
+        private bool Away(string heroId) => heroId == Prototype.FighterId && Block == Prototype.GateBlock;
+        public Activity Current(string heroId) => Away(heroId) ? Activity.Gate : Scheduled(ScheduleFor(heroId));
 
         public void Advance(int milliseconds)
         {
@@ -100,8 +149,8 @@ namespace Guild.Simulation
             }
             // Once a block starts, edits to its template apply to the next occurrence.
             if (elapsed > 0 && ElapsedMs == 0)
-                for (int i = 0; i < Heroes.Count; i++)
-                    underway[i] = Plan((Role)i, Block % BlocksPerWeek);
+                foreach (var schedule in schedules.Values)
+                    schedule.Underway = schedule.Plan[Block % BlocksPerWeek];
             ElapsedMs = (int)elapsed;
         }
 
@@ -114,8 +163,8 @@ namespace Guild.Simulation
             if (Block == Prototype.GateBlock) AttemptGate();
             foreach (var hero in Heroes)
             {
-                var activity = Scheduled(hero.Role);
-                if (activity != Activity.Idle) Resolve(hero, activity, Away(hero.Role));
+                var activity = Scheduled(schedules[hero.Id]);
+                if (activity != Activity.Idle) Resolve(hero, activity, Away(hero.Id));
             }
             Block++;
             ElapsedMs = 0;
@@ -126,27 +175,36 @@ namespace Guild.Simulation
         {
             if (gateAttempted) return false;
             gateAttempted = true;
-            Resolve(Heroes[(int)Role.Fighter], Activity.Gate, false);
+            Resolve(schedules[Prototype.FighterId].Hero, Activity.Gate, false);
             return true;
         }
 
+        private static Ability Focus(Hero hero) =>
+            hero.Role == Role.Fighter ? Ability.Strength : Ability.Wisdom;
+
         private void Resolve(Hero hero, Activity activity, bool missed)
         {
-            var stat = hero[hero.Role == Role.Fighter ? Ability.Strength : Ability.Wisdom];
+            var stat = hero[Focus(hero)];
             int before = stat.Score;
-            int pay = 0, progress = 0, skill = 0;
+            int pay = 0, progress = 0, skill = 0, drills = 0;
             if (!missed)
             {
                 bool training = activity == Activity.Shields || activity == Activity.Restoration;
                 pay = activity == Activity.Timber ? Prototype.TimberPay :
                     activity == Activity.Clinic ? Prototype.ClinicPay : 0;
-                skill = training ? Prototype.Drills * Prototype.SkillPerDrill : 0;
-                progress = stat.Gain(training ? Prototype.Drills :
+                if (training)
+                {
+                    var practice = Prototype.Practice(hero.Id, hero.TrainingSessions++);
+                    drills = practice.drills;
+                    skill = drills * practice.rate;
+                }
+                progress = stat.Gain(training ? drills :
                     activity == Activity.Gate ? Prototype.GateGain : Prototype.WorkGain);
                 Gold += pay;
+                hero.Earned += pay;
                 hero.Skill += skill;
             }
-            ledger.Add(new Entry(Block, hero.Role, activity, missed, pay, progress, skill, before, stat.Score));
+            ledger.Add(new Entry(Block, hero, activity, missed, pay, progress, skill, before, stat.Score, drills));
         }
     }
 }

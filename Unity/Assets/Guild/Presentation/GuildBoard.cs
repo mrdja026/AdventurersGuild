@@ -18,8 +18,16 @@ public sealed partial class GuildBoard : MonoBehaviour
     static readonly Color Practice = new Color32(161, 209, 189, 255);
 
     int selected;
+    bool recruiting;
+    string recruiter;
     Vector2 history;
     GUIStyle type;
+
+    void SelectHero(int index)
+    {
+        selected = index;
+        recruiting = false;
+    }
 
     static Activity NextChoice(Role role, Activity current)
     {
@@ -32,9 +40,9 @@ public sealed partial class GuildBoard : MonoBehaviour
 
     public void Cycle(int slot)
     {
-        var role = Game.Heroes[selected].Role;
-        if (role == Role.Fighter || role == Role.Cleric)
-            Game.Assign(role, slot, NextChoice(role, Game.Plan(role, slot)));
+        var hero = Game.Heroes[selected];
+        if (hero.Role == Role.Fighter || hero.Role == Role.Cleric)
+            Game.Assign(hero.Id, slot, NextChoice(hero.Role, Game.Plan(hero.Id, slot)));
     }
 
     void OnGUI()
@@ -50,8 +58,9 @@ public sealed partial class GuildBoard : MonoBehaviour
         Roster();
         var hero = Game.Heroes[selected];
         Attributes(hero);
-        Planner(hero);
-        Ledger();
+        if (recruiting) Recruitment();
+        else Planner(hero);
+        if (!recruiting || Game.Shortlist.Count == 0) Ledger();
         GUI.matrix = saved;
     }
 
@@ -61,22 +70,20 @@ public sealed partial class GuildBoard : MonoBehaviour
         Text(20, 11, 260, 30, "Adventurers’ Guild", 25, Paper, true);
         Text(21, 42, 258, 23, $"Week {Game.Block / 28 + 1}   /   {Days[slot / 4]} {Times[slot % 4]}", 17, Sage);
         Text(277, 11, 130, 30, $"{Game.Gold} gold", 23, Gold, true);
-        Text(278, 42, 132, 23, $"+{Game.Gold - Prototype.StartingGold} earned", 16, Sage);
+        Text(278, 42, 132, 23, $"{Game.Gold - Prototype.StartingGold:+0;-0;0} net", 16, Sage);
         int x = 420;
         foreach (int rate in Rates)
         {
             int w = rate == 0 ? 77 : 48;
-            if (Button(new Rect(x, 19, w, 40), rate == 0 ? "Pause" : rate + "×", rate == Game.Speed))
+            if (Button(new Rect(x, 9, w, 37), rate == 0 ? "Pause" : rate + "×", rate == Game.Speed))
                 ChangeSpeed(rate);
             x += w + 4;
         }
-        if (Button(new Rect(726, 19, 112, 40), "Next block")) NextBlock();
-        if (Button(new Rect(845, 19, 128, 40), "Finish week", true)) FinishWeek();
-        if (Button(new Rect(980, 19, 120, 40), "Replay plan"))
-        {
-            Restart();
-            history = Vector2.zero;
-        }
+        if (Button(new Rect(726, 9, 112, 37), "Next block")) NextBlock();
+        if (Button(new Rect(845, 9, 128, 37), "Finish week")) FinishWeek();
+        if (Button(new Rect(980, 9, 120, 37), "Replay plan")) Restart();
+        Text(420, 49, 680, 21, "Prototype values     /     Replay resets scouting, hires, gold and growth. The original six keep their plans.",
+            14, Sage, false, TextAnchor.MiddleRight);
         Fill(new Rect(20, 75, 1080, 4), Pine);
         Fill(new Rect(20, 75, 1080f * Game.ElapsedMs / Prototype.BlockMs, 4), Gold);
     }
@@ -88,21 +95,29 @@ public sealed partial class GuildBoard : MonoBehaviour
         for (int i = 0; i < Game.Heroes.Count; i++)
         {
             var hero = Game.Heroes[i];
-            int y = 124 + 29 * i;
+            int y = 120 + 25 * i;
             if (i == Game.ActiveSlots) Text(34, y + 2, 200, 22, "RESERVES", 14, Gold, true);
-            if (i >= Game.ActiveSlots) y += 27;
-            var rect = new Rect(27, y, 242, 28);
-            if (Hit(rect, i == selected ? Gold : Pine)) selected = i;
-            Text(35, y, 106, 28, hero.Name, 17, i == selected ? Ink : Paper, true);
-            Text(141, y, 118, 28, hero.Role.ToString(), 16, i == selected ? Ink : Sage, false, TextAnchor.MiddleRight);
+            if (i >= Game.ActiveSlots) y += 23;
+            var rect = new Rect(27, y, 242, 25);
+            if (Hit(rect, i == selected ? Gold : Pine)) SelectHero(i);
+            Text(35, y, 106, 25, hero.Name, 17, i == selected ? Ink : Paper, true);
+            Text(141, y, 118, 25, hero.Role.ToString(), 16, i == selected ? Ink : Sage, false, TextAnchor.MiddleRight);
         }
-        Text(34, 330, 220, 23, $"{Game.Recruiters} recruiters   /   Idle", 16, Sage);
+        string label = recruiting ? "Back to weekly plan" :
+            Game.HiredId != null ? "View scouting report" :
+            Game.Scout == null ? $"Recruit   /   {Game.Recruiters} scouts ready" :
+            Game.Shortlist.Count > 0 ? "Compare candidates" :
+            $"{Game.Scout} scouting   /   {Remaining()}";
+        var button = new Rect(27, 322, 242, 33);
+        if (Hit(button, recruiting || Game.HiredId != null ? Practice : Gold)) recruiting = !recruiting;
+        Text(button.x, button.y, button.width, button.height, label, 16, Ink, true, TextAnchor.MiddleCenter);
     }
 
     void Attributes(Hero hero)
     {
         Fill(new Rect(20, 374, 256, 266), Pine);
         Text(34, 384, 225, 26, hero.Name, 21, Paper, true);
+        Text(125, 385, 135, 25, $"{hero.Earned} gold earned", 15, Sage, false, TextAnchor.MiddleRight);
         string skill = hero.Role == Role.Fighter ? $"Shields   {hero.Skill} pts" :
             hero.Role == Role.Cleric ? $"Restoration   {hero.Skill} pts" : "No drills assigned";
         Text(34, 411, 226, 23, skill, 16, Gold);
@@ -134,22 +149,26 @@ public sealed partial class GuildBoard : MonoBehaviour
         int current = Game.Block % 28;
         Fill(new Rect(292, 92, 808, 356), Paper);
         Text(311, 102, 465, 30, $"{hero.Name}  /  Weekly plan", 23, Ink, true);
-        Text(777, 104, 303, 26, $"Now   ·   {Prototype.Label(Game.Current(role))}", 17, Fern, true, TextAnchor.MiddleRight);
+        Text(777, 104, 303, 26, $"Now   ·   {Prototype.Label(Game.Current(hero.Id))}", 17, Fern, true, TextAnchor.MiddleRight);
         string hint = editable ? "Click a block to switch between paid work, training and rest. The plan repeats each week."
-            : "Choose the Fighter or Cleric to schedule work and training in this prototype.";
+            : "Choose a Fighter or Cleric to schedule work and training in this prototype.";
+        if (hero.Id == Game.HiredId)
+            hint = "Choose a free block. Click once for Timber, twice for Shields, three times for Rest. Repeat weekly.";
         Text(311, 133, 770, 23, hint, 16, Fern);
         for (int day = 0; day < 7; day++)
             Text(412 + 96 * day, 163, 91, 28, Days[day], 16, Ink, day == current / 4, TextAnchor.MiddleCenter);
         for (int part = 0; part < 4; part++)
             Text(311, 194 + 46 * part, 96, 41, Times[part], 17, Ink, part == current % 4);
 
-        string note = fighter && Game.Block <= Prototype.GateBlock
+        bool gateWeek = hero.Id == Prototype.FighterId && Game.Block <= Prototype.GateBlock;
+        string note = gateWeek
             ? "Week 1   /   Away at the gate on Tuesday afternoon. That block will be skipped."
-            : comparison ?? "Replay plan resets gold and growth to week 1 and keeps your assignments.";
+            : comparison ?? (Game.ElapsedMs > 0 ? "The current block has started. Changes to it take effect next week."
+                : "The outlined block is next. Click Next block to see the result in the ledger.");
         for (int slot = 0; slot < 28; slot++)
         {
             var rect = new Rect(412 + 96 * (slot / 4), 194 + 46 * (slot % 4), 91, 41);
-            var task = Game.Plan(role, slot);
+            var task = Game.Plan(hero.Id, slot);
             Color tint = task == Activity.Idle ? Rest :
                 task == Activity.Timber || task == Activity.Clinic ? Gold : Practice;
             if (slot == current) Fill(new Rect(rect.x - 3, rect.y - 3, 97, 47), Ink);
@@ -165,7 +184,7 @@ public sealed partial class GuildBoard : MonoBehaviour
                 }
             }
             else Fill(rect, tint);
-            bool away = fighter && Game.Block <= Prototype.GateBlock && slot == Prototype.GateBlock;
+            bool away = gateWeek && slot == Prototype.GateBlock;
             Text(rect.x, rect.y, rect.width, away ? 23 : 41, Prototype.Label(task), 16, Ink, task != Activity.Idle, TextAnchor.MiddleCenter);
             if (away) Text(rect.x, rect.y + 21, rect.width, 18, "AWAY", 13, Ink, true, TextAnchor.MiddleCenter);
         }
@@ -181,7 +200,9 @@ public sealed partial class GuildBoard : MonoBehaviour
             Fill(new Rect(312, 390, 13, 13), Gold);
             Text(333, 384, 335, 25, $"{job}   +{pay} gold, {gain}", 16, Ink, true);
             Fill(new Rect(673, 390, 13, 13), Practice);
-            Text(694, 384, 393, 25, $"{practice}   +{Prototype.Drills * Prototype.SkillPerDrill} skill, {drill}", 16, Ink, true);
+            string training = hero.Id == Game.HiredId ? "Shields   See drills and gains in the ledger" :
+                $"{practice}   +{Prototype.Drills * Prototype.SkillPerDrill} skill, {drill}";
+            Text(694, 384, 393, 25, training, 16, Ink, true);
         }
         Text(311, 413, 771, 24, note, 16, Fern);
     }
@@ -193,9 +214,10 @@ public sealed partial class GuildBoard : MonoBehaviour
         Text(505, 474, 574, 23, summary ?? "Prototype values    /    Newest first", 15, Sage, false, TextAnchor.MiddleRight);
         if (Game.Ledger.Count == 0)
         {
-            Text(311, 519, 764, 26, "Try Tuesday morning", 18, Gold, true);
-            Text(311, 548, 764, 25, "Finish a week with timber. Replay the plan, change that block to shields, then finish again.", 17, Paper);
-            Text(311, 581, 764, 25, "Replay resets gold and growth. Your schedule stays in place.", 16, Sage);
+            Text(311, 518, 764, 26, Game.Scout == null ? "Find a new Fighter" : $"{Game.Scout} is scouting", 18, Gold, true);
+            Text(311, 548, 764, 25, Game.Scout == null ? "Choose Recruit to send a scout, compare two Fighters and sign one for the guild." :
+                "Advance time with Next block or choose a speed above. The shortlist will wait for you.", 17, Paper);
+            Text(311, 581, 764, 25, "Try two Tuesdays with Milos. Finish a week, replay with Shields on Tuesday morning, then compare.", 16, Sage);
             return;
         }
         const int row = 30;
@@ -205,8 +227,9 @@ public sealed partial class GuildBoard : MonoBehaviour
         for (int i = first; i < count && i < first + 5; i++)
         {
             var entry = Game.Ledger[count - i - 1];
-            Fill(new Rect(1, i * row + 6, 4, 18), entry.Missed ? Coral : entry.Gold > 0 ? Gold : Sage);
-            Text(15, i * row, 735, row, entry.Text, 16, entry.Missed ? Coral : Paper);
+            bool debit = entry.Missed || entry.Gold < 0;
+            Fill(new Rect(1, i * row + 6, 4, 18), debit ? Coral : entry.Gold > 0 ? Gold : Sage);
+            Text(15, i * row, 735, row, entry.Text, 16, debit ? Coral : Paper);
         }
         GUI.EndScrollView();
     }
@@ -232,12 +255,13 @@ public sealed partial class GuildBoard : MonoBehaviour
     }
 
     void Text(float x, float y, float width, float height, string value, int size, Color color,
-        bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
+        bool bold = false, TextAnchor align = TextAnchor.MiddleLeft, bool wrap = false)
     {
         if (Event.current.type != EventType.Repaint) return;
         type.fontSize = size;
         type.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
         type.alignment = align;
+        type.wordWrap = wrap;
         type.normal.textColor = color;
         GUI.Label(new Rect(x, y, width, height), value, type);
     }

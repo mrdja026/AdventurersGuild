@@ -10,7 +10,10 @@
     "isometric_engines": "/root/isometric_engines — renderer comparison",
     "rpg": "/root/rpg — hero attributes and week simulation",
     "qa": "/root/qa — simulation acceptance tests",
-    "unity": "/root/unity — weekly planner and roster"
+    "unity": "/root/unity — weekly planner and roster",
+    "identity": "/root/identity — individual simulation and reports",
+    "board": "/root/board — recruitment and planner interface",
+    "checks": "/root/checks — recruitment acceptance tests"
   },
   "decisions": [
     {
@@ -36,7 +39,7 @@
         "Prototype.Roster, GuildWeek, GuildBoard and Checks.OpeningRoster."
       ],
       "limitations": [
-        "Recruiters idle. Only Fighter and Cleric assignments are playable."
+        "One scouting trip under G15. Only Fighter and Cleric assignments are playable."
       ]
     },
     {
@@ -335,6 +338,39 @@
       "limitations": [
         "Temporary prototype only. Q01, Q02, Q07 and Q10 remain open."
       ]
+    },
+    {
+      "id": "G15",
+      "topic": "Recruitment slice",
+      "decision": "Choose a recruiter, scout over game time, compare reports and hire for gold. Preserve individual identity, plans, development and earnings across same-class heroes.",
+      "rationale": "Let the player weigh reliability and price against uncertain promise, then see the outcome in the existing week.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "identity", "board", "checks"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's first recruitment loop request, 2026-12-18. GDD 02, 09 and 10.",
+        "Recruitment.cs and Prototype.cs by lead. /root/identity implemented ID-based scheduling and settlement. /root/board implemented scouting and individual planning. /root/checks added five acceptance cases. Runtime agent IDs unavailable.",
+        "Lead integrated arrival pause, first-week hire comparison and PlayerCheck.cs. Both hires exercised in the Windows player. See docs/planning/SCRATCHPAD.md."
+      ],
+      "limitations": ["Only Riverside. One opening per run. No procedural pool, save system, mentoring or staff."]
+    },
+    {
+      "id": "G16",
+      "topic": "Recruitment playtest fixture",
+      "decision": "Trial one Riverside trip and one signing per run. Compare two Fighters with different fees, observed drills and skill gains. Replay reopens scouting with the original six and their plans.",
+      "rationale": "A repeatable comparison isolates the hire from class differences and leaves mentoring and staff for later.",
+      "status": "proposed",
+      "proposed_by": ["lead"],
+      "decided_by": [],
+      "implemented_by": ["lead", "identity", "board", "checks"],
+      "resolve_with": "user",
+      "evidence": [
+        "Lead implementation proposal for G15. GDD 02 and 12 examples. Q01, Q02, Q04, Q07 and Q10 remain open.",
+        "Prototype.cs and Checks.TrainingTradeoff. Trialled /root/checks suggestion to let the prospect sometimes gain less skill. Trialled /root/board suggestion to pause on return when watching scouting."
+      ],
+      "limitations": ["Both recruiters offer the same pair. Practice outcomes are scripted per learner. Ambitions are descriptive. No private personality or morale simulation."]
     }
   ]
 }

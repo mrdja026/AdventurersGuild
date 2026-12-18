@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace Guild.Simulation
 {
     // G14: illustrative content and tuning only. No answers to GDD section 16.
@@ -8,18 +11,47 @@ namespace Guild.Simulation
         public const int Drills = 8, SkillPerDrill = 2;
         public const int ChoiceBlock = 4, GateBlock = 5;
         public const string FighterName = "Milos", ClericName = "Iva";
+        public const string FighterId = "milos", ClericId = "iva";
+
+        // G16: one authored shortlist. Fees, timing and practice patterns are for comparison only.
+        public const int TripBlocks = 2;
+        public const string Destination = "Riverside";
+        public static IReadOnlyList<string> RecruiterNames { get; } =
+            Array.AsReadOnly(new[] { "Sena", "Oleg" });
+
+        private const string SteadyId = "rada", ProspectId = "dara";
+        internal static IReadOnlyList<Candidate> Riverside { get; } = Array.AsReadOnly(new[]
+        {
+            new Candidate(SteadyId, "Rada", Role.Fighter, 18, "Steady",
+                "Earn a place in the town guard.",
+                "She finished every yard shift this month. Her shield work was sound, even after a long day.",
+                16, 11, 15, 10, 12, 9),
+            new Candidate(ProspectId, "Dara", Role.Fighter, 42, "High, limited evidence",
+                "Hold the line for a wounded ally.",
+                "She learned the shield turn in two tries. I saw her leave early at the next practice.",
+                14, 15, 13, 12, 9, 13)
+        });
+
+        // Fixed sequence per learner, independent of speed, idle time and other heroes.
+        private static readonly int[] ProspectDrills = { 7, 2, 6, 4 };
+        internal static (int drills, int rate) Practice(string heroId, int session) => heroId switch
+        {
+            SteadyId => (9, 1),
+            ProspectId => (ProspectDrills[session % ProspectDrills.Length], 3),
+            _ => (Drills, SkillPerDrill)
+        };
 
         internal static Hero[] Roster()
         {
-            var fighter = new Hero(FighterName, Role.Fighter, 15, 12, 14, 9, 10, 11);
+            var fighter = new Hero(FighterId, FighterName, Role.Fighter, 15, 12, 14, 9, 10, 11);
             fighter[Ability.Strength].Gain(135);
             return new[] {
                 fighter,
-                new Hero(ClericName, Role.Cleric, 10, 11, 13, 12, 15, 14),
-                new Hero("Vuk", Role.Rogue, 11, 16, 12, 13, 10, 12),
-                new Hero("Mira", Role.Wizard, 8, 13, 11, 16, 14, 10),
-                new Hero("Tara", Role.Ranger, 12, 15, 13, 11, 14, 9),
-                new Hero("Bora", Role.Barbarian, 16, 12, 15, 9, 11, 10)
+                new Hero(ClericId, ClericName, Role.Cleric, 10, 11, 13, 12, 15, 14),
+                new Hero("vuk", "Vuk", Role.Rogue, 11, 16, 12, 13, 10, 12),
+                new Hero("mira", "Mira", Role.Wizard, 8, 13, 11, 16, 14, 10),
+                new Hero("tara", "Tara", Role.Ranger, 12, 15, 13, 11, 14, 9),
+                new Hero("bora", "Bora", Role.Barbarian, 16, 12, 15, 9, 11, 10)
             };
         }
 
