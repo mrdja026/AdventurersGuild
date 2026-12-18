@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "project": "Replace with project name",
+  "contributors": {
+    "user": "Project owner",
+    "lead": "Lead agent"
+  },
+  "decisions": []
+}

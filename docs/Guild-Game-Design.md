@@ -1,0 +1,379 @@
+# Adventurers’ Guild — Game design document
+
+**Design draft 0.3, 18 December 2026**  
+Working name only. The final title is open.
+
+## 01. The guild you run
+
+You run a fantasy guild from behind the scenes. Hire an unusually gifted fighter and you still have to decide how to spend her Tuesday. She could train with a shield, earn the price of a sword at the timber yard, or escort the only cleric who can keep your expedition on its feet.
+
+**The central decision is who gets to do what with the next block of time.** The player sets a weekly routine, assembles parties and watches people carry out those plans in a continuous isometric 3D world. Adventurers keep their identities through every setback. Nobody dies permanently.
+
+**Starting guild.** Six adventurers and two recruiters. A Fighter, Cleric, Rogue and Wizard fill the four active slots. A Ranger and Barbarian start in reserve. All six base attributes grow through use and cap at 20. See section 12.
+
+### The recurring loop
+
+| Moment | Player decision | What changes |
+| --- | --- | --- |
+| Scout | Where should a recruiter look? | A shortlist arrives with notes and estimates of potential. |
+| Plan | Who works, trains or travels? | Gold, skill growth, attributes and expedition readiness compete for the same hours. |
+| Equip | Who needs a new weapon or someone else’s find? | Each hero carries individual items and chooses their own armor. |
+| Explore | Which party takes the route, and when should you intervene? | Class behavior handles routine fights. A difficult roll can prompt a reaction. |
+| Review | Pick a perk, change a routine or recover lost gear. | The roster advances even when a party comes home injured. |
+
+### How to read this design
+
+**Confirmed** rules come from the design conversation. **Proposed** rules and examples are implementation candidates that can change after testing. All names, numbers and sample content in examples are illustrative. An open decision has a question ID and a literal **[Blank]** in section 16. Keep these decisions configurable until answered.
+
+**Start coding** with the playable example in section 08. Sections 09 and 10 describe the state, build order and checks. Section 11 maps the player’s decisions to the interface.
+
+## 02. Recruitment and hidden motivation
+
+**Confirmed.** Send a recruiter to a place in the world. They return with candidates, scouting notes and an estimate of each candidate’s potential. The player chooses whom to hire and who travels together.
+
+### What a scouting report can tell you
+
+**Example report — Dara, Fighter.** The recruiter watched her at the riverside yard. “She picked up the shield drill in two attempts. I only saw one practice.” Estimated potential is high. Her ambition is to hold the line for an ally. Her Strength score suggests she could also earn gold hauling timber.
+
+| System | Design rule | Observable evidence |
+| --- | --- | --- |
+| Attributes | Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma supply modifiers. | The sheet shows progress, the base score and its modifier. |
+| Potential | Influences learning speed, natural affinities and access to exceptional abilities. It never sets a personal level ceiling. | Recruiters estimate talent. Skill history shows actual development. |
+| Ambition | A personal goal affects effort alongside morale and training partners. | The schedule can flag a session that advances the goal. |
+| Motivation | Hidden traits such as laziness or low determination can undermine promise. | The player sees outcomes. No trait name, hidden score or diagnostic tooltip appears. |
+| Morale | Provides bonuses to the adventurer. | Show the active bonus and its effect. |
+
+### Proposed way to make hidden traits fair
+
+Separate the rate of learning from time spent practising. A gifted recruit can learn quickly during focused practice yet finish fewer drills. Show completed drills across comparable sessions. Exclude missed sessions due to travel and injury from this comparison. Section 13 covers mentoring. Q04 covers tuning.
+
+**Example.** Dara completes six drills and earns 12 skill progress. A steady peer completes ten and earns 10. If Dara later completes only four, she earns eight. The player has evidence to act on without seeing a private personality label.
+
+## 03. The weekly schedule
+
+**Confirmed.** Repeat four blocks every day of a seven-day week. They are morning, afternoon, evening and night. The player picks training subjects, assigns paid work suited to skills and assembles expedition parties. The shared clock supports pause, 1×, 2×, 5× and 10×. Idle progress happens while simulated time runs. Closing the game does not advance the world.
+
+### Example weekly template
+
+| Adventurer | Monday morning | Monday afternoon | Tuesday morning |
+| --- | --- | --- | --- |
+| Dara, Fighter | Timber job | Shield practice | Forest expedition |
+| Iva, Cleric | Heal townspeople | Restoration practice | Forest expedition |
+| Vuk, Fighter | Sword practice | Timber job | Timber job |
+
+**Confirmed overrun rule.** If a party returns halfway through the afternoon, skip the afternoon session. Resume at the evening block if eligible. Do not queue missed work, pay for it or award practice progress. Keep the weekly template.
+
+### Proposed schedule processing
+
+1. Keep the recurring template separate from each dated occurrence. Preview conflicts across the whole party before dispatch.
+2. At a scheduled start, check the actual location and availability of the person. Someone still on the road cannot work at the timber yard.
+3. Record a skipped occurrence with a readable reason. A completed occurrence can award gold or progress only once, even after a reload.
+4. Process every crossed boundary in order at high speed. For an exact tie, finish arrivals and recovery before checking starts. Then evaluate eligibility.
+5. Preserve the template after a one-off change. Let the player copy a useful week across compatible recruits.
+
+### A decision worth testing
+
+If guild work always earns more than adventuring, the safest strategy is to stay home forever. Track how often the player chooses to leave a profitable shift empty for a training session or a trip. Travel timing and clashes with departures need Q02.
+
+## 04. Gold, weapons and personal loot
+
+**Confirmed.** Gold is the only currency. Fighters can cut wood or take physical jobs. Clerics can earn gold by healing people. Both jobs grant a little relevant attribute progress. The player buys weapons and can buy armor. Adventurers choose armor from their own finds and the gear assigned to them. The player can reassign loot.
+
+### Proposed first economy
+
+| Transaction | Input | Result |
+| --- | --- | --- |
+| Timber shift | A qualified worker spends a block at the yard. | The employer pays gold. The guild does not need a timber stockpile. |
+| Clinic shift | A healer spends a block treating locals. | The town pays gold. The healer is unavailable for an expedition during that block. |
+| Purchase | The player selects an item and recipient. | Check funds, deduct once and put one item in the recipient’s inventory. |
+| Transfer | The player selects an owned item and a recipient. | Move that exact item and reevaluate armor for affected holders. |
+
+### Ownership and use are separate
+
+**Example.** Iva finds a mail coat. It stays in her pack until she chooses to wear it or the player gives it to Dara. When the coat changes hands, Iva cannot keep its armor bonus. Dara may keep her current armor if the coat is unsuitable. A transfer is never a forced armor choice.
+
+**Proposed armor rule.** Compare compatible pieces by effective armor class for this wearer. Keep the current piece on ties. Show a short explanation such as “Kept leather because it allows her full Dexterity bonus.” Leave special effects and weight out of this comparison until there is a reason to value them.
+
+### Protect expedition history
+
+Track where an item came from separately from who currently carries it. A new find remains at risk throughout its expedition, even if someone equips it. Gear carried out from home stays safe on defeat. Q05 covers transfers and weapon control. Q06 covers the recovery of previously dropped items. Q07 covers the wider economy.
+
+## 05. A continuous world worth watching
+
+**Confirmed.** The guild, workplaces, scouting destinations and encounters share a continuous world. The camera looks down on atmospheric low-poly 3D scenery from an isometric angle. The guild master has no physical avatar. The player can watch ordinary work or follow adventurers into small encounters.
+
+### Proposed first walkable route
+
+Start with the guild on a river bend. A lane passes the clinic and the timber yard, crosses a bridge and ends at a forest clearing. A recruiter can visit a settlement along the road. The clearing has room for a small fight and a recognizable landmark where a party could leave lost equipment.
+
+| Place | What the player needs to see | What the player hears |
+| --- | --- | --- |
+| Guild hall | Departing parties, returning heroes and an open practice yard | A hearth, muted voices and wooden practice shields |
+| Workplaces | A worker reaches a station and begins the right activity | Axe blows from the yard, low conversation at the clinic |
+| Road and bridge | The formation, destination and distance left to walk | Boots change from dirt to planks. Water grows louder near the bridge. |
+| Clearing | Readable silhouettes, an incoming attack and a recoverable pack | Birds recede under a short combat cue. The forest returns afterward. |
+
+### Proposed camera and sound behavior
+
+Select a roster entry to follow that person. Drag away to inspect another place. Keep a small return-to-party control available. Avoid snapping the camera to routine reports. Opening a report should take the player to the relevant person or site on request.
+
+Keep ambience at natural pitch across game speeds. Limit repeated footsteps, axe strikes and hit sounds at 10×. Reserve the full dice sound for a roll the player is watching. Provide separate ambience, music, effects and interface volume controls.
+
+**Continuity check.** Watch a worker in the yard while the party crosses the bridge. Return the camera to the party. Their position, encounter outcome and loot must agree with elapsed game time. Camera visibility cannot decide which actions resolve.
+
+## 06. Small encounters and d20 reactions
+
+**Confirmed.** The party acts according to traditional class behavior. The player can occasionally issue an order, watch the roll and react to the outcome. Routine combat runs autonomously. The player can pause to inspect the situation.
+
+### Resolve an action in this order
+
+1. The class behavior or player selects the action and target. Establish its governing ability, applicable proficiency and target number before rolling.
+2. Calculate the ability modifier with **floor((score − 10) / 2)**. For example, 9 gives −1, 16 gives +3 and 20 gives +5.
+3. Roll a d20. With advantage use the higher of two dice. With disadvantage use the lower. Add the ability modifier, applicable proficiency and situational bonuses.
+4. Compare the total to armor class for an attack or the difficulty class for a check. Meeting the target succeeds. Show the initial result before any eligible reaction.
+5. Resolve the reaction or let the result stand. Apply consequences once. Record enough detail to explain the result afterward.
+
+### Worked example — interrupt the shaman
+
+The fighter is holding two enemies when the shaman begins a spell. The player orders an interrupt. The chosen hero rolls **9 + 4 Dexterity + 2 proficiency = 15** against difficulty 16. The attempt misses by one.
+
+**Proposed test reaction.** Offer a reroll for this specific scripted check. A new roll of 12 gives 18 and stops the spell. Declining lets the spell resolve once. This tests the decision order without committing to a reaction currency. Q03 decides which checks can interrupt idle play and what a reaction costs.
+
+### Proposed starting behaviors
+
+| Class | First priority | Otherwise |
+| --- | --- | --- |
+| Fighter | Intercept an enemy threatening a vulnerable ally. | Engage a reachable threat and hold its attention. |
+| Cleric | Heal an ally in immediate danger if able. | Support the front line or use a basic attack. |
+
+**Keep the fight readable.** Save routine arithmetic for the combat log. Show the chosen action, target, dice and consequences for a direct order. Combat timing, criticals and damage rules still need Q08.
+
+## 07. Growth, defeat and recovery
+
+**Confirmed.** Adventurers keep traditional classes. Adventuring earns experience. At each level the player chooses one of three class perks. Training improves skills and relevant attributes. Meaningful expedition attempts also develop attributes, even on failure. Paid jobs give a smaller gain. Ambitions influence training, morale grants bonuses and potential shapes how someone develops.
+
+### Example Fighter level-up
+
+| Offer | Trigger and effect | Why pick it? |
+| --- | --- | --- |
+| Riposte | After a successful block, make a counterattack. | Reward a fighter who holds the front line. |
+| Cover | Intercept a strike aimed at an adjacent ally. | Protect a fragile party member. |
+| Rally | When an ally falls low, grant a brief defensive bonus. | Help a group survive without immediate healing. |
+
+**Proposed progression rule.** Generate the three offers once, save them and allow the player to decide after the encounter. A later level joins the queue. An extra attack cannot recursively trigger itself. Keep a pool of ordinary class perks available to every recruit. Exceptional talents can broaden choices without capping anyone’s progress.
+
+### What defeat changes
+
+**Confirmed.** A defeated party returns injured. Injured adventurers cannot leave on another expedition. Equipment taken from home stays with its owner. New loot from the failed expedition remains in the world for recovery. There is no permanent death.
+
+**Proposed recovery flow.** Leave a visible pack at the defeat site containing the exact lost item instances. Show the contents and location in the report. A healthy party can travel there and collect them. If the whole roster is injured, the clock and recovery must still advance.
+
+**Example.** A fighter enters with a purchased sword, finds a mail coat and equips it. After defeat, the sword comes home and the coat is in the pack. Remove the coat’s armor bonus immediately and choose again from what remains.
+
+**Open details.** Q06 covers recovery rules and a second defeat. Q09 covers injuries and restrictions on work. Q10 covers XP, growth rates and bonuses at the cap.
+
+## 08. First playable scenario
+
+**Proposed test fixture.** Follow one recruit from scouting to a failed expedition and a successful recovery. Use fixed rolls and short travel times. The following values exist only to make mistakes visible during development.
+
+### A week at the river guild
+
+| Step | Player action | Expected result |
+| --- | --- | --- |
+| 1. Scout | Send a starting recruiter to the riverside settlement. Hire Dara, a Fighter. | Her estimated potential and observation notes appear. Her hidden motivation stays private. |
+| 2. Earn | Start the test ledger after hiring with 30 gold. Assign Dara to timber work for 12 and Iva to healing for 8. | Both shifts complete. The balance is 50 gold. |
+| 3. Equip | Spend 20 on a sword for Dara and 10 on leather armor. | The guild has 20 gold. Dara chooses the leather if it is her best compatible piece. |
+| 4. Train | Schedule shield practice, then form a party with Iva. | Practice advances Dara’s shield skill and Strength. Depart together along the road. |
+| 5. Explore | Find a coat. Fight at the clearing. Issue the interrupt from section 06 and decline the reaction. | In this scripted loss both heroes return injured. The coat stays at the clearing. |
+| 6. Return | Let the return overlap a paid shift. Attempt an immediate redeployment. | The missed shift pays nothing. Both heroes are ineligible until recovered. The ledger still shows 20. |
+| 7. Retrieve | After recovery, revisit the clearing, win and retrieve the coat. For this test, set Dara’s XP just below the next level before this fight. | One coat returns. Dara receives exactly three perk offers. Pick one and observe it in the next fight. |
+
+### What makes this a useful prototype
+
+Ask the player why Dara trained less than expected, where the coat went, and who should take the next paid shift. If they can answer those questions using the world and the reports, the simulation is communicating its decisions. If they cannot, improve the feedback before adding more classes or locations.
+
+## 09. Simulation data and save state
+
+**Proposed implementation.** Start with one authoritative simulation clock. A weekly schedule describes intent. A dated activity records what happened. The renderer reads that state. A distant hero can use a cheaper walking animation without changing the timing of the trip.
+
+| Record | Minimum information to preserve |
+| --- | --- |
+| Guild and clock | Current simulation time, speed, gold, roster, recruiters, staff schedules and a ledger keyed by transaction ID. |
+| Adventurer | Stable ID, class, six base scores, six progress balances, skills, level, XP, selected perks, pending offers, ambition, morale, injury, position and current activity. |
+| Private development | True potential, affinities, motivation and mentor days per pair. Build a separate public view with estimates, visible traits and recorded outcomes. |
+| Recruiter and report | Recruiter ID, destination, trip phase, candidate IDs, estimates, observations and hire status. Hiring preserves the candidate’s identity. |
+| Weekly block | Person, weekday, start, end, activity type, subject and destination. Each dated occurrence tracks its status, reason and settlement. |
+| Expedition | Party IDs, route, current location, encounter, departure time, phase and IDs of finds from this trip. |
+| Item and lost pack | Unique item ID, origin trip, current holder or world pack, equipment slot and compatibility. A pack records location and remaining item IDs. |
+| Action and reaction | Actor, target, ability, dice, modifiers, threshold, pending reaction, committed outcome and whether effects were applied. |
+
+### Boundaries that prevent common bugs
+
+**One person, one place.** An adventurer can have many future assignments and only one current physical activity. A returning party is still away until it arrives. Injury eligibility is separate from location.
+
+**One item, one holder.** Equipment slots reference carried items. Moving an item clears invalid slot references before computing bonuses. Collecting a pack twice cannot duplicate its contents.
+
+**One outcome per event.** Save settled opportunity IDs for attribute gains and mentoring credit. Persist pending decisions and random state. Loading a save cannot reroll a candidate, duplicate pay, deal damage twice or refresh a perk offer.
+
+## 10. Build order and acceptance checks
+
+**Proposed implementation sequence.** Start with a small test scene and a simulation you can run without rendering. Keep formulas and sample values in editable definitions. A larger world can wait until a single week is interesting to manage.
+
+| Milestone | Deliverable | Pass condition |
+| --- | --- | --- |
+| 1. A working week | Clock, four daily blocks, roster, two jobs, a drill, six attribute balances and a ledger. | Compare pay and growth at 1× and 10×. A gain that takes a score from 19 to 20 must never push it to 21. |
+| 2. A promising recruit | One recruiter route, two candidates, a party mentor and one retired specialist. | Identity persists. Only shared activity builds habits. Coaching affects skill progress once. |
+| 3. A walkable route | Guild, workplaces, bridge, clearing, party travel, follow camera and local sound. | You can follow the trip without a scene change. Looking elsewhere leaves travel time unchanged. |
+| 4. A readable fight | Fighter and Cleric behaviors, a small enemy group, one order and a test reaction. | A total equal to the target succeeds. A failed order can be reviewed before consequences apply. |
+| 5. A costly defeat | Personal gear, automatic armor, a lost pack, injuries and recovery. | The section 08 scenario ends with one recovered coat, no missing original gear and the correct ledger balance. |
+| 6. A better second trip | XP, a saved perk choice, a return trip and a weekly report. | Reload before selection. The same three offers appear. Exactly one chosen perk changes the next encounter. |
+
+### Additional regression checks
+
+- Return late on Sunday and cross into Monday at 10×. Skip the missed occurrence and keep next week’s template intact.
+- Transfer equipped armor. Only the new holder may gain its benefit. Check tooltips, combat calculations and reload behavior.
+- Save while a reaction is pending. Restore the same roll, choose once and verify a single outcome.
+- Leave the full roster injured with zero gold. Confirm the player has a way back into the game.
+
+## 11. The player’s controls
+
+**Proposed interface.** Keep the world visible while the player makes routine decisions. Show the weekday, time, speed, gold and a count of unresolved choices. Selecting a person in the world or the roster opens the same profile. The player can always get back to the weekly plan.
+
+| View | What it shows | What the player can do |
+| --- | --- | --- |
+| Guild roster | Class, level, ambition, morale bonus, current activity, location and next available time | Filter for healthy adventurers, compare two heroes or follow someone. |
+| Recruitment | Recruiter location, destination, return estimate and scouting reports | Pick a destination, compare candidates and hire. |
+| Weekly planner | One row per person, including staff. Show travel conflicts and results. | Set work, teaching, support or paired practice. Inspect missed shifts. |
+| Character sheet | Six scores, progress sources, modifiers, traits, perks, gear and injuries | Choose a perk, inspect armor reasoning, purchase gear or reassign an item. |
+| Expedition | Route, selected party, readiness, likely schedule clashes and carried gear | Replace an injured member, dispatch a team, follow it or issue an order. |
+| Action review | Declared action, target number, dice, modifiers and pending consequence | Use an allowed reaction or accept the result. Review prior actions in the log. |
+| Guild reports | Income, missed sessions, observed progress, injuries and lost equipment | Jump to an affected hero, edit next week or locate a dropped pack. |
+
+### Example end-of-day report
+
+**Dara returned mid-afternoon.** She missed the timber shift and earned no pay. Earlier practice improved her shield skill and Strength. She is recovering and cannot join a party. The mail coat is still at the forest clearing.
+
+**Attention rule to test.** Group ordinary updates in a report. Present a decision immediately only when its timing matters. Check that a player who stepped away can explain the guild balance, a missed shift and the location of lost loot without reading the combat log.
+
+## 12. Organic attribute growth
+
+**Confirmed core rule.** Every hero can develop each of the six base attributes up to **20 (+5)**. This ceiling applies equally to all classes and potential ratings. Relevant training and meaningful expedition actions earn progress even when a check fails. Paid work contributes a little. Higher scores take longer to raise. Levels still offer one of three class perks.
+
+| Attribute | Focused training | Expedition opportunity | Paid work |
+| --- | --- | --- | --- |
+| Strength | Heavy shield drills | Force a jammed gate | Haul timber |
+| Dexterity | Balance and footwork | Disarm a trap | Repair locks |
+| Constitution | Endurance circuits | Endure a freezing crossing | Carry supplies |
+| Intelligence | Study ancient scripts | Decipher a ward | Identify relics |
+| Wisdom | Diagnostic practice | Notice an ambush | Treat townspeople |
+| Charisma | Negotiation practice | Persuade a sentry | Mediate a dispute |
+
+### Proposed scoring for the first test
+
+Keep a permanent integer base score and a progress balance per ability. Raise the score when the balance reaches **10 × current base score** and carry the remainder forward until 20. At 20, clear the balance and stop awarding attribute progress. Skills can still improve. A training block grants one point per focused drill, up to ten. A meaningful expedition challenge grants six. A completed relevant job grants two. These are test values. Temporary equipment and morale modifiers never raise the threshold.
+
+**Dara’s week.** Strength 15 gives +2. Her progress starts at 135 of 150. Eight focused shield drills take her to 143. A timber job takes her to 145. She fails to force the gate but earns six for trying. At 151 she advances to Strength 16, keeps 1 of 160 and gets +3 on her next Strength check. The gate stays shut. Going from 16 to 17 later keeps the modifier at +3.
+
+### Prevent farming and double counting
+
+**Proposed.** Bind progress to a hero, an opportunity ID and its governing attribute. Settle it once after reactions. Rerolling the gate, clicking it again, counterattacking repeatedly or loading a save cannot multiply the award. Count a real obstacle, once per character who meaningfully tackled it. No credit for watching, missing a session or repeating a trivial action.
+
+**Test.** Keep the same reward for an honest failed check and a success. Confirm identical balances at 1× and 10×, including after reload. The sheet explains the activity behind each gain while keeping determination private.
+
+## 13. Mentoring and determination
+
+**Confirmed.** Hidden determination affects effort in context. Ambition, morale and practice partners matter. Shared expeditions and paired practice with a high-determination party mentor can build lasting habits. Simply sharing a roster does nothing. The mentor changes behavior while the recruit keeps their natural potential.
+
+### Proposed practice calculation
+
+| Factor | Test effect | Design intent |
+| --- | --- | --- |
+| Focused drills | Start at six out of ten. Low determination subtracts two. High adds two. | A gifted recruit may still practise inconsistently. |
+| Personal context | Add one for a matching ambition and one for high morale. | Choose training that matches the person. |
+| Peer practice | Add two for practising the same skill with a qualifying party mentor. Clamp the total to 1–10. | Reward training together. |
+| Learning rate | Multiply completed drills by the learner’s skill rate. Apply matching staff instruction afterward. | A fast learner gets more skill progress per drill. Attribute progress uses completed drills once. |
+
+### How a partnership changes someone
+
+**Example.** Dara earns two shield skill points per drill. Alone on a neutral day she completes four drills, gaining eight skill progress and four Strength progress. With matching ambition, high morale and a suitable mentor she finishes eight. She gains 16 shield progress and eight Strength progress before any staff instruction.
+
+**Proposed lasting effect.** Count one day per pair when both finish paired practice or participate in a shared expedition challenge. After three distinct qualifying days with the same mentor, low effort becomes ordinary in future solo sessions. A determined Cleric can model good habits on a trip without teaching swordsmanship.
+
+**Safeguards.** One mentor per learner in a block. Shared roster time, absences and repeated reloads grant no credit. Keep earned days through injury. Test solo practice before and after mentorship with the other factors fixed.
+
+**Player-facing report.** “Dara completed eight drills with Iva. Last time alone she finished four.” Never expose the mentor threshold or hidden personality score. The tuning is open under Q04.
+
+## 14. Hireable retired staff
+
+**Confirmed.** Hire retired adventurers as staff. A specialist teaches a focus connected to their class. You can assign the same person to earn gold or provide a related benefit. Decide how to use their time in the weekly planner.
+
+### Proposed assignments by class
+
+| Veteran | Teaching focus | Paid work | Support instead of pay |
+| --- | --- | --- | --- |
+| Fighter | Shields or swords | Drill the watch | Give a front liner +1 armor class for the first encounter. |
+| Cleric | Restoration | Treat locals | Advance one patient’s recovery by one block. |
+| Barbarian | Heavy weapons | Haul timber | Give advantage on the party’s first Strength check. |
+| Rogue | Lockpicking | Repair locks | Give advantage on the first trap check. |
+| Ranger | Tracking | Guide travelers | Reveal one hazard before departure. |
+| Wizard | Warding | Identify relics | Give advantage on the first save against magic. |
+
+### One instructor, three competing uses
+
+**Example.** Retired Fighter Neda teaches shields on Monday morning. In the afternoon she can drill the watch for gold or prepare Dara for an evening expedition. At night she is free. Choosing support forgoes the fee. A missed student leaves an empty seat and the other students still train.
+
+**Proposed coaching rule.** A specialist teaches up to three present students. One instructor adds 25% to matching skill progress. Dara’s eight focused drills yield 16 shield progress, rising to 20 with Neda. Strength still gains eight. A party mentor affects effort. A retired teacher improves technique. The same person cannot perform both roles in that block.
+
+**Proposed limits.** Staff take one duty per block and stay home. Reserve a single party benefit for the next expedition. Consume it on the first matching event and clear any unused effect on return. Apply individual treatment immediately on completion and prevent overlapping treatment for one patient.
+
+**Staff decisions still open.** Hiring terms, rest, staff improvement and retirement of your own heroes need Q13. All numeric bonuses are test values.
+
+## 15. Unity, C#, URP and Blender
+
+**Confirmed stack.** Build the desktop game in Unity with C#, the Universal Render Pipeline (URP) and Blender. The camera supplies the isometric view. URP gives us a practical way to draw the obscured parts of a hero behind a tree or roof. We considered Godot 4 Forward+ with Blender. The owner chose Unity. No performance comparison is implied.
+
+### Proposed code boundaries
+
+| Component | Responsibility |
+| --- | --- |
+| Guild.Simulation | Plain C# owns the clock, activities, ability progress, dice, assignments, inventories and recovery. Use an explicit random seed and integer game time. Keep Unity scene references out. |
+| Guild.Unity | Translate UI input into commands. Display snapshots and events with prefabs, the camera, sound and animation. A missed animation event cannot change rewards. |
+| Tests | Run simulation tests without a scene. Use Unity Play Mode to check selection, reimport, animation and audio. Compare the same scripted week at 1× and 10×. |
+
+### A courtyard test before making the whole town
+
+1. Model an arch, bridge, courtyard and one character rig in Blender. Keep editable .blend files outside Unity’s Assets folder. Export .fbx files with named walk, idle and practice clips. Check size against a one-meter cube.
+2. Give the imported model a parent prefab for behavior and equipment sockets. Swap a sword, change a walk clip in Blender and reimport. Verify the assigned weapon, animations and materials still work.
+3. Start with an orthographic camera at 45° yaw and about 35.26° downward tilt. Zoom with orthographic size. Test clicking a hero under the arch. Compare roof fading with a URP Render Objects silhouette for selected characters.
+4. Walk four heroes past a lantern at dusk. Check silhouettes, sound pitch, frame times and off-camera progress in a desktop build. Try simple mist and warm lights before adding expensive effects.
+
+### Official Unity references
+
+[Model formats and FBX](https://docs.unity3d.com/6000.0/Documentation/Manual/3D-formats.html), [script assemblies](https://docs.unity3d.com/6000.0/Documentation/Manual/assembly-definition-files.html) and [URP occlusion example](https://docs.unity3d.com/6000.0/Documentation/Manual/urp/renderer-features/how-to-custom-effect-render-objects.html).
+
+## 16. Open decisions
+
+Each answer is intentionally open. Replace the corresponding **[Blank]** when decided. The examples elsewhere in this document do not settle these questions.
+
+### Decide before each affected system
+
+| ID | Question for the guild designer | Answer |
+| --- | --- | --- |
+| Q01 | How much gold does the starting guild have? Which weapons and armor come with its six adventurers? | [Blank] |
+| Q02 | How long is a day at 1×? Does travel take part of a block? What happens if a party member is absent at departure? | [Blank] |
+| Q03 | Which rolls deserve a reaction, what can you spend, and what happens if you are watching another party or leave the game running? | [Blank] |
+| Q04 | How many shared days build a lasting habit? Should this improvement ever fade? | [Blank] |
+| Q05 | When can two heroes exchange items? Who chooses which weapon to wield when a hero owns several? | [Blank] |
+| Q06 | Do lost packs last forever? Who can retrieve them, and what happens if the recovery party also loses? | [Blank] |
+| Q07 | What sets job pay, hiring fees and shop prices? Do heroes take a share? What happens to gold and contract rewards on defeat? | [Blank] |
+| Q08 | How do attack timing, health, damage, proficiency, natural 1s and 20s, and retreat work? | [Blank] |
+| Q09 | How long do injuries last? Can injured heroes work or train, and can a guild cleric shorten recovery? | [Blank] |
+| Q10 | Which activities award class XP? How fast do scores and skills rise? Can equipment or temporary effects raise effective scores above 20? | [Blank] |
+
+### Before expanding beyond the prototype
+
+**Q11 — World and goals.** How many parties can run at once? What persists or respawns in cleared areas? Is the guild an endless sandbox or working toward a final objective? **[Blank]**
+
+**Q12 — Project setup.** What is the final title, first desktop OS, Unity version and save model? **[Blank]**
+
+**Q13 — Staff.** Can your own heroes retire into staff roles and return? How do pay, rest and specialization work? **[Blank]**

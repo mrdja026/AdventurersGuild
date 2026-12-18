@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "project": "Adventurers’ Guild (working name)",
+  "contributors": {
+    "user": "Mrdjan — project owner",
+    "lead": "/root — design integration and decision hook",
+    "mentoring": "/root/mentoring — mentoring design",
+    "retired_staff": "/root/retired_staff — staff design",
+    "godot_blender": "/root/godot_blender — asset workflow research",
+    "isometric_engines": "/root/isometric_engines — renderer comparison",
+    "rpg": "/root/rpg — hero attributes and week simulation",
+    "qa": "/root/qa — simulation acceptance tests",
+    "unity": "/root/unity — weekly planner and roster"
+  },
+  "decisions": [
+    {
+      "id": "G01",
+      "topic": "Opening roster",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "rpg",
+        "unity"
+      ],
+      "decision": "Six adventurers, two recruiters and four active slots. Fighter, Cleric, Rogue and Wizard start together. Ranger and Barbarian are reserves.",
+      "rationale": "Give the starting guild a party and substitutes.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's starting roster selection, 2026-12-18. GDD 01.",
+        "Prototype.Roster, GuildWeek, GuildBoard and Checks.OpeningRoster."
+      ],
+      "limitations": [
+        "Recruiters idle. Only Fighter and Cleric assignments are playable."
+      ]
+    },
+    {
+      "id": "G02",
+      "topic": "Calendar",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "rpg",
+        "lead",
+        "unity"
+      ],
+      "decision": "Use a repeating week of morning, afternoon, evening and night blocks. Skip sessions missed while away.",
+      "rationale": "The guild needs predictable routines.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected option B and the repeating-week rule. GDD 03.",
+        "GuildWeek, GuildBoard and Checks.LateReturn / ClockAndPrivacy."
+      ],
+      "limitations": [
+        "Travel is one scripted absence. Timing is provisional."
+      ]
+    },
+    {
+      "id": "G03",
+      "topic": "Party mentor",
+      "status": "accepted",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "decision": "High-determination party mentors build lasting habits through shared expeditions and paired practice. Passive roster membership earns nothing.",
+      "rationale": "Hidden effort can change independently of innate potential.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's mentorship selection, 2026-12-18. GDD 13."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G04",
+      "topic": "Mentor tuning",
+      "status": "proposed",
+      "proposed_by": [
+        "mentoring"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "decision": "Track distinct shared days per pair. Trial three days before stronger solo habits.",
+      "rationale": "Reward repeated participation without rewarding idle roster slots.",
+      "resolve_with": "mentoring",
+      "evidence": [
+        "Mentoring agent proposal. GDD 13."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G05",
+      "topic": "Staff",
+      "status": "accepted",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "decision": "Hire retired class specialists for focused teaching, paid work or a relevant support benefit.",
+      "rationale": "Give veteran staff an economic role as well as teaching.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's retired staff request. GDD 14."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G06",
+      "topic": "Staff tuning",
+      "status": "proposed",
+      "proposed_by": [
+        "retired_staff"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "decision": "Trial one assignment each block, up to three students and 25% extra skill progress on matching practice.",
+      "rationale": "Teaching competes with paid work and support.",
+      "resolve_with": "retired_staff",
+      "evidence": [
+        "Retired staff agent proposal. GDD 14."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G07",
+      "topic": "Engine trial",
+      "status": "superseded",
+      "proposed_by": [
+        "godot_blender",
+        "isometric_engines",
+        "lead"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "decision": "Try Godot 4 .NET Forward+ with Blender GLB for a desktop courtyard prototype. Keep Unity URP available.",
+      "rationale": "Test atmosphere, selection and character reimport in one location before locking the engine.",
+      "resolve_with": "godot_blender",
+      "evidence": [
+        "Engine comparison by /root/godot_blender and /root/isometric_engines. Superseded by G12."
+      ],
+      "limitations": [
+        "Alternative considered. G12 records the owner's selection. No benchmark or Godot implementation."
+      ]
+    },
+    {
+      "id": "G08",
+      "topic": "Decision checkpoints",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead"
+      ],
+      "decision": "Produce JSON checkpoints for manual and automatic compactions. Attribute subagent reports separately from decisions.",
+      "rationale": "Resolve future changes by stable decision and contributor IDs.",
+      "resolve_with": "lead",
+      "evidence": [
+        "Owner requested GTA DJOKA-style JSON hook. See Codex-Decision-Hook.md and tests.",
+        "Owner authorized setup in 01 — Technical Director. Codex hooks/list confirmed the two project commands enabled and trusted for the guild parent."
+      ],
+      "limitations": [
+        "Synthetic tests passed. Live compaction is unverified. Hooks apply to sessions in the guild directory tree."
+      ]
+    },
+    {
+      "id": "G09",
+      "topic": "Defeat and property",
+      "status": "accepted",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "decision": "Heroes return injured with original gear. New loot remains recoverable. No permanent death.",
+      "rationale": "Preserve long-term development and allow a rescue trip.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's defeat selection. GDD 07."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G10",
+      "topic": "Hidden motivation",
+      "status": "accepted",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "decision": "Keep determination hidden. Effort responds to ambition, morale and practice partners. Potential does not impose a level cap.",
+      "rationale": "Make development depend on context as well as talent.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's hidden motivation request. GDD 02 and 13."
+      ],
+      "limitations": [
+        "Design record only. No gameplay code implemented."
+      ]
+    },
+    {
+      "id": "G11",
+      "topic": "Organic attribute growth",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "rpg",
+        "lead",
+        "unity"
+      ],
+      "decision": "The six D&D scores grow from relevant training and meaningful expedition attempts, including failures. Paid jobs give a smaller gain. Higher scores require more progress.",
+      "rationale": "A hero develops through actual activity. Numeric thresholds remain proposals.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's organic growth instructions and two selections. GDD 12.",
+        "Stat.Gain, GuildWeek and Checks.GrowthAndGate / TuesdayChoice."
+      ],
+      "limitations": [
+        "Only Strength and Wisdom have repeatable activities. The gate is scripted."
+      ]
+    },
+    {
+      "id": "G12",
+      "topic": "Desktop stack",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "unity"
+      ],
+      "decision": "Use Unity, C#, URP and Blender.",
+      "rationale": "Explicit owner selection after comparison. No engine benchmark claimed.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected Unity, C#, URP and Blender. GDD 15.",
+        "Owner requested Unity 6000.3.20f1 for this build. ProjectVersion.txt, Packages/manifest.json and live MCP status confirm the stack."
+      ],
+      "limitations": [
+        "Unity MCP verified the project path and PC_RPAsset. Blender MCP verified read-only. No custom art."
+      ],
+      "supersedes": "G07"
+    },
+    {
+      "id": "G13",
+      "topic": "Base attribute ceiling",
+      "status": "implemented",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "rpg"
+      ],
+      "decision": "All six base attributes cap at 20 for every adventurer. The maximum base modifier is +5.",
+      "rationale": "The owner chose a fixed ceiling of 20 for organic growth under G11.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected 20 attribute ceiling, 2026-12-18. GDD 0.3 sections 01, 06 and 12.",
+        "Hero.cs and Checks.CapAndSkills."
+      ],
+      "limitations": [
+        "Base scores only. Equipment and effects remain open."
+      ]
+    },
+    {
+      "id": "G14",
+      "topic": "Week prototype fixture",
+      "status": "proposed",
+      "proposed_by": [
+        "lead"
+      ],
+      "decided_by": [],
+      "implemented_by": [
+        "lead",
+        "rpg",
+        "unity"
+      ],
+      "resolve_with": "user",
+      "decision": "Trial a four-second block at 1×, a seeded schedule with a Tuesday morning choice, a one-off late return, and fixed practice output. Keep scoring and pay in Prototype.cs.",
+      "rationale": "Compare two schedules from identical opening balances in under two minutes. None of these test values settles a design question.",
+      "evidence": [
+        "FIRST-MILESTONE.md and GDD 03, 08, 12. Technical Director session 2026-12-18.",
+        "Prototype.cs, demo and acceptance cases by /root/qa in Week/Checks.cs."
+      ],
+      "limitations": [
+        "Temporary prototype only. Q01, Q02, Q07 and Q10 remain open."
+      ]
+    }
+  ]
+}
