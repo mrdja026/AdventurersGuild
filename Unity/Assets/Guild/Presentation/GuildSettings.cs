@@ -9,7 +9,7 @@ public sealed partial class GuildBoard
     [Serializable]
     struct Options
     {
-        public int width, height, quality, scale, pan, sensitivity;
+        public int width, height, quality, scale, pan, sensitivity, bookAttenuation;
         public bool borderless, reduceMotion;
         public FullScreenMode Mode => borderless ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
     }
@@ -59,6 +59,7 @@ public sealed partial class GuildBoard
                 saved.height=Screen.height;
                 saved.borderless=Screen.fullScreen;
             }
+            saved.bookAttenuation=Mathf.Clamp(saved.bookAttenuation,0,100);
             currentOptions=saved;
             AdjustLighting(saved.quality);
         }
@@ -105,6 +106,7 @@ public sealed partial class GuildBoard
     void KeepSettings()
     {
         currentOptions=draft;
+        if (BookLevel==0) HushBook();
         AdjustLighting(currentOptions.quality);
         TurnTo(HomePage);
         if (SmokeTest) return;
@@ -131,18 +133,18 @@ public sealed partial class GuildBoard
 
     int SettingRow(int y,string label,string value)
     {
-        Text(609,y,158,36,label,16,Ink,true);
-        MenuLabel(798,y,151,36,value,15,Ink);
+        Text(609,y,158,33,label,16,Ink,true);
+        MenuLabel(798,y,151,33,value,15,Ink);
         int change=0;
         if (Nudge(768,y,"‹")) change=-1;
         if (Nudge(950,y,"›")) change=1;
-        Fill(new Rect(609,y+37,375,1),new Color32(205,178,133,255));
+        Fill(new Rect(609,y+34,375,1),new Color32(205,178,133,255));
         return change;
     }
 
     bool Nudge(int x,int y,string symbol)
     {
-        var r=new Rect(x,y+2,33,31);
+        var r=new Rect(x,y+2,33,29);
         bool click=Hit(r,Pine);
         MenuLabel(r.x,r.y-2,r.width,r.height,symbol,24,Paper);
         return click;
@@ -153,7 +155,7 @@ public sealed partial class GuildBoard
         Heading("Settings", "Display and controls");
         if (SettingRow(196,"Display mode",draft.borderless?"Borderless":"Windowed")!=0)
             draft.borderless=!draft.borderless;
-        int resolution=SettingRow(235,"Resolution",$"{draft.width} × {draft.height}");
+        int resolution=SettingRow(231,"Resolution",$"{draft.width} × {draft.height}");
         if (resolution!=0)
         {
             int index=sizes.IndexOf(new Vector2Int(draft.width,draft.height));
@@ -161,13 +163,22 @@ public sealed partial class GuildBoard
             draft.width=size.x;
             draft.height=size.y;
         }
-        int quality=SettingRow(274,"Graphics quality",QualityLabels[draft.quality]);
+        int quality=SettingRow(266,"Graphics quality",QualityLabels[draft.quality]);
         draft.quality=(draft.quality+quality+QualityLabels.Length)%QualityLabels.Length;
-        draft.scale=Mathf.Clamp(draft.scale+5*SettingRow(313,"UI scale",draft.scale+"%"),75,100);
-        draft.pan=Mathf.Clamp(draft.pan+10*SettingRow(352,"Camera speed",draft.pan+"%"),50,200);
-        draft.sensitivity=Mathf.Clamp(draft.sensitivity+10*SettingRow(391,"Mouse sensitivity",draft.sensitivity+"%"),50,200);
-        if (SettingRow(430,"Book motion",draft.reduceMotion ? "Reduced" : "Full")!=0)
+        draft.scale=Mathf.Clamp(draft.scale+5*SettingRow(301,"UI scale",draft.scale+"%"),75,100);
+        draft.pan=Mathf.Clamp(draft.pan+10*SettingRow(336,"Camera speed",draft.pan+"%"),50,200);
+        draft.sensitivity=Mathf.Clamp(draft.sensitivity+10*SettingRow(371,"Mouse sensitivity",draft.sensitivity+"%"),50,200);
+        if (SettingRow(406,"Book motion",draft.reduceMotion ? "Reduced" : "Full")!=0)
             draft.reduceMotion=!draft.reduceMotion;
+        int volume=100-draft.bookAttenuation;
+        int change=SettingRow(441,"Book sounds",volume==0 ? "Off" : volume+"%");
+        if (change!=0)
+        {
+            volume=Mathf.Clamp(volume+change*10,0,100);
+            draft.bookAttenuation=100-volume;
+            HushBook();
+            PlayBook(penVoice,Sound.Quill1,.52f,level:volume*.01f);
+        }
         if (LedgerButton(480,"Apply",true,true,606,178)) ApplySettings();
         if (LedgerButton(480,"Cancel",false,true,810,178)) TurnTo(HomePage);
         if (!string.IsNullOrEmpty(notice)) MenuLabel(612,528,370,27,notice,14,Oxblood);

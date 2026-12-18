@@ -65,7 +65,10 @@ public sealed partial class GuildBoard
         ScriptTitle(86, 156, 359, 33, OrderDays[day] + " at the guild", 24);
         for (int d = 0; d < 7; d++)
             if (BookButton(new Rect(498 + d * 77, 146, 72, 36), Days[d], day == d))
+            {
+                if (day!=d) TouchBookmark();
                 bookSlot = d * 4 + bookSlot % 4;
+            }
 
         Text(89, 190, 178, 24, "ADVENTURER", 13, Sepia, true);
         for (int t = 0; t < 4; t++)

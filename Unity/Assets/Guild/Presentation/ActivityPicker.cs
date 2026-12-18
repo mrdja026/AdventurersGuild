@@ -30,6 +30,7 @@ public sealed partial class GuildBoard
 
     void BeginOrder(int index, int slot, Activity? suggestion = null)
     {
+        if (chapter==Chapter.Week && bookSlot!=slot) TouchBookmark();
         PickMember(index);
         bookSlot = slot;
         Go(Chapter.Week);
@@ -46,6 +47,7 @@ public sealed partial class GuildBoard
 
     void CancelOrder()
     {
+        if (OrderDraftPending) StrikeOrder();
         ReadOrder();
         MarkOrder(OrderMark.Cancelled);
     }
@@ -66,16 +68,20 @@ public sealed partial class GuildBoard
 
     void DraftOrder(Activity task)
     {
+        bool changed = draftTask!=task;
         SelectTask(task);
         MarkDraft();
+        if (changed) WriteOrder();
     }
 
     void DraftFallback(Activity task)
     {
         if (Prototype.Pay(draftTask) == 0 || (task != Activity.Idle && !Prototype.IsTraining(task))) return;
+        bool changed = draftFallback!=task;
         draftFallback = task;
         orderPane = OrderPane.Work;
         MarkDraft();
+        if (changed) WriteOrder();
     }
 
     bool OrderChanged => Game.Plan(draftKey.id, bookSlot) != draftTask ||
@@ -91,6 +97,7 @@ public sealed partial class GuildBoard
         undoFallback = Game.Fallback(draftKey.id, bookSlot);
         SaveOrder(draftTask, Prototype.Pay(draftTask) > 0 ? draftFallback : Activity.Idle);
         MarkOrder(OrderMark.Sealed);
+        StampOrder();
         return true;
     }
 
@@ -102,6 +109,7 @@ public sealed partial class GuildBoard
         SaveOrder(undoTask, undoFallback);
         undoKey = default;
         MarkOrder(OrderMark.Undone);
+        StrikeOrder();
         return true;
     }
 

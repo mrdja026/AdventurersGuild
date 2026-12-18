@@ -84,6 +84,7 @@ public sealed partial class GuildBoard
         while (true)
         {
             yield return end;
+            SoundNavigation();
             int next = paintedSpread;
             paintedSpread = NoSpread;
             if (next == NoSpread || !BookMotion || Screen.width<=0 || Screen.height<=0)

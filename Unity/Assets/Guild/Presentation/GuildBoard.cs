@@ -31,7 +31,11 @@ public sealed partial class GuildBoard : MonoBehaviour
 
     void PickMember(int index)
     {
-        if (index != selected) ResetDraft();
+        if (index != selected)
+        {
+            if (!InCourtyard && !MenuVisible && chapter!=Chapter.Roster) TouchBookmark();
+            ResetDraft();
+        }
         selected = index;
     }
 

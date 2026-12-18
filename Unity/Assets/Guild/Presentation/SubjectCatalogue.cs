@@ -11,23 +11,31 @@ public sealed partial class GuildBoard
         choosingBlock = false;
         if (Prototype.IsTraining(task))
         {
+            if (chapter==Chapter.Training && trainingSubject!=task) TouchBookmark();
             trainingSubject = task;
             Go(Chapter.Training);
         }
         else if (Prototype.Pay(task) > 0)
         {
+            if (chapter==Chapter.Work && workSubject!=task) TouchBookmark();
             workSubject = task;
             Go(Chapter.Work);
         }
+    }
+
+    void SelectPane(OrderPane pane)
+    {
+        if (orderPane!=pane) TouchBookmark();
+        orderPane = pane;
     }
 
     void OrderChoices()
     {
         bool fallback = orderPane == OrderPane.Fallback;
         if (BookButton(new Rect(599, 134, 148, 37), "Training", orderPane == OrderPane.Training))
-            orderPane = OrderPane.Training;
+            SelectPane(OrderPane.Training);
         if (BookButton(new Rect(751, 134, 148, 37), "Work", orderPane == OrderPane.Work || fallback))
-            orderPane = OrderPane.Work;
+            SelectPane(OrderPane.Work);
         if (BookButton(new Rect(903, 134, 148, 37), "Rest", orderPane == OrderPane.Rest))
             DraftOrder(Activity.Idle);
         if (orderPane == OrderPane.Rest)
@@ -47,7 +55,7 @@ public sealed partial class GuildBoard
         }
         if (fallback)
         {
-            if (BookButton(new Rect(599, 546, 203, 37), "Back to work")) orderPane = OrderPane.Work;
+            if (BookButton(new Rect(599, 546, 203, 37), "Back to work")) SelectPane(OrderPane.Work);
             if (BookButton(new Rect(811, 546, 240, 37), "Rest if unavailable", chosen == Activity.Idle))
                 DraftFallback(Activity.Idle);
         }
@@ -56,7 +64,7 @@ public sealed partial class GuildBoard
             Text(599, 546, 209, 37, "If full or closed", 16, Fern, true);
             bool changed = Game.Fallback(draftKey.id, bookSlot) != draftFallback;
             if (BookButton(new Rect(811, 546, 240, 37), OrderName(draftFallback, bookSlot) + "   ›", changed))
-                orderPane = OrderPane.Fallback;
+                SelectPane(OrderPane.Fallback);
         }
         else if (training && Prototype.IsTraining(chosen))
         {

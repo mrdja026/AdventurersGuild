@@ -19,6 +19,7 @@ public sealed partial class GuildBoard
         Application.wantsToQuit += CheckClose;
         InitSettings();
         InitLedgerArt();
+        InitBookFoley();
         if (!Application.isBatchMode) StartCoroutine(AnimatePages());
     }
 

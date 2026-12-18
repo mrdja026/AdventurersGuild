@@ -37,6 +37,9 @@
     "leaf": "/root/leaf — turning page geometry",
     "signet": "/root/signet — order feedback",
     "binder": "/root/binder — material and binding details",
+    "vellum": "/root/vellum — paper and leather sound",
+    "scribe": "/root/scribe — quill sound",
+    "wax": "/root/wax — signet and bookmark sound",
     "recovery": "/root/recovery — fatigue and camp research",
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
@@ -1012,6 +1015,33 @@
         "Owner requested actual page turning, more visual feedback on hero assignments and a swarm.",
         "/root/signet agent_id 01a289e1-b200-7dc1-a269-480f9c88122d",
         "The Turn Windows player showed distinct draft, conflict, cancel, seal and undo states and a dated roster receipt. See G43–G44 in docs/planning/SCRATCHPAD.md."
+      ]
+    },
+    {
+      "id": "G45",
+      "topic": "Guild book sound",
+      "decision": "Sound the page turn, quill strokes and wax seal as the player moves through the book and assigns tasks.",
+      "rationale": "Make the folio feel like a physical medieval book and reinforce each order’s state.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "vellum",
+        "scribe",
+        "wax",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner asked for immersive medieval book sounds and a swarm.",
+        "/root/vellum agent_id 01a289eb-b3d4-7cc3-9062-1a1c7a91cf95",
+        "/root/scribe agent_id 01a289eb-d37b-7881-8847-74a8f8cfd7a3",
+        "/root/wax agent_id 01a289eb-f085-72c2-bb58-6cef1c9e0978",
+        "Verified twelve original clips, timed stereo output and mute in the Sound Windows player. See G45 in docs/planning/SCRATCHPAD.md."
       ]
     }
   ]

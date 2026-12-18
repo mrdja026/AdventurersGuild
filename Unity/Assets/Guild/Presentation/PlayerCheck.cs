@@ -593,6 +593,19 @@ public sealed partial class GuildBoard
             Debug.LogError($"FAIL {action} in {chapter}, turn={turning}, age={BookTime-turnStarted}, mark={CurrentOrderMark}");
             passed=false;
         }
+        foreach (var clip in bookClips)
+            Check(clip && clip.loadState==AudioDataLoadState.Loaded && clip.channels==1 && clip.samples>0,"audio resource");
+        bool renderAudio=Array.IndexOf(Environment.GetCommandLineArgs(),"-guildAudio")>=0;
+        recordingBook=renderAudio && AudioRenderer.Start();
+        System.IO.BinaryWriter soundtrack=null;
+        float peak=0;
+        int cues=0, lastSound=-10;
+        if (renderAudio)
+        {
+            Check(recordingBook,"offline audio capture");
+            soundtrack=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(folder,"mix.f32")));
+            Debug.Log($"Book mix {AudioSettings.outputSampleRate} Hz {AudioSettings.speakerMode}");
+        }
         int originalCoins=Game.Copper;
         string hero=Game.Heroes[2].Id;
         var originalTask=Game.Plan(hero,2);
@@ -604,7 +617,7 @@ public sealed partial class GuildBoard
                 case 63: showDrill=true; break;
                 case 96: BrowseSubject(Activity.Lockpicking); break;
                 case 152: BeginOrder(2,2); break;
-                case 180: orderPane=OrderPane.Training; break;
+                case 180: SelectPane(OrderPane.Training); break;
                 case 198: DraftOrder(Activity.Lockpicking); break;
                 case 232:
                     Check(CurrentOrderMark==OrderMark.Draft && Game.Plan(hero,2)==originalTask,"draft");
@@ -617,8 +630,27 @@ public sealed partial class GuildBoard
                 case 338: OpenAtlas(Activity.RepairLocks); break;
                 case 390: BeginOrder(2,2); break;
                 case 414: Check(UndoOrder() && CurrentOrderMark==OrderMark.Undone,"undo"); break;
+                case 433: ShowCourtyard(true); break;
             }
             yield return end;
+            if (recordingBook)
+            {
+                int samples=AudioRenderer.GetSampleCountForCaptureFrame()*2;
+                using var audio=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp);
+                Check(AudioRenderer.Render(audio),"audio frame");
+                float framePeak=0;
+                for (int i=0;i<samples;i++)
+                {
+                    framePeak=Mathf.Max(framePeak,Mathf.Abs(audio[i]));
+                    soundtrack.Write(audio[i]);
+                }
+                peak=Mathf.Max(peak,framePeak);
+                if (framePeak>.005f)
+                {
+                    if (frame-lastSound>3) cues++;
+                    lastSound=frame;
+                }
+            }
             if (frame==37 || frame==104)
                 Check(turning && forward==(frame==104) && leafMesh && leafMesh.vertexCount>0,"turn "+frame);
             if (frame==60 || frame==128) Check(!turning,"settled "+frame);
@@ -628,7 +660,25 @@ public sealed partial class GuildBoard
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"turn{frame:D4}.jpg"),shot.EncodeToJPG(97));
             Destroy(shot);
         }
+        if (recordingBook)
+        {
+            HushBook();
+            // Open, six turns, tab, draft, stamp, strike and close. The receipt is silent.
+            Check(cues==12,"book cue count "+cues);
+            int attenuation=currentOptions.bookAttenuation;
+            currentOptions.bookAttenuation=100;
+            TouchBookmark();
+            Check(!tapVoice.isPlaying,"muted bookmark");
+            currentOptions.bookAttenuation=attenuation;
+            recordingBook=false;
+            AudioRenderer.Stop();
+            Check(peak>.02f && peak<1,"book mix level");
+            Debug.Log($"Book audio peak {peak}, cues {cues}");
+        }
+        soundtrack?.Dispose();
         Time.captureFramerate=0;
+        ShowCourtyard(false);
+        yield return null;
         Go(Chapter.Work);
         yield return null;
         Go(Chapter.Ledger);

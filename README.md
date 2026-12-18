@@ -1,6 +1,6 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Turn/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Book`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Sound/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Turn`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
@@ -33,6 +33,8 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 ### Manage the guild
 
 Choose a chapter tab to turn the page. You can switch tabs during a turn. Click the moving sheet to lay it flat. **Settings → Book motion → Reduced** makes chapter changes instant and keeps the written feedback and wax seals.
+
+**Settings → Book sounds** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Builds/Sound/BookSounds.mp4) includes the player’s stereo mix.
 
 Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look for the draft ribbon, the original task and the projected effect. **Seal order** marks the shift with a wax impression bearing his initial. **Day roster** highlights the changed block and shows a dated receipt. Red conflict messages explain which paid shift would need to change. **Undo order** restores the previous order.
 

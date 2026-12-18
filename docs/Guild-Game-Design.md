@@ -253,6 +253,8 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 
 **Book motion and assignment feedback (G43–G44).** Turning a chapter lifts a sheet at the spine, with the previous and next spreads printed on opposite sides. Drafts, conflicts, confirmed orders, cancellations and reversals use distinct labels and ink. A sealed order bears the hero’s initial. A dated receipt ties it to the roster when the player returns. Reduced motion preserves those cues. Rendering a turn or stamping an order never advances the clock or decides the outcome.
 
+**Book sounds (G45).** Hear the binding open and close, paper lift, the nib scratch in a new draft and the signet press into wax. A short stroke crosses out a cancelled or reversed order. A conflict earns a light tap. The roster receipt stays silent. Book volume and motion are independent preferences.
+
 **Implemented interface trial (G39–G42).** The guild book opens on the company’s daily roster. The courtyard also links directly to a standing adventurer and to Riverside. The linked pages share the selected adventurer and weekly block. Hero sheets display scores, modifiers, progress, fatigue and class specialties. A preview stage poses the same rigged miniatures as the courtyard. Practising in the folio has no effect on rewards.
 
 Work and Training feed a weekly draft. Time holds in Week and during a visit to a merchant from Week. Sealing writes the assignment and its fallback together. The repeat date, competing shifts, availability and projected fatigue are visible before committing. The map indexes existing employers and tools. Its geography remains illustrative. The [player guide](../README.md) lists the controls. The broader views below describe later possibilities.

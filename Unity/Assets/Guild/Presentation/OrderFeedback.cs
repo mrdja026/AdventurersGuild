@@ -3,6 +3,7 @@ using UnityEngine;
 
 public sealed partial class GuildBoard
 {
+    const float SealContact = .16f;
     enum OrderMark { None, Draft, Conflict, Sealed, Cancelled, Undone }
     OrderMark orderMark;
     (GuildWeek game, string id, int date) markedOrder;
@@ -93,8 +94,8 @@ public sealed partial class GuildBoard
     void PressSeal(float x, float y, float radius)
     {
         if (Event.current.type != EventType.Repaint) return;
-        float drop = 1f - Mathf.SmoothStep(0, 1, MarkAge / .16f);
-        float impact = Mathf.Clamp01((MarkAge - .16f) / .38f);
+        float drop = 1f - Mathf.SmoothStep(0, 1, MarkAge / SealContact);
+        float impact = Mathf.Clamp01((MarkAge - SealContact) / .38f);
         float rebound = Mathf.Sin(impact * Mathf.PI * 2) * (1f - impact);
         // The pressed wax carries the adventurer's initial.
         WaxSeal(x, y - 4 * drop, radius * (1 + .38f * drop - .15f * rebound),
