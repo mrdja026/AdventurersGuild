@@ -755,6 +755,21 @@
         "MarketTools verifies personal gains, duplicate protection and the nightly reserve in Market.cs.",
         "/root/village agent_id 01a2898f-cb97-72b0-96bc-2998baebee3e"
       ]
+    },
+    {
+      "id": "G33",
+      "topic": "Visible context usage and per-chat handoff",
+      "decision": "Show approximate context usage and the current chat's compaction count. At three compactions, continue in a fresh project chat with a handoff.",
+      "rationale": "Make context pressure visible and keep long-running work easy to resume.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a fresh chat with a handoff at the third compaction.",
+        "AGENTS.md and tools/context_status.py implement a lead workflow. The existing handoff was confirmed in a separate project thread. Future automatic chat creation at the threshold has not been live-tested."
+      ]
     }
   ]
 }

@@ -68,6 +68,8 @@ The console project compiles the same plain C# files as the Unity assembly `Guil
 
 ### Local tools
 
+Run `python -I -B tools/context_status.py` to check context usage and compactions. Inside a Codex tool call it uses the current thread. In a separate terminal it selects the most recently updated local chat rooted here. Use `--thread <thread-id>` for a specific chat. The estimate uses the last reported request size, including cached tokens, and resets after compaction until a new sample arrives. Three compactions trigger the project lead's handoff workflow. The script only reads status.
+
 Open the **parent** directory in Codex. This machine has a project-local Unity MCP entry pinned to its Unity child. Check `unity status` before editor work. For the local checkpoint installer and privacy notes, see below. Only the owner should trust the two hook commands after review. No trust is needed to play.
 
 ---
