@@ -1,4 +1,4 @@
 {
     "name": "Guild.Unity",
-    "references": ["Guild.Simulation"]
+    "references": ["Guild.Simulation", "Unity.InputSystem"]
 }

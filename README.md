@@ -1,6 +1,22 @@
-# Adventurers’ Guild · A promising recruit
+# Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Recruitment/GuildWeek.exe` with its supporting files in place. The original week is still in `Unity/Builds/Windows/GuildWeek.exe`. Both builds are local. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**.
+Launch `Unity/Builds/Courtyard/GuildWeek.exe` with its supporting files in place. Earlier local builds remain in `Unity/Builds/Recruitment` and `Unity/Builds/Windows`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+
+### Try the courtyard
+
+Milos starts by the timber shed. Choose **Follow**, then **Next block**. He appears in front of the practice dummy for Monday afternoon. The gold ring marks your selection. Characters change places when the schedule changes. Walking and training animations are deferred.
+
+| Control | Action |
+| --- | --- |
+| Hover, left click | Identify a figure, select an adventurer or open a recruiter’s screen |
+| WASD, arrows, middle or right drag | Pan and leave follow mode |
+| Wheel, Home | Zoom, reset the view |
+| F, Space | Toggle follow, pause or resume |
+| Tab, Esc | Switch between courtyard and weekly plan, close a panel or leave follow mode |
+
+Select **Weekly plan** for assignments, the ledger, **Finish week** and **Replay plan**. **Recruit** opens scouting. Return to the courtyard during a trip to see the scout on the bridge. **View shortlist** lights up on their return.
+
+Editable Blender files and generation scripts live in [Art](Art). The player uses static FBX exports, a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
 
 ### Try both hires
 
@@ -14,7 +30,7 @@ The trip, fees, candidates and repeatable practice patterns are temporary tests 
 
 ### Try two Tuesdays
 
-1. Keep Milos on **Timber** on Tuesday morning. Click **Next block** to settle Monday morning. The two jobs bring the guild from 30 to 50 gold. Click **Finish week** to settle through Sunday night and pause at the next Monday.
+1. From a fresh run, open **Weekly plan**. Keep Milos on **Timber** on Tuesday morning. Click **Next block** to settle Monday morning. The two jobs bring the guild from 30 to 50 gold. Click **Finish week** to settle through Sunday night and pause at the next Monday.
 2. Click **Replay plan**. This resets the clock, skills, scores and gold while keeping your assignments. Click Tuesday morning once to change **Timber** to **Shields**, then **Finish week** again. Compare week one against the previous run above the ledger.
 3. Select Iva to try **Clinic** for pay or **Healing** for restoration practice. Clicking a cell cycles through work, practice and rest. An assignment already underway finishes as started. A change to that cell applies next week. The other four starting heroes have no assignments in this slice.
 4. Use **1×**, **2×**, **5×** or **10×** for continuous play. Pause freezes the clock. Scroll the ledger for individual gains and missed shifts. Closing the player discards the session.

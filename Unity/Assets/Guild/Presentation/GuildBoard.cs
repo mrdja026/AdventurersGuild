@@ -49,6 +49,11 @@ public sealed partial class GuildBoard : MonoBehaviour
     {
         if (Game == null || Screen.width == 0 || Screen.height == 0) return;
         type ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = false };
+        if (InCourtyard)
+        {
+            CourtyardHud();
+            return;
+        }
         Fill(new Rect(0, 0, Screen.width, Screen.height), Ink);
         float scale = Mathf.Min((float)Screen.width / Width, (float)Screen.height / Height);
         var origin = new Vector3((Screen.width - Width * scale) / 2, (Screen.height - Height * scale) / 2);
@@ -67,8 +72,8 @@ public sealed partial class GuildBoard : MonoBehaviour
     void Header()
     {
         int slot = Game.Block % 28;
-        Text(20, 11, 260, 30, "Adventurers’ Guild", 25, Paper, true);
-        Text(21, 42, 258, 23, $"Week {Game.Block / 28 + 1}   /   {Days[slot / 4]} {Times[slot % 4]}", 17, Sage);
+        if (Button(new Rect(20, 9, 232, 37), "Courtyard   (Esc)", true)) ShowCourtyard(true);
+        Text(21, 48, 258, 23, $"Week {Game.Block / 28 + 1}   /   {Days[slot / 4]} {Times[slot % 4]}", 17, Sage);
         Text(277, 11, 130, 30, $"{Game.Gold} gold", 23, Gold, true);
         Text(278, 42, 132, 23, $"{Game.Gold - Prototype.StartingGold:+0;-0;0} net", 16, Sage);
         int x = 420;

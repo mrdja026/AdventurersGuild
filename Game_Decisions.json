@@ -13,7 +13,10 @@
     "unity": "/root/unity — weekly planner and roster",
     "identity": "/root/identity — individual simulation and reports",
     "board": "/root/board — recruitment and planner interface",
-    "checks": "/root/checks — recruitment acceptance tests"
+    "checks": "/root/checks — recruitment acceptance tests",
+    "buildings": "/root/buildings — courtyard architecture",
+    "figures": "/root/figures — guild miniatures",
+    "view": "/root/view — camera and management access"
   },
   "decisions": [
     {
@@ -371,6 +374,23 @@
         "Prototype.cs and Checks.TrainingTradeoff. Trialled /root/checks suggestion to let the prospect sometimes gain less skill. Trialled /root/board suggestion to pause on return when watching scouting."
       ],
       "limitations": ["Both recruiters offer the same pair. Practice outcomes are scripted per learner. Ambitions are descriptive. No private personality or morale simulation."]
+    },
+    {
+      "id": "G17",
+      "topic": "First isometric courtyard",
+      "decision": "Try a playable world view with a compact HUD, optional management board, selectable miniatures and a training yard. Trial grounded materials and a tabletop silhouette.",
+      "rationale": "See daily assignments in context while retaining the existing simulation and full planner.",
+      "status": "proposed",
+      "proposed_by": ["lead"],
+      "decided_by": [],
+      "implemented_by": ["lead", "buildings", "figures", "view"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a 3D direction, supplied visual references and two training packs, and asked for agents. Camera, composition and style are playtest choices.",
+        "/root/buildings provided architecture and foliage. /root/figures provided ten miniatures. /root/view provided the camera, HUD and planner access. Lead prepared the two yard packs, terrain, lighting, placement, hover labels, integration and player checks. Runtime agent IDs unavailable.",
+        "Art, Unity/Assets/Guild/Resources/Courtyard and Unity/Assets/Guild/Presentation. Verified the Windows player with both hires. See docs/planning/SCRATCHPAD.md."
+      ],
+      "limitations": ["Static miniatures relocate by block. No walk cycles, pathfinding or building interactions. The new art direction awaits an owner playtest."]
     }
   ]
 }
