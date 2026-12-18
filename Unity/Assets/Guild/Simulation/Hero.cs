@@ -11,7 +11,7 @@ namespace Guild.Simulation
         public const int Cap = 20;
         public int Score { get; private set; }
         public int Progress { get; private set; }
-        public int Threshold => Score == Cap ? 0 : Score * Prototype.ThresholdFactor;
+        public int Threshold => Score == Cap ? 0 : Prototype.AbilityThreshold;
         // Divide the positive score first so odd scores below ten round down.
         public int Modifier => Score / 2 - 5;
 
@@ -66,6 +66,8 @@ namespace Guild.Simulation
         {
             for (int i = 0; i < stats.Length; i++)
                 stats[i] = new Stat(hero.stats[i].Score,hero.stats[i].Progress);
+            foreach (var item in hero.practice) practice.Add(item.Key, item.Value);
+            Skill = hero.Skill;
         }
 
         internal void RecordPractice(Activity subject, int skill)
@@ -88,6 +90,7 @@ namespace Guild.Simulation
             stats = Array.ConvertAll(scores, score => new Stat(score));
             startingScores = (int[])scores.Clone();
             Morale = Prototype.InitialMorale(this);
+            Interest = Prototype.Favorite(this);
         }
     }
 }

@@ -154,7 +154,9 @@ namespace Guild.Simulation
                 {
                     hero.Charges=Encounter.Charges(i,Encounter.Turns.Count);
                     int award=Prototype.ExperienceFor(Mission,Encounter.Victory);
+                    int priorLevel=hero.Level;
                     hero.GainExperience(award);
+                    if (!forecasting) RecordExpedition(hero,priorLevel,award);
                     earnedXp[id]=award;
                 }
                 // A meaningful attempt earns development once even on a loss.
@@ -164,6 +166,8 @@ namespace Guild.Simulation
                         var stat=hero[turn.Ability];
                         int before=stat.Score;
                         int gain=hero.GainAttribute(turn.Ability,Prototype.QuestGain);
+                        if (!forecasting)
+                            hero.WeekAt(Block).Update(hero,Block,turn.Ability,Activity.Expedition,0,0);
                         growth[id]=gain;
                         ledger.Add(new Entry(Block,hero,Activity.Expedition,false,0,gain,0,before,stat.Score)
                             { ExpeditionAbility=turn.Ability });

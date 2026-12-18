@@ -38,6 +38,54 @@ public sealed partial class GuildBoard
         yield return null;
         ScreenCapture.CaptureScreenshot("F2Training.png");
         yield return null;
+        bool reduced=currentOptions.reduceMotion;
+        currentOptions.reduceMotion=true;
+        var cleric=Game.Heroes[1];
+        valid &= cleric.TrainedBonus(Activity.Restoration)==0 && cleric[Ability.Wisdom].Score==15;
+        for (int week=1;week<8;week++) DevAdvance(7,true);
+        valid &= cleric.TrainedBonus(Activity.Restoration)==2 && cleric[Ability.Wisdom].Score==16;
+        DevClose();
+        ShowCourtyard(false);
+        Go(Chapter.Heroes);
+        PickMember(1);
+        OpenLife(LifePage.Journey);
+        SelectJourneyWeek(7);
+        yield return null;
+        ScreenCapture.CaptureScreenshot("Journey.png");
+        yield return null;
+        SetChartSubject(true,Prototype.Trainings.ToList().IndexOf(Activity.Restoration));
+        yield return null;
+        ScreenCapture.CaptureScreenshot("JourneySkills.png");
+        yield return null;
+        OpenLife(LifePage.Scores);
+        ToggleDev();
+        valid &= OpenDevEditor() && Game.DevSetLevel(cleric.Id,5) &&
+            Game.DevSetScore(cleric.Id,Ability.Wisdom,16,672) &&
+            Game.DevSetTraining(cleric.Id,Activity.Restoration,876) &&
+            Game.DevToggleFeat(cleric.Id,Perk.Mercy) &&
+            Game.DevSetMotivation(cleric.Id,1) && Game.DevSetMentor(cleric.Id,Game.Heroes[0].Id);
+        for (int page=0;page<4;page++)
+        {
+            devEditTab=page;
+            yield return null;
+            ScreenCapture.CaptureScreenshot("Edit"+page+".png");
+            yield return null;
+        }
+        devEditorPage=false;
+        devEditTab=0;
+        DevClose();
+        Go(Chapter.Heroes);
+        PickMember(1);
+        OpenLife(LifePage.Levels);
+        SelectJourneyLevel(5);
+        yield return null;
+        ScreenCapture.CaptureScreenshot("LevelFive.png");
+        yield return null;
+        OpenLife(LifePage.Scores);
+        ToggleDev();
+        currentOptions.reduceMotion=reduced;
+        valid &= bytes.SequenceEqual(File.ReadAllBytes(CampaignPath));
+        if (valid) Debug.Log("PASS eight weeks, journey, level tree, temporary character editor and save isolation");
         DevClearTraining();
         valid &= Game.Heroes[1].Skill==0;
         DevClearRoster();

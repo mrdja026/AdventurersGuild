@@ -8,7 +8,8 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 6;
+        const int SaveVersion = 7;
+        const int LegacyPointsPerRank = 100;
 
         public byte[] Save()
         {
@@ -79,6 +80,7 @@ namespace Guild.Simulation
             WriteUpkeep(w);
             WriteCharacters(w);
             WriteTrip(w);
+            foreach (var hero in Heroes) hero.WriteDevelopment(w);
             w.Flush();
             using var hash = SHA256.Create();
             w.Write(hash.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length));
@@ -139,12 +141,18 @@ namespace Guild.Simulation
                     int score = r.ReadInt32(), progress = r.ReadInt32();
                     Check(score >= current.Score && score <= Stat.Cap);
                     while (current.Score < score) current.Gain(current.Threshold - current.Progress);
-                    Check(progress >= current.Progress && (score == Stat.Cap ? progress == 0 : progress < current.Threshold));
-                    current.Gain(progress-current.Progress);
+                    Check(progress>=0 && (score==Stat.Cap ? progress==0 :
+                        progress < (version<7 ? score*10 : current.Threshold)));
+                    // G97: discard fractional gains only on the first upgrade.
+                    if (version>=7) current.Gain(progress);
                 }
                 foreach (var subject in Prototype.Trainings)
                 {
-                    hero.RestorePractice(subject, r.ReadInt32(), r.ReadInt32());
+                    int points=r.ReadInt32(), sessions=r.ReadInt32();
+                    Check(points>=0 && sessions>=0);
+                    if (version<7)
+                        points=Prototype.SkillThreshold(Math.Min(3,points/LegacyPointsPerRank));
+                    hero.RestorePractice(subject,points,sessions);
                     if (r.ReadBoolean()) hero.Tools.Add(subject);
                 }
                 schedule.LastPaidBlock = r.ReadInt32();
@@ -209,7 +217,18 @@ namespace Guild.Simulation
             if (version>=5) game.ReadCharacters(r,Check);
             if (version>=3) game.ReadTrip(r,Check,version);
             if (version<5) game.perkSeed=game.noticeSeed;
-            foreach (var h in game.Heroes) Check(h.Perks.Count<h.Level);
+            foreach (var h in game.Heroes)
+            {
+                Check(h.Perks.Count<h.Level);
+                if (version>=7) h.ReadDevelopment(r,game.Block,Check);
+                else
+                {
+                    // Pre-v6 practice was uncapped. At most the unlocked ranks
+                    // carry over, even for a veteran with thousands of points.
+                    h.LimitImportedSkills();
+                    h.ImportHistory(game.Block);
+                }
+            }
             Check(stream.Position == size);
             return game; // Resume paused, including when the clock was running at save time.
         }
@@ -326,6 +345,16 @@ namespace Guild.Simulation
             if (sessions==0) return;
             practice.Add(subject,(points,sessions));
             Skill+=points;
+        }
+
+        internal void LimitImportedSkills()
+        {
+            foreach (var task in Prototype.Trainings)
+            {
+                if (!practice.TryGetValue(task,out var old) || old.skill<=SkillLimit) continue;
+                Skill-=old.skill-SkillLimit;
+                practice[task]=(SkillLimit,old.sessions);
+            }
         }
     }
 }

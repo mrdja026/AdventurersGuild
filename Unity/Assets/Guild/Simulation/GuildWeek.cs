@@ -120,6 +120,8 @@ namespace Guild.Simulation
         {
             schedules.Add(hero.Id, new Schedule(hero));
             heroes.Add(hero);
+            if (!forecasting)
+                hero.BeginHistory(Block,Block==0 ? "Signed the founding roll of the guild." : "Joined the guild at Riverside.");
         }
 
         private Schedule ScheduleFor(string heroId)
@@ -246,6 +248,8 @@ namespace Guild.Simulation
             SettleUpkeep();
             Camping = false;
             Block++;
+            if (!forecasting && Block%BlocksPerWeek==0)
+                foreach (var hero in Heroes) hero.WeekAt(Block);
             ElapsedMs = 0;
             if (TripNumber>0 && Block==departure) Depart();
         }
@@ -270,12 +274,13 @@ namespace Guild.Simulation
                 var gains = Prototype.Gains(hero, activity, shift.Efficiency);
                 if (Prototype.IsTraining(activity))
                 {
-                    drills = gains.progress;
+                    drills = gains.drills;
                     skill = gains.skill;
                     hero.RecordPractice(activity, skill);
                     FinishPractice(hero, activity);
                 }
                 progress = hero.GainAttribute(ability, gains.progress);
+                if (!forecasting) hero.WeekAt(Block).Update(hero,Block,ability,activity,drills,skill);
                 if (!forecasting && stat.Score>before && activity==hero.Interest)
                     hero.Remember(Block,$"{Prototype.Label(activity)} practice raised {Prototype.Focus(activity)} to {stat.Score}.");
                 if (pay > 0) schedules[hero.Id].LastPaidBlock = Block;

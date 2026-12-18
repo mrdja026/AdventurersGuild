@@ -26,7 +26,7 @@ namespace Guild.Simulation
         // Round a worker's fractional copper in their favour.
         public static int WorkShare(int gross) => (int)(((long)gross * SharePercent + 99) / 100);
         public const int CopperPerSilver = 10, SilverPerGold = 10, CopperPerGold = CopperPerSilver * SilverPerGold;
-        public const int ThresholdFactor = 10, WorkGain = 2, GateGain = 6;
+        public const int WorkGain = 2, GateGain = 6;
         public const int Drills = 8, SkillPerDrill = 2;
         public const int ChoiceBlock = 4, GateBlock = 5;
         public const string FighterName = "Milos", ClericName = "Iva";
@@ -125,12 +125,11 @@ namespace Guild.Simulation
 
         // Fixed sequence per learner and subject, independent of speed and other heroes.
         private static readonly int[] ProspectDrills = { 7, 2, 6, 4 };
-        private static (int drills, int rate) Practice(string heroId, int session) => heroId switch
+        private static int LearningRate(string heroId) => heroId switch
         {
-            SteadyId => (9, 1),
-            ProspectId => (ProspectDrills[session % ProspectDrills.Length], 3),
-            "mira" or "bora" => (Drills - 2, SkillPerDrill),
-            _ => (Drills, SkillPerDrill)
+            SteadyId => 1,
+            ProspectId => 3,
+            _ => SkillPerDrill
         };
 
         // Estimate without revealing the learner's next drill count. Real and
@@ -142,25 +141,25 @@ namespace Guild.Simulation
             return (hero.AllowedProgress(Focus(activity), gains.progress), gains.skill);
         }
 
-        internal static (int progress, int skill) Gains(Hero hero, Activity activity, int efficiency = 100, bool preview = false)
+        internal static (int progress, int skill, int drills) Gains(Hero hero, Activity activity, int efficiency = 100, bool preview = false)
         {
-            if (activity == Activity.Idle) return (0, 0);
-            if (activity == Activity.Gate) return (GateGain, 0);
+            if (activity == Activity.Idle) return (0, 0, 0);
+            if (activity == Activity.Gate) return (GateGain, 0, 0);
             var subject = Activities[activity];
             bool specialist = hero.Role == subject.specialist;
-            if (!subject.training) return (specialist ? WorkGain : OtherWorkGain, 0);
-            var (drills, rate) = preview ? (Drills, SkillPerDrill) : Practice(hero.Id, hero.SessionsFor(activity));
-            drills = PracticeEffort(hero, activity, drills, preview);
+            if (!subject.training) return (specialist ? WorkGain : OtherWorkGain, 0, 0);
+            int drills = PracticeEffort(hero, hero.SessionsFor(activity), preview);
             drills = Math.Max(1, drills * efficiency / 100);
-            int skill = drills * rate;
-            if (!specialist) skill = skill * OtherSkillPercent / 100;
-            return (drills, hero.AllowedSkill(activity, skill + hero.ToolBonus(activity)));
+            int rate = preview ? SkillPerDrill : LearningRate(hero.Id);
+            int percent = 100 + (activity == hero.Interest ? AmbitionPercent : 0) +
+                (!preview && hero.SkilledInstruction ? InstructionPercent : 0);
+            int skill = drills * rate * (specialist ? 100 : OtherSkillPercent) * percent / 10000;
+            return (PracticeGain, hero.AllowedSkill(activity, skill + hero.ToolBonus(activity)), drills);
         }
 
         internal static Hero[] Roster(bool standard = false)
         {
             var fighter = new Hero(FighterId, FighterName, Role.Fighter, 15, 12, 14, 9, 10, 11);
-            fighter[Ability.Strength].Gain(135);
             var founders = new[] {
                 fighter,
                 new Hero(ClericId, ClericName, Role.Cleric, 10, 11, 13, 12, 15, 14),

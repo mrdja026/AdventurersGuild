@@ -6,7 +6,17 @@ namespace Guild.Simulation
     {
         // G87 playtest. Cumulative allowances from the hero's original scores.
         internal const int InitialMaximum = 17, VeteranMaximum = 19;
-        internal const int SkillPerBonus = 100;
+        // G92–94. An unassisted specialist completes 8, 6 and 4 drills on
+        // three successive daytime shifts after a full night of rest.
+        const int WeeklySkill = 7 * (8 + 6 + 4) * SkillPerDrill;
+        public const int PracticeGain = 8, AbilityThreshold = 168 * PracticeGain;
+        public static int SkillThreshold(int rank) => rank switch
+        {
+            0 => 0, 1 => 3 * WeeklySkill, 2 => 8 * WeeklySkill, 3 => 15 * WeeklySkill,
+            _ => throw new ArgumentOutOfRangeException(nameof(rank))
+        };
+        public static int SkillRank(int points) => points >= SkillThreshold(3) ? 3 :
+            points >= SkillThreshold(2) ? 2 : points >= SkillThreshold(1) ? 1 : 0;
         internal static int IncreaseBudget(int level) => level < 4 ? 3 : 5;
         internal static int AbilityAllowance(int level) => level < 4 ? 2 : 4;
         internal static int AbilityMaximum(int level) => level < 4 ? InitialMaximum : VeteranMaximum;
@@ -29,9 +39,8 @@ namespace Guild.Simulation
     public sealed partial class Hero
     {
         readonly int[] startingScores;
-        public int SkillLimit => Prototype.SkillPerBonus * Prototype.ProficiencyAt(Level);
-        public int TrainedBonus(Activity subject) =>
-            Math.Min(SkillLimit, SkillFor(subject)) / Prototype.SkillPerBonus;
+        public int SkillLimit => Prototype.SkillThreshold(Prototype.ProficiencyAt(Level));
+        public int TrainedBonus(Activity subject) => Prototype.SkillRank(Math.Min(SkillLimit, SkillFor(subject)));
 
         public int RemainingIncreases
         {
@@ -57,9 +66,7 @@ namespace Guild.Simulation
         {
             var stat = this[ability];
             int limit = TrainingCap(ability);
-            int room = -stat.Progress;
-            for (int score = stat.Score; score < limit; score++)
-                room += score * Prototype.ThresholdFactor;
+            int room = (limit - stat.Score) * Prototype.AbilityThreshold - stat.Progress;
             return Math.Max(0, Math.Min(room, amount));
         }
 

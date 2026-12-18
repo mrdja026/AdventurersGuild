@@ -11,7 +11,8 @@ namespace Guild.Simulation
         internal const int MoraleLimit = 4, MissedWageMorale = -1, FavoriteMorale = 1;
         internal const int VictoryMorale = 2, DefeatMorale = -2, RescueMorale = 1;
         internal const int SharedDays = 3;
-        const int AmbitionDrills = 2, MentorDrills = 2, DiscouragedDrills = 2;
+        const int DiscouragedDrills = 2, MotivationDrills = 2;
+        const int AmbitionPercent = 10, InstructionPercent = 15;
 
         internal static int InitialMorale(Hero h) => h[Ability.Charisma].Modifier > 0 ? HighMorale : 0;
 
@@ -23,17 +24,22 @@ namespace Guild.Simulation
             _ => Routine(h.Role).Training
         };
 
-        internal static bool SetsExample(Hero h) =>
-            h.LearnedHabit || Practice(h.Id, 0).drills >= Drills;
-
-        static int PracticeEffort(Hero h, Activity subject, int drills, bool preview)
+        internal static int BaseMotivation(string id) => id switch
         {
-            if (!preview)
-            {
-                if (h.LearnedHabit) drills = Math.Max(drills, Drills);
-                if (h.PracticePartner != "") drills += MentorDrills;
-            }
-            if (subject == h.Interest) drills += AmbitionDrills;
+            "mira" or "bora" or ProspectId => -1,
+            SteadyId => 1,
+            _ => 0
+        };
+
+        internal static bool SetsExample(Hero h) => h.Motivation >= 0;
+
+        static int PracticeEffort(Hero h, int session, bool preview)
+        {
+            int drills = Drills + (preview ? 0 : h.Motivation * MotivationDrills);
+            // The prospect has an authored uneven practice history. A learned
+            // habit or a temporary test override replaces that routine.
+            if (!preview && h.Id == ProspectId && !h.MotivationOverride.HasValue && !h.LearnedHabit)
+                drills = ProspectDrills[session % ProspectDrills.Length];
             if (h.Morale <= LowMorale) drills -= DiscouragedDrills;
             return drills;
         }
@@ -41,7 +47,10 @@ namespace Guild.Simulation
 
     public sealed partial class Hero
     {
-        public Activity Interest => Prototype.Favorite(this);
+        public Activity Interest { get; internal set; }
+        internal int? MotivationOverride;
+        internal int Motivation => MotivationOverride ?? (LearnedHabit ? 0 : Prototype.BaseMotivation(Id));
+        internal bool SkilledInstruction;
         public int Morale { get; internal set; }
         public int MoraleBonus => Morale >= Prototype.HighMorale ? Prototype.RallyBonus : 0;
         public string MentorId { get; internal set; } = "";
@@ -55,6 +64,9 @@ namespace Guild.Simulation
 
         internal void CopyHabitsTo(Hero target)
         {
+            target.Interest = Interest;
+            target.MotivationOverride = MotivationOverride;
+            target.SkilledInstruction = SkilledInstruction;
             target.Morale = Morale;
             target.MentorId = MentorId;
             target.PracticePartner = PracticePartner;
@@ -149,10 +161,13 @@ namespace Guild.Simulation
             {
                 var task = schedules[h.Id].Underway.Actual;
                 h.PracticePartner = "";
+                h.SkilledInstruction = false;
                 if (h.MentorId == "" || !Prototype.IsTraining(task)) continue;
                 var mentor = schedules[h.MentorId];
-                if (mentor.Underway.Actual == task && Prototype.SetsExample(mentor.Hero))
-                    h.PracticePartner = h.MentorId;
+                if (mentor.Underway.Actual != task) continue;
+                // Lock both effects before anyone earns this block's rank.
+                h.SkilledInstruction = mentor.Hero.TrainedBonus(task) > h.TrainedBonus(task);
+                if (Prototype.SetsExample(mentor.Hero)) h.PracticePartner = h.MentorId;
             }
         }
 
@@ -165,6 +180,7 @@ namespace Guild.Simulation
             }
             if (h.PracticePartner != "") LearnFrom(h, h.PracticePartner);
             h.PracticePartner = "";
+            h.SkilledInstruction = false;
         }
 
         void LearnFrom(Hero learner, string mentorId)

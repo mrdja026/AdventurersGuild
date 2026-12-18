@@ -43,6 +43,7 @@ namespace Guild.Simulation
             var h=s.Hero;
             if (h.Level>=Prototype.MaxLevel) return false;
             h.GainExperience(Prototype.LevelThreshold(h.Level)-h.Experience);
+            h.Note(Block,$"Level {h.Level} · {h.Role}","Promoted for this temporary trial.",h.Level);
             h.Charges=h.MaxCharges;
             return true;
         }

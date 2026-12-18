@@ -3,9 +3,10 @@ using UnityEngine;
 
 public sealed partial class GuildBoard
 {
-    enum LifePage { Scores, Chronicle, Mentors, Perks }
+    enum LifePage { Scores, Chronicle, Mentors, Perks, Journey, Levels }
     LifePage lifePage;
     int chroniclePage;
+    int mentorSubject;
     Perk? proposedPerk;
     Texture2D riverPlate;
 
@@ -13,6 +14,8 @@ public sealed partial class GuildBoard
     {
         proposedPerk=null;
         chroniclePage=0;
+        mentorSubject=-1;
+        ResetJourney();
     }
 
     void OpenLife(LifePage page)
@@ -83,8 +86,7 @@ public sealed partial class GuildBoard
         Text(286,205,235,22,"PERSONAL INTEREST",13,Oxblood,true);
         if (BookButton(new Rect(286,231,235,34),Prototype.Label(hero.Interest)+"   ›",true))
             BrowseSubject(hero.Interest);
-        string ability=Prototype.Focus(hero.Interest).ToString();
-        Text(286,269,235,42,"Extra effort builds both skill and "+ability+".",15,Ink,false,TextAnchor.UpperLeft,true);
+        Text(286,269,235,42,"Learns more from each drill in this subject.",15,Ink,false,TextAnchor.UpperLeft,true);
         Rule(286,316,235);
         bool low=hero.Morale<=Prototype.LowMorale;
         string mood=low ? "Low" : hero.MoraleBonus>0 ? "High" : "Steady";
@@ -171,11 +173,22 @@ public sealed partial class GuildBoard
         }
     }
 
+    static int InterestIndex(Hero hero)
+    {
+        for (int i=0;i<Prototype.Trainings.Count;i++)
+            if (Prototype.Trainings[i]==hero.Interest) return i;
+        return 0;
+    }
+
     void MentorList(Hero apprentice)
     {
+        var subjects=Prototype.Trainings;
+        if (mentorSubject<0) mentorSubject=InterestIndex(apprentice);
+        var subject=subjects[mentorSubject];
+        int rank=apprentice.TrainedBonus(subject);
         ScriptTitle(599,180,453,38,"A mentor for "+apprentice.Name,24);
-        MenuLabel(599,223,453,43,
-            "Practice the same skill together or share expeditions. Good habits can last beyond the pairing.",15,Ink,true);
+        MenuLabel(599,218,453,50,
+            "A mentor one rank ahead can teach during shared practice. Other pairings can still build good habits.",15,Ink,true);
         int y=274;
         bool locked=Game.Travelling(apprentice.Id) || Game.Travelling(apprentice.MentorId);
         foreach (var hero in Game.Heroes)
@@ -185,7 +198,9 @@ public sealed partial class GuildBoard
             Fill(new Rect(599,y,453,1),OrderLine);
             RosterFigure(new Rect(599,y+1,43,41),hero);
             OrderLabel(new Rect(651,y,110,43),hero.Name,Ink);
-            Text(750,y,145,43,Prototype.Label(hero.Interest),14,Sepia);
+            int teacher=hero.TrainedBonus(subject);
+            string tag=teacher>rank ? "Can teach" : teacher==rank ? "Same rank" : "Lower rank";
+            Text(760,y,145,43,$"+{teacher}   ·   {tag}",14,teacher>rank ? Malachite : Sepia,teacher>rank);
             string id=active ? "" : hero.Id;
             if (Game.CanAssignMentor(apprentice.Id,id))
             {
@@ -201,10 +216,14 @@ public sealed partial class GuildBoard
             y+=44;
         }
         Rule(599,542,453);
-        string status=locked ? "Pairings are fixed until the travelers return." :
-            string.IsNullOrEmpty(apprentice.MentorId) ? "Choose a mentor. Each name shows a favorite skill." :
-            Member(apprentice.MentorId).Name+" mentors "+apprentice.Name+". Pair again to change mentors.";
-        MenuLabel(599,549,453,36,status,15,Malachite,true);
+        int step=BookButton(new Rect(599,549,45,35),"‹") ? -1 :
+            BookButton(new Rect(1007,549,45,35),"›") ? 1 : 0;
+        if (step!=0)
+        {
+            mentorSubject=(mentorSubject+step+subjects.Count)%subjects.Count;
+            TouchBookmark();
+        }
+        MenuLabel(646,549,359,36,$"Compare  ·  {apprentice.Name}  ·  {Prototype.Label(subject)} +{rank}",15,Malachite);
     }
 
     void ClassPerks(Hero hero)

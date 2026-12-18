@@ -194,9 +194,13 @@ public sealed partial class GuildBoard
         int skill = hero.SkillFor(task);
         string focus = Prototype.StatLabel(Prototype.Focus(task));
         DrawPortrait(new Rect(762, 253, 126, 126), hero, trainingSubject);
-        MenuLabel(603, 268, 159, 22, "Skill points", 15, Sepia);
-        ScriptTitle(603, 290, 159, 32, $"{skill} / {hero.SkillLimit}", 20);
-        SkillMeter(621,320,123,skill,hero.SkillLimit);
+        int rank=hero.TrainedBonus(task);
+        bool capped=skill>=hero.SkillLimit;
+        int next=capped ? hero.SkillLimit : Prototype.SkillThreshold(rank+1);
+        MenuLabel(603, 268, 159, 22, capped ? "Skill at limit" : $"Points toward +{rank+1}", 15, Sepia);
+        ScriptTitle(603, 290, 159, 32, $"{skill} / {next}", 20);
+        int start=capped ? 0 : Prototype.SkillThreshold(rank);
+        SkillMeter(621,320,123,skill-start,next-start);
         MenuLabel(603,325,159,22,$"Proficiency +{hero.TrainedBonus(task)}",14,Malachite);
         int sessions=hero.SessionsFor(task);
         if (sessions>0 && lastPractice!=(hero,task,sessions))

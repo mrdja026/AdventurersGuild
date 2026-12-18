@@ -67,6 +67,13 @@ public sealed partial class GuildBoard
         yield return null;
         ScreenCapture.CaptureScreenshot("Specialty.png");
         yield return null;
+        OpenLife(LifePage.Levels);
+        SelectJourneyLevel(2);
+        valid &= restored.Heroes[3].LevelEntry(2)?.Detail.Contains("Expedition")==true &&
+            restored.Heroes[3].FeatEntry(2)?.Title==Perks.Name(perk);
+        yield return null;
+        ScreenCapture.CaptureScreenshot("EarnedLevel.png");
+        yield return null;
         OpenLife(LifePage.Scores);
         Go(Chapter.Roster);
         SetCampaign(original);

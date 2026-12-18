@@ -60,21 +60,22 @@ public sealed partial class GuildBoard
 
     void TrialPages()
     {
-        if (BookButton(new Rect(601,91,130,36),"Training pace",!devBattlePage && !devCampaignPage))
+        if (TrialButton(601,91,96,"Training",true,!devBattlePage && !devCampaignPage && !devEditorPage))
         {
-            devBattlePage=devCampaignPage=false;
+            devBattlePage=devCampaignPage=devEditorPage=false;
             devConfirm=DevAction.None;
         }
-        if (BookButton(new Rect(737,91,130,36),"Quick battle",devBattlePage))
+        if (TrialButton(703,91,96,"Editor",DevCanEdit,devEditorPage)) OpenDevEditor();
+        if (TrialButton(805,91,96,"Battle",true,devBattlePage))
         {
             devBattlePage=true;
-            devCampaignPage=false;
+            devCampaignPage=devEditorPage=false;
             devConfirm=DevAction.None;
         }
-        if (BookButton(new Rect(873,91,130,36),"Campaign",devCampaignPage))
+        if (TrialButton(907,91,96,"Campaign",true,devCampaignPage))
         {
             devCampaignPage=true;
-            devBattlePage=false;
+            devBattlePage=devEditorPage=false;
         }
         if (devCampaignPage)
         {
@@ -86,6 +87,11 @@ public sealed partial class GuildBoard
         {
             ScriptTitle(601,268,402,46,"No hero selected",23);
             MenuLabel(617,320,370,56,"Choose a roster on the left to compare training progress.",16,Sepia,true);
+        }
+        else if (devEditorPage && DevCanEdit && Game.IsPlaytest)
+        {
+            DevEditor(Game.Heroes[devHero]);
+            return;
         }
         else TrialTraining(Game.Heroes[devHero]);
 
@@ -136,9 +142,12 @@ public sealed partial class GuildBoard
         var focus=Prototype.Focus(devSubject);
         MenuLabel(646,166,312,21,$"{Prototype.Label(devSubject)}   ·   {Prototype.StatLabel(focus)}",16,Ink);
         int skill=hero.SkillFor(devSubject);
-        MenuLabel(646,186,312,21,$"{skill}/{hero.SkillLimit} points   ·   Proficiency +{hero.TrainedBonus(devSubject)}",
+        int rank=hero.TrainedBonus(devSubject);
+        int next=skill>=hero.SkillLimit ? hero.SkillLimit : Prototype.SkillThreshold(rank+1);
+        MenuLabel(646,186,312,21,$"{skill} / {next} points   ·   Proficiency +{rank}",
             14,skill>=hero.SkillLimit ? Oxblood : Malachite);
-        SkillMeter(689,206,226,skill,hero.SkillLimit);
+        int start=skill>=hero.SkillLimit ? 0 : Prototype.SkillThreshold(rank);
+        SkillMeter(689,206,226,skill-start,next-start);
 
         for (int i=0;i<6;i++)
         {

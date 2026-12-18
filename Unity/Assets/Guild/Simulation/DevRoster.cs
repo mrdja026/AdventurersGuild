@@ -70,6 +70,7 @@ namespace Guild.Simulation
                     hero.Charges = hero.MaxCharges;
                 }
             game.RenameCast(seed);
+            foreach (var hero in game.heroes) game.ResetJourney(hero);
             return game;
         }
     }

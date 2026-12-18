@@ -93,8 +93,6 @@ namespace Guild.Simulation
                 h.Owed = hero.Owed;
                 h.TodayGross = hero.TodayGross;
                 h.CopyScoresFrom(hero);
-                foreach (var subject in Prototype.Trainings)
-                    h.RestorePractice(subject, hero.SkillFor(subject), hero.SessionsFor(subject));
                 copy.AddHero(h);
                 var to = copy.schedules[h.Id];
                 foreach (var stat in from.OpeningStats)

@@ -59,7 +59,7 @@ static partial class Checks
             h[Ability.Strength].Gain(1000);
             Require(trial.ClearDevTraining() && start.SequenceEqual(Stats(trial)), "Reset mutated preset baseline");
             Require(trial.Dispatch(trial.Party.ToArray(), new Priority[4], Stance.Balanced, Retreat.LastStanding) &&
-                trial.ClearDevTraining(), "At-home reset after sealing orders");
+                !trial.ClearDevTraining(), "Sealed orders block training resets");
             trial.EndDay();
             Require(trial.OnQuest && !trial.ClearDevTraining(), "Reset during an expedition");
         }

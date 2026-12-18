@@ -39,13 +39,13 @@ You run a fantasy guild from behind the scenes. Hire an unusually gifted fighter
 | --- | --- | --- |
 | Attributes | Strength, Dexterity, Constitution, Intelligence, Wisdom and Charisma supply modifiers. | The sheet shows progress, the base score and its modifier. |
 | Potential | Influences learning speed, natural affinities and access to exceptional abilities. It never sets a personal level ceiling. | Recruiters estimate talent. Skill history shows actual development. |
-| Ambition | A personal goal affects effort alongside morale and training partners. | The schedule can flag a session that advances the goal. |
+| Ambition | An individual skill interest increases learning per drill. | The schedule can flag a session that advances the goal. |
 | Motivation | Hidden traits such as laziness or low determination can undermine promise. | The player sees outcomes. No trait name, hidden score or diagnostic tooltip appears. |
 | Morale | Provides bonuses to the adventurer. | Show the active bonus and its effect. |
 
 ### Playable character evidence · G71–G78, G80
 
-Read a recruit’s first impression and observe their choices. A hero favors one skill. Matching practice adds effort to the session, developing both skill and attribute. The roster and training pages report completed drills. The illustrated chronicle records memorable choices, rescues, learning and level gains. Follow a person’s name to their page. The current trial pairs two unlinked friends after a rescue. This note has no mechanical effect.
+Read a recruit’s first impression and observe their choices. A hero favors one skill. Matching practice earns more skill points per drill. Time spent in practice develops the associated ability. The roster and training pages report completed drills. The illustrated chronicle records memorable choices, rescues, learning and level gains. Follow a person’s name to their page. The current trial pairs two unlinked friends after a rescue. This note has no mechanical effect.
 
 Morale carries across days. Favorite practice, victories and rescues can lift it. Defeats and overdue personal pay can bring it down. High morale helps attack rolls when a majority of the company stands. Low morale reduces training effort and leaves ordinary rolls at base value.
 
@@ -182,7 +182,13 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 
 New heroes start with the [class standard arrays](https://www.dndbeyond.com/sources/dnd/br-2024/creating-a-character). Our adaptation turns the starting increases and [level 4 improvement](https://www.dndbeyond.com/sources/dnd/br-2024/feats) into limits on growth earned through work, training and expeditions. At levels 1–3 each score can gain two points with three increases shared across all six. At levels 4–5 the cumulative limits rise to four per score and five shared. The ordinary maximum is 17, then 19. Existing higher scores survive. At the cap further practice can still improve the associated skill.
 
-The trial uses 100 practice points per proficiency step, up to +2 at levels 1–4 and +3 at 5. These meters are separate from combat proficiency, which follows the [level table](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). The XP thresholds of 100, 275, 500 and 800, charge counts and perk values remain provisional.
+**Training progression · G92–G97.** With three sessions a day and nightly rest, the typical specialist reaches +1 in 3 weeks and +2 in 8 weeks total. At level 5 the next step takes another 7 weeks. The trial uses cumulative thresholds of 756, 2,016 and 3,780 skill points. No points accumulate beyond the current cap. With excellent support, +2 takes around 5–6 weeks. Sustained poor conditions can stretch it to 16 weeks.
+
+**Heroes → Development Journey** shows weekly bars of earned scores and ranks. Weekly details show sessions, drills and skill points. Dated milestones link back to their week. **Level tree** shows only earned levels. Each branch records the expedition, automatic power, and the feat and date when chosen. Pending choices remain on the Perks page at home. Upgrading once retains completed gains, resets partial skill and ability progress and begins the chart from verified current values.
+
+**F2 → Editor** allows temporary changes to levels, scores, skill ranks, progress, class feats, morale, motivation, ambition and mentorship. The selected level governs all limits. Numeric development edits and feat changes start a new trial history. No edits after sealing an expedition. Direct choice of feats and the motivation display are confined to trials.
+
+The training meters stop at +2 at levels 1–4 and +3 at 5. These meters are separate from combat proficiency, which follows the [level table](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). The XP thresholds of 100, 275, 500 and 800, charge counts and perk values remain provisional.
 
 ### Example Fighter level-up
 
@@ -299,7 +305,7 @@ Work and Training feed a weekly draft. Time holds in Week and during a visit to 
 
 ## 12. Organic attribute growth
 
-**Confirmed core rule.** Every hero can develop each of the six base attributes up to **20 (+5)**. This ceiling applies equally to all classes and potential ratings. Relevant training and meaningful expedition actions earn progress even when a check fails. Paid work contributes a little. Higher scores take longer to raise. Levels still offer one of three class perks.
+**Confirmed core rule.** Every hero can develop each of the six base attributes up to **20 (+5)**. This ceiling applies equally to all classes and potential ratings. Relevant training and meaningful expedition actions earn progress even when a check fails. Paid work contributes a little. Every ability point requires equal practice time under G94. G87 applies the lower level-based limits during this trial. Levels still offer one of three class perks.
 
 | Attribute | Focused training | Expedition opportunity | Paid work |
 | --- | --- | --- | --- |
@@ -310,11 +316,11 @@ Work and Training feed a weekly draft. Time holds in Week and during a visit to 
 | Wisdom | Diagnostic practice | Notice an ambush | Treat townspeople |
 | Charisma | Negotiation practice | Persuade a sentry | Mediate a dispute |
 
-### Proposed scoring for the first test
+### Scoring for sustained practice · G94
 
-Keep a permanent integer base score and a progress balance per ability. Raise the score when the balance reaches **10 × current base score** and carry the remainder forward until 20. At 20, clear the balance and stop awarding attribute progress. Skills can still improve. A training block grants one point per focused drill, up to ten. A meaningful expedition challenge grants six. A completed relevant job grants two. These are test values. Temporary equipment and morale modifiers never raise the threshold.
+A completed practice session grants eight ability progress, even at the skill cap. Every increase takes 168 sessions (1,344 progress) regardless of current score, drill count or ambition. A meaningful expedition attempt grants six progress and a relevant job grants two for a specialist or one otherwise. The shared and per-score limits still apply.
 
-**Dara’s week.** Strength 15 gives +2. Her progress starts at 135 of 150. Eight focused shield drills take her to 143. A timber job takes her to 145. She fails to force the gate but earns six for trying. At 151 she advances to Strength 16, keeps 1 of 160 and gets +3 on her next Strength check. The gate stays shut. Going from 16 to 17 later keeps the modifier at +3.
+**Example.** A Cleric starting at 15 Wisdom can reach 16 after eight weeks of focused Healing. At the +2 skill cap, another eight weeks can bring Wisdom to 17 without banking any skill points toward +3.
 
 ### Prevent farming and double counting
 
@@ -326,11 +332,11 @@ Keep a permanent integer base score and a progress balance per ability. Raise th
 
 **Confirmed.** Hidden determination affects effort in context. Ambition, morale and practice partners matter. Shared expeditions and paired practice with a high-determination party mentor can build lasting habits. Simply sharing a roster does nothing. The mentor changes behavior while the recruit keeps their natural potential.
 
-### Playable mentorship · G74–G77
+### Playable mentorship · G75–G77, G93
 
-Assign a mentor to an apprentice on the hero page. The actual practice must match or both must face an expedition together. A successful apprenticeship permanently improves future solo effort and lets the former apprentice teach others. See [the trial tuning](../Unity/Assets/Guild/Simulation/Habits.cs). The number of days remains provisional.
+Assign a mentor to an apprentice on the hero page. Training together or going on an expedition together can build lasting work habits. For extra skill learning, both heroes must practice the same subject and the mentor must be at least one full rank ahead when the session begins. Otherwise the apprentice learns at the solo rate. A successful apprenticeship permanently improves future solo effort and lets the former apprentice teach others. See [the trial tuning](../Unity/Assets/Guild/Simulation/Habits.cs). The number of days remains provisional.
 
-### Earlier illustrative practice calculation
+### Retired practice example from before G93–G94
 
 | Factor | Test effect | Design intent |
 | --- | --- | --- |
@@ -339,7 +345,7 @@ Assign a mentor to an apprentice on the hero page. The actual practice must matc
 | Peer practice | Add two for practising the same skill with a qualifying party mentor. Clamp the total to 1–10. | Reward training together. |
 | Learning rate | Multiply completed drills by the learner’s skill rate. Apply matching staff instruction afterward. | A fast learner gets more skill progress per drill. Attribute progress uses completed drills once. |
 
-### How a partnership changes someone
+### Earlier partnership example from before G93–G94
 
 **Example.** Dara earns two shield skill points per drill. Alone on a neutral day she completes four drills, gaining eight skill progress and four Strength progress. With matching ambition, high morale and a suitable mentor she finishes eight. She gains 16 shield progress and eight Strength progress before any staff instruction.
 

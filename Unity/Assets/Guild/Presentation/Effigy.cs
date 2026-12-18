@@ -14,7 +14,8 @@ public sealed partial class GuildBoard
     {
         if (InCourtyard || chapter != Chapter.Heroes) showDrill = false;
         bool training = chapter == Chapter.Training && !choosingBlock;
-        if (MenuVisible || InCourtyard || (chapter != Chapter.Heroes && !training))
+        if (MenuVisible || InCourtyard || (chapter != Chapter.Heroes && !training) ||
+            chapter==Chapter.Heroes && ReadingJourney)
         {
             portrait?.Hide();
             return;
@@ -58,6 +59,11 @@ public sealed partial class GuildBoard
     void HeroSpread()
     {
         var hero = Game.Heroes[selected];
+        if (ReadingJourney)
+        {
+            JourneySpread(hero);
+            return;
+        }
         bool inParty = false;
         foreach (string id in Game.Party) if (id == hero.Id) inParty = true;
         string rank = inParty ? "Active party" : "Reserve";
@@ -73,14 +79,16 @@ public sealed partial class GuildBoard
             LifeSpread(hero);
             return;
         }
-        DrawPortrait(new Rect(139, 197, 310, 310), hero, showDrill ? drill : Activity.Idle);
-        if (BookButton(new Rect(411, 424, 110, 34), "Chronicle", true)) OpenLife(LifePage.Chronicle);
-        if (BookButton(new Rect(411, 382, 110, 34), HasChoice(hero) ? "New perk" : "Perks", HasChoice(hero)))
+        DrawPortrait(new Rect(158, 196, 272, 272), hero, showDrill ? drill : Activity.Idle);
+        if (BookButton(new Rect(411, 393, 110, 34), "Chronicle", true)) OpenLife(LifePage.Chronicle);
+        if (BookButton(new Rect(411, 352, 110, 34), HasChoice(hero) ? "New perk" : "Perks", HasChoice(hero)))
             OpenLife(LifePage.Perks);
-        if (BookButton(new Rect(68, 382, 110, 34), "Mentor")) OpenLife(LifePage.Mentors);
-        if (BookButton(new Rect(68, 424, 110, 34), "Abilities", true)) OpenSkillBook(selected);
-        if (BookButton(new Rect(68, 466, 110, 32), "Follow")) FollowMember();
-        if (BookButton(new Rect(411, 466, 110, 32), showDrill ? "Stand" : "Show drill")) showDrill = !showDrill;
+        if (BookButton(new Rect(68, 352, 110, 34), "Mentor")) OpenLife(LifePage.Mentors);
+        if (BookButton(new Rect(68, 393, 110, 34), "Abilities", true)) OpenSkillBook(selected);
+        if (BookButton(new Rect(68, 434, 110, 32), "Follow")) FollowMember();
+        if (BookButton(new Rect(411, 434, 110, 32), showDrill ? "Stand" : "Show drill")) showDrill = !showDrill;
+        if (BookButton(new Rect(68, 473, 267, 34), "Development Journey", true)) OpenLife(LifePage.Journey);
+        if (BookButton(new Rect(343, 473, 178, 34), "Level tree")) OpenLife(LifePage.Levels);
 
         int body = hero.Fatigue.Body, mind = hero.Fatigue.Mind;
         Text(68, 513, 214, 26, $"Body   {body}   {Fatigue.Condition(body)}", 16,

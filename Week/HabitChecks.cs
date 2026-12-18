@@ -18,8 +18,8 @@ static partial class Checks
         mira = g.Heroes.Single(h => h.Id == "mira");
         g.Assign(mira.Id, 0, mira.Interest);
         g.Step();
-        Require(Drills("mira",0) == 8 && mira.Skill == 16 && mira[Ability.Intelligence].Progress == 8 &&
-            mira.Morale == 1, "Favored training improves effort, skill, stat and confidence");
+        Require(Drills("mira",0) == 6 && mira.Skill == 13 && mira[Ability.Intelligence].Progress == 8 &&
+            mira.Morale == 1, "Ambition improves learning without changing completed work");
         g.Step();
         Require(mira.Morale == 1, "Morale from a favorite skill only once per day");
 
@@ -41,7 +41,7 @@ static partial class Checks
         g = GuildWeek.Load(g.Save());
         var forecast = g.Forecast();
         for (int i=4; i<=6; i++) { g.Step(); forecast.Step(); }
-        Require(Drills("mira",4) == 8 && Drills("mira",6) == 6 &&
+        Require(Drills("mira",4) == 6 && Drills("mira",6) == 6 &&
             g.Heroes[3].Skill == forecast.Heroes[3].Skill, "Mid-block pairing survives reload, two sessions on one day count once");
         g.AssignMentor("mira","iva");
         g.EndDay();
@@ -49,8 +49,8 @@ static partial class Checks
         Require(g.AssignMentor("mira","") && g.AssignMentor("bora","mira"), "Pass on a habit");
         g = GuildWeek.Load(g.Save());
         while (g.Block <= 12) g.Step();
-        Require(Drills("mira",12) == 8 && Drills("bora",12) == 8,
-            "An apprentice keeps the habit and can teach it independently");
+        Require(Drills("mira",12) == 8 && Drills("bora",12) == 6,
+            "An apprentice keeps the habit. A new pairing gives no instant effort boost");
         while (g.Block < 24) g.Step();
         tara = g.Heroes.Single(h => h.Id == "tara");
         Require(tara.Owed > 0 && tara.Morale == -2 && tara.MoraleBonus == 0, "Missed wages hurt morale");

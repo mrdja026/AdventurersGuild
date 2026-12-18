@@ -1,13 +1,20 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Playtest01/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Characters`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Training/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Playtest01`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
-### Playtest 01 · F2
+### Follow a hero’s development
+
+Open **Heroes → Development Journey**. Choose an ability or skill and select a weekly bar for completed sessions, drills and points. The bars show whole scores and earned ranks. Select a dated milestone to revisit that week. **Level tree** connects each earned level to its expedition, automatic power and feat. Choose pending feats under **Perks** at home.
+
+With three daily sessions and nightly rest, a typical specialist earns +1 in three weeks and +2 in eight weeks total. Level 5 unlocks seven further weeks toward +3. A more proficient mentor must practice the same skill at the same time to help. Each ability point takes 168 completed sessions regardless of drill count. Related work and expeditions also contribute.
+
+### Temporary trials · F2
 
 Press **F2** at the title, from play or on the pause menu. Roster and battle changes run in memory. **F2** closes the panel and lets you play the trial. **Return to campaign** discards it. A red F2 ribbon marks test play. Sealed or traveling parties cannot be edited.
 
-- **Training pace** — Pick a level and **Standard array**, select the Cleric and try **Practice 7 days**. Compare completed drills, skill points, Wisdom and the remaining shared increases. Repeat practice temporarily schedules three daytime blocks and nightly rest. The weekly plan is restored afterward. Plan 1 day and Plan 7 days run the entire guild’s actual schedule. Clear all training resets practice totals and ability scores for everyone in the trial.
-- **Quick battle** — Choose a posting and use the current party or roll four of six heroes. New seed changes the next random roster. The direct fight fills pending perk choices automatically, handles travel and starts observation at the first turn. Use the normal board for custom orders.
+- **Training** — Pick a level and **Standard array**, select the Cleric and try **Practice 7 days**. Compare completed drills, skill points, Wisdom and the remaining shared increases. Repeat practice temporarily schedules three daytime blocks and nightly rest. The weekly plan is restored afterward. Plan 1 day and Plan 7 days run the entire guild’s actual schedule. Clear all training resets practice totals and ability scores for everyone in the trial.
+- **Editor** — Select a hero. Use Scores, Skills, Feats and Traits to change the temporary copy. Adjust a bar or use the buttons for exact values. The selected level sets the limits. Lowering the level can trim earlier gains. Editing a level, score, skill or feat restarts that hero’s trial history. Morale, motivation, ambition and mentor edits keep it. Motivation is visible here only.
+- **Battle** — Choose a posting and use the current party or roll four of six heroes. New seed changes the next random roster. The direct fight fills pending perk choices automatically, handles travel and starts observation at the first turn. Use the normal board for custom orders.
 - **Campaign** — This tab controls real files. Clear campaign starts a new guild. Delete saves removes the local campaign, backup and temporary save. Both require confirmation. Settings remain intact.
 
 New campaigns start with class-specific standard arrays and randomized fantasy names. Names and starting values in the earlier examples below refer to the original roster. The current progression trial is described in [the design notes](docs/Guild-Game-Design.md#07-growth-defeat-and-recovery).
@@ -79,7 +86,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 - Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- Playtest 01 reads versions 1–6 and writes version 6. Older guilds retain their original heroes and earned scores. Existing XP can unlock levels 4 and 5 and their perk choices. **Back up your save before switching builds** if you plan to return to an older player. Older players cannot read version 6.
+- The Training build reads versions 1–7 and writes version 7. **Back up your save before switching builds** if you plan to return to an older player. Older players cannot read version 7. The first upgrade keeps earned scores, skill ranks, class levels and feats, and clears unfinished skill and ability progress once. Charts start at the upgrade. The level tree recovers dates from surviving chronicle entries where possible.
 
 ### Try both hires
 

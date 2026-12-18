@@ -31,7 +31,7 @@ public sealed partial class GuildBoard
         if (leaf==Leaf.DevTools) { DevClose(); return; }
         if (leaf!=Leaf.Title && leaf!=Leaf.Pause && leaf!=Leaf.Closed) return;
         devOrigin=leaf;
-        devCampaignPage=false;
+        devCampaignPage=devEditorPage=false;
         devConfirm=DevAction.None;
         devStatus=DevCanEdit ? "" : "Orders sealed. Return home before changing the roster.";
         if (!DevActive) SelectDevHero(selected);
@@ -55,6 +55,8 @@ public sealed partial class GuildBoard
     {
         devHero=Mathf.Clamp(index,0,Game.Heroes.Count-1);
         devSubject=Game.Heroes[devHero].Interest;
+        devAbility=Prototype.Focus(devSubject);
+        devLowerLevel=0;
         devReport="";
     }
 
@@ -97,7 +99,7 @@ public sealed partial class GuildBoard
         devEmpty=false;
         devConfirm=DevAction.None;
         devReport=devStatus="";
-        devCampaignPage=devBattlePage=false;
+        devCampaignPage=devBattlePage=devEditorPage=false;
         forecastSource=null;
         SetCampaign(original);
         if (liveInCampaign) ResumeGame();

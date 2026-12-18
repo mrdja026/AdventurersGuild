@@ -18,7 +18,7 @@ static partial class Checks
         var bytes=live.Save();
         var test=GuildWeek.DevCopy(live);
         Require(test.Heroes.Select(h=>h.Name).SequenceEqual(live.Heroes.Select(h=>h.Name)) &&
-            GuildWeek.Load(bytes).Save().SequenceEqual(bytes),"Campaign names and v6 roundtrip");
+            GuildWeek.Load(bytes).Save().SequenceEqual(bytes),"Campaign names and v7 roundtrip");
         Require(!live.DevAdvance("iva",7) && !live.DevPromote("iva") && !live.DevBattle(Posting.BrokenWall),
             "Live playtest operations forbidden");
         var previous=Enumerable.Range(0,28).Select(i=>test.Plan("iva",i)).ToArray();

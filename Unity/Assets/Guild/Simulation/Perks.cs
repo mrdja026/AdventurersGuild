@@ -138,6 +138,7 @@ namespace Guild.Simulation
             if (!PerkOffers(id).Contains(perk)) return false;
             var hero=ScheduleFor(id).Hero;
             hero.ownedPerks.Add(perk);
+            hero.NoteFeat(Block,hero.ownedPerks.Count+1);
             hero.Remember(Block,$"Learned {Perks.Name(perk)} at level {hero.ownedPerks.Count+1}.");
             return true;
         }

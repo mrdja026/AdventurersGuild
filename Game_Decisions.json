@@ -259,7 +259,7 @@
     {
       "id": "G10",
       "topic": "Hidden motivation",
-      "status": "implemented",
+      "status": "superseded",
       "proposed_by": [
         "user"
       ],
@@ -281,7 +281,7 @@
     {
       "id": "G11",
       "topic": "Organic attribute growth",
-      "status": "implemented",
+      "status": "superseded",
       "proposed_by": [
         "user",
         "lead"
@@ -1629,7 +1629,7 @@
       "topic": "Ambition and practice",
       "decision": "Each hero has an individual skill interest visible in the guild book. The manager schedules practice. Matching practice increases effort, accelerating both skill and related attribute progress.",
       "rationale": "Ambition is a drive to improve. Extra healing practice builds both healing skill and Wisdom.",
-      "status": "implemented",
+      "status": "superseded",
       "proposed_by": [
         "user",
         "lead"
@@ -1955,6 +1955,181 @@
         "Owner requested clear campaign, delete saves and random funny high fantasy names during the F2 interview.",
         "PlaytestChecks covers seeded cast names. DevCheck exercised replacement and deletion only on isolated test files. Campaign controls require separate confirmation. Existing guilds keep their heroes’ names.",
         "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G92",
+      "topic": "Skill progression over weeks",
+      "decision": "At three completed daily sessions and nightly rest, target 3 weeks to +1 for a typical specialist and 5 more to +2. After reaching class level 5, +3 takes another 7 weeks of focused practice. No banking beyond the current cap. Target 5–6 weeks to +2 in excellent conditions and about 16 in poor conditions. These are estimates, not calendar unlocks.",
+      "rationale": "The Cleric reached +2 after only seven days. The owner wants visible differences in learning pace.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 1–3, 5–8 including revised answer 6. Owner confirmed the design in answer 25.",
+        "PaceChecks passed with an ordinary specialist at days 21 and 56, then 49 additional days after level 5. Excellent and poor examples reached +2 on days 36 and 112.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42"
+      ]
+    },
+    {
+      "id": "G93",
+      "topic": "Training effort and instruction",
+      "supersedes": [
+        "G10",
+        "G74"
+      ],
+      "decision": "Keep motivation hidden in normal play and leave potential uncapped by personality. Motivation and morale influence completed drills. The manager schedules training. A hero’s visible skill ambition and skilled instruction improve learning per drill. The assigned mentor must practice the same skill alongside the apprentice and be at least one full rank ahead. A poor pairing gives no skill bonus or penalty but can still build lasting work habits under G77.",
+      "rationale": "Let the manager learn from pairing choices and distinguish effort from how much a hero learns.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "lead",
+        "illuminator"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 6 revised, 7–12. Owner confirmed the design in answer 25.",
+        "HabitChecks, PaceChecks and DevelopmentChecks verify same-subject instruction, rank at shift start, distinct effort and the mid-shift save. Percentages remain playtest values.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G94",
+      "topic": "Time spent building ability scores",
+      "supersedes": [
+        "G11"
+      ],
+      "decision": "Each of the six abilities takes 168 completed relevant practice sessions per point regardless of starting score or drills finished. At three per day this is eight weeks. Practice builds the ability even at the skill cap, subject to G87 limits. Paid work and meaningful expedition attempts including failures contribute more slowly, preserving their relative value.",
+      "rationale": "Physical and mental development depend on time invested. A weakness and a strength require equal time to improve by one.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "hearth",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 4–5 and 12–14. Owner confirmed the design in answer 25.",
+        "Prototype.AbilityThreshold is 168 sessions of eight progress. PaceChecks verifies identical day 56 gains across the effort extremes.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42"
+      ]
+    },
+    {
+      "id": "G95",
+      "topic": "Development Journey and class history",
+      "decision": "Provide two views per hero. Development Journey shows weekly bars for earned values only and dated events with weekly training details below. The separate level tree shows only earned levels, their originating expeditions, automatic powers and chosen feats. Select entries for dates and details. Mark pending feats as Awaiting choice. Keep decisions on the existing Perks page at home.",
+      "rationale": "Show how each hero developed over time and where each class reward came from.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "illuminator",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 15–20. Owner confirmed the design in answer 25.",
+        "Development.cs, DevelopmentJourney.cs and LevelTree.cs. Verified weekly chart, linked milestone dates, delayed feat selection and two isolated player sizes.",
+        "illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G96",
+      "topic": "Temporary F2 character editor",
+      "decision": "Keep the seven-day practice test. In a temporary trial, use icons and number controls to edit level 1–5, scores, skill ranks and progress, class feats, morale, hidden motivation, ambition and mentor pairing. Enforce the chosen level’s score limits, shared budget, skill caps and distinct class feat slots. Automatic powers follow level. Direct feat selection and visible motivation are for trials only.",
+      "rationale": "Compare builds and diagnose learning differences without changing a campaign or allowing intervention in a fight.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "valor",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 21–23. Owner confirmed the design in answer 25.",
+        "CharacterEditor.cs and DevEditor.cs. EditorChecks covers locks, budgets, mentor validation and demotion. Packaged trials verified all four tabs and restored the unchanged original guild.",
+        "valor 01a28a33-8105-7071-8352-46222a7800e6"
+      ]
+    },
+    {
+      "id": "G97",
+      "topic": "Training save transition",
+      "decision": "When first upgrading an older campaign to the new training rules, retain earned ranks, ability scores and feats. Reset unfinished skill and ability progress once. Start historical charts with verified values only.",
+      "rationale": "Keep earned achievements and begin unfinished steps under the new pace without inventing dates.",
+      "status": "implemented",
+      "proposed_by": [
+        "user",
+        "lead"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Training progression interview, answers 24 after clarification and 25. Owner confirmed the design in answer 25.",
+        "Campaign v7. Verified 12 v3–6 trip migrations and a v6 sample with earned rank, score, level, feat, recovered dates and partial progress. The subsequent v7 round trip kept new gains."
+      ]
+    },
+    {
+      "id": "G98",
+      "topic": "Training progression milestone",
+      "decision": "Implement G92–G97 with specialist agents. Keep builds and tests in the background and commit locally.",
+      "rationale": "Make sustained training and differences between heroes visible and testable.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "hearth",
+        "illuminator",
+        "valor"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested implementation after the training interview in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
+        "Training player built with Unity 6000.3.20f1. All 56 checks passed in source and packaged code, plus isolated Windows runs at 960×600 and 1280×760. See SCRATCHPAD, Training progression.",
+        "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e, valor 01a28a33-8105-7071-8352-46222a7800e6"
       ]
     }
   ]

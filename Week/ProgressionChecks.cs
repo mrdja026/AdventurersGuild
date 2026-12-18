@@ -11,37 +11,36 @@ static partial class Checks
             var g = GuildWeek.DevRoster(DevPreset.Standard, 41, level);
             var h = g.Heroes.Single(x => x.Role == Role.Cleric);
             int allowance = level < 4 ? 2 : 4;
-            int skillLimit = level < 5 ? 200 : 300;
+            int skillLimit = Prototype.SkillThreshold(level < 5 ? 2 : 3);
             var wisdom = h[Ability.Wisdom];
             Require(h.RemainingIncreases == allowance+1 && h.SkillLimit == skillLimit &&
                 wisdom.Score == 15 && h.TrainingCap(Ability.Wisdom) == 15+allowance,
                 "Level determines personal training and shared budgets");
             Require(g.BuyTool(h.Id,Activity.Restoration), "Buy healing tool before training");
 
-            void Mornings(Activity task)
+            void Focus(Activity task)
             {
-                for (int i=0; i<GuildWeek.BlocksPerWeek; i++) g.Assign(h.Id,i,i%4==0 ? task : Activity.Idle);
+                for (int i=0; i<GuildWeek.BlocksPerWeek; i++) g.Assign(h.Id,i,i%4==3 ? Activity.Idle : task);
             }
-            Mornings(Activity.Restoration);
-            for (int i=0; i<9; i++) g.EndDay();
-            Require(h.SkillFor(Activity.Restoration) == 189 && h.TrainedBonus(Activity.Restoration) == 1 &&
-                Prototype.Preview(h,Activity.Restoration).skill == (level<5 ? 11 : 21),
+            Focus(Activity.Restoration);
+            Require(g.DevSetTraining(h.Id,Activity.Restoration,skillLimit-11) &&
+                Prototype.Preview(h,Activity.Restoration).skill == 11,
                 "Clip the tool and the skill preview together");
             g.EndDay();
-            Require(h.SkillFor(Activity.Restoration) == (level<5 ? 200 : 210) &&
-                h.TrainedBonus(Activity.Restoration) == 2, "Earn the second proficiency point");
-            for (int i=10; i<72; i++) g.EndDay();
+            Require(h.SkillFor(Activity.Restoration) == skillLimit &&
+                h.TrainedBonus(Activity.Restoration) == (level<5 ? 2 : 3), "Earn the final proficiency point");
+            for (int i=1; i<=56*allowance; i++) g.EndDay();
             var capped = g.Ledger.Last(e=>e.HeroId==h.Id && e.Activity==Activity.Restoration);
             Require(wisdom.Score == 15+allowance && wisdom.Progress == 0 && h.RemainingIncreases == 1 &&
-                h.SkillFor(Activity.Restoration) == skillLimit && h.TrainedBonus(Activity.Restoration) == skillLimit/100 &&
+                h.SkillFor(Activity.Restoration) == skillLimit && h.TrainedBonus(Activity.Restoration) == (level<5 ? 2 : 3) &&
                 capped.Drills > 0 && capped.Skill == 0 && capped.Progress == 0 &&
                 Prototype.Preview(h,Activity.Restoration) == (0,0) && Prototype.Preview(h,Activity.Clinic) == (0,0),
                 "Skills and attributes stop independently while the drill report stays accurate");
 
             // Forecast the last available increase, then let the real week play out.
-            Mornings(Activity.Persuasion);
+            Focus(Activity.Persuasion);
             var copy=g.Forecast();
-            for (int day=0; day<32; day++) { g.EndDay(); copy.EndDay(); }
+            for (int day=0; day<56; day++) { g.EndDay(); copy.EndDay(); }
             foreach (var learner in new[] { h, copy.Heroes.Single(x=>x.Id==h.Id) })
                 Require(learner[Ability.Charisma].Score == 13 && learner.RemainingIncreases == 0 &&
                     Enum.GetValues<Ability>().All(a=>learner.TrainingCap(a)==learner[a].Score) &&
@@ -56,10 +55,10 @@ static partial class Checks
             if (level == 3)
             {
                 Require(g.DevPromote(h.Id) && h.Level==4 && h.RemainingIncreases==2 &&
-                    h.TrainingCap(Ability.Wisdom)==19 && h.SkillLimit==200,
+                    h.TrainingCap(Ability.Wisdom)==19 && h.SkillLimit==Prototype.SkillThreshold(2),
                     "Fourth level expands rather than resets earned ability increases");
                 Require(g.DevPromote(h.Id) && h.Level==5 && h.RemainingIncreases==2 &&
-                    h.SkillLimit==300 && h.TrainedBonus(Activity.Restoration)==2,
+                    h.SkillLimit==Prototype.SkillThreshold(3) && h.TrainedBonus(Activity.Restoration)==2,
                     "Fifth level opens the third skill point without granting it");
             }
         }

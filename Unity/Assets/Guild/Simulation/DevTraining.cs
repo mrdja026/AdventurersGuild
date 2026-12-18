@@ -19,9 +19,12 @@ namespace Guild.Simulation
 
         public bool ClearDevTraining()
         {
-            if (!IsPlaytest || OnQuest) return false;
+            if (!IsPlaytest || OnQuest || Phase==TripPhase.Pending) return false;
             foreach (var schedule in schedules.Values)
+            {
                 schedule.Hero.ClearPractice(schedule.OpeningStats);
+                ResetJourney(schedule.Hero);
+            }
 
             // Drop completed practice from the test reports. Keep paid shifts
             // (including today's claimed openings), missed orders and receipts.
