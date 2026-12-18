@@ -21,6 +21,8 @@ public sealed partial class GuildBoard
 
     void ResetDraft()
     {
+        if (orderMark == OrderMark.Draft || orderMark == OrderMark.Conflict)
+            MarkOrder(chapter == Chapter.Roster && !InCourtyard ? OrderMark.Cancelled : OrderMark.None);
         draftKey = default;
         choosingBlock = false;
     }
@@ -37,21 +39,35 @@ public sealed partial class GuildBoard
 
     void EnsureOrder()
     {
-        if (draftKey != OrderKey) CancelOrder();
+        if (draftKey == OrderKey) return;
+        ReadOrder();
+        if (chapter == Chapter.Week) MarkOrder(OrderMark.None);
     }
 
     void CancelOrder()
     {
+        ReadOrder();
+        MarkOrder(OrderMark.Cancelled);
+    }
+
+    void ReadOrder()
+    {
         draftKey = OrderKey;
-        DraftOrder(Game.Plan(draftKey.id, bookSlot));
+        SelectTask(Game.Plan(draftKey.id, bookSlot));
         draftFallback = Prototype.Pay(draftTask) > 0 ? Game.Fallback(draftKey.id, bookSlot) : Activity.Idle;
     }
 
-    void DraftOrder(Activity task)
+    void SelectTask(Activity task)
     {
         draftTask = task;
         orderPane = Prototype.IsTraining(task) ? OrderPane.Training :
             task == Activity.Idle ? OrderPane.Rest : OrderPane.Work;
+    }
+
+    void DraftOrder(Activity task)
+    {
+        SelectTask(task);
+        MarkDraft();
     }
 
     void DraftFallback(Activity task)
@@ -59,6 +75,7 @@ public sealed partial class GuildBoard
         if (Prototype.Pay(draftTask) == 0 || (task != Activity.Idle && !Prototype.IsTraining(task))) return;
         draftFallback = task;
         orderPane = OrderPane.Work;
+        MarkDraft();
     }
 
     bool OrderChanged => Game.Plan(draftKey.id, bookSlot) != draftTask ||
@@ -73,6 +90,7 @@ public sealed partial class GuildBoard
         undoTask = Game.Plan(draftKey.id, bookSlot);
         undoFallback = Game.Fallback(draftKey.id, bookSlot);
         SaveOrder(draftTask, Prototype.Pay(draftTask) > 0 ? draftFallback : Activity.Idle);
+        MarkOrder(OrderMark.Sealed);
         return true;
     }
 
@@ -83,6 +101,7 @@ public sealed partial class GuildBoard
             return false;
         SaveOrder(undoTask, undoFallback);
         undoKey = default;
+        MarkOrder(OrderMark.Undone);
         return true;
     }
 
@@ -91,7 +110,7 @@ public sealed partial class GuildBoard
         Game.Assign(draftKey.id, bookSlot, task);
         Game.SetFallback(draftKey.id, bookSlot, fallback);
         forecastSource = null;
-        CancelOrder();
+        ReadOrder();
         Autosave();
     }
 

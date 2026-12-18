@@ -22,6 +22,7 @@ public sealed partial class GuildBoard
 
     public void ShowCourtyard(bool show)
     {
+        ResetTurn();
         InCourtyard = show;
         dragging = credits = false;
         bookSlot = Game.Block % GuildWeek.BlocksPerWeek;
@@ -74,7 +75,7 @@ public sealed partial class GuildBoard
         if (!InCourtyard)
         {
             if (keys == null) return;
-            if (keys.enterKey.wasPressedThisFrame && chapter == Chapter.Week) SealOrder();
+            if (keys.enterKey.wasPressedThisFrame && chapter == Chapter.Week && !turning) SealOrder();
             for (int i = 0; i < Game.Heroes.Count; i++)
                 if (keys[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) PickMember(i);
             return;

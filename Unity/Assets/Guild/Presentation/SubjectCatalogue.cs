@@ -54,7 +54,8 @@ public sealed partial class GuildBoard
         else if (!training && Prototype.Pay(chosen) > 0)
         {
             Text(599, 546, 209, 37, "If full or closed", 16, Fern, true);
-            if (BookButton(new Rect(811, 546, 240, 37), OrderName(draftFallback, bookSlot) + "   ›"))
+            bool changed = Game.Fallback(draftKey.id, bookSlot) != draftFallback;
+            if (BookButton(new Rect(811, 546, 240, 37), OrderName(draftFallback, bookSlot) + "   ›", changed))
                 orderPane = OrderPane.Fallback;
         }
         else if (training && Prototype.IsTraining(chosen))
@@ -97,6 +98,7 @@ public sealed partial class GuildBoard
         Text(x + 261, y - 26, 70, 25, training ? "SKILL" : "POSTED", 12, Sepia, true, TextAnchor.MiddleRight);
         Text(x + 335, y - 26, 109, 25, training ? "GAIN" : "PAY", 12, Sepia, true, TextAnchor.MiddleRight);
         var entries = training ? Prototype.Trainings : Prototype.Works;
+        var mark = CurrentOrderMark;
         int row = 0;
         for (int group = 0; group < 2; group++)
         foreach (var task in entries)
@@ -106,7 +108,8 @@ public sealed partial class GuildBoard
             var rect = new Rect(x, y + height * row++, 453, height);
             bool active = chosen == task;
             bool hover = rect.Contains(Event.current.mousePosition);
-            if (active || hover) Fill(rect, active ? Malachite : OrderPaper(task));
+            if (active && mark != OrderMark.None) InkOrder(rect, mark);
+            else if (active || hover) Fill(rect, active ? Malachite : OrderPaper(task));
             else Fill(new Rect(x, rect.yMax - 1, rect.width, 1), OrderLine);
             if (GUI.Button(rect, GUIContent.none, GUIStyle.none)) return task;
             var result = options[(int)task];

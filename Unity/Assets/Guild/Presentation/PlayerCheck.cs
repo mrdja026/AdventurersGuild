@@ -57,8 +57,13 @@ public sealed partial class GuildBoard
             yield return Film();
 
         ShowCourtyard(false);
-        if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFolio")>=0)
-            yield return FilmBook();
+        if (capture)
+        {
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFolio")>=0) yield return FilmBook();
+            yield return CheckBookMotion(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildTurns")>=0);
+            // Capture the remaining static spreads using the accessible instant navigation mode.
+            currentOptions.reduceMotion=true;
+        }
         if (chapter!=Chapter.Roster) { Debug.LogError("FAIL default roster"); Application.Quit(1); yield break; }
         if (capture) ScreenCapture.CaptureScreenshot("Roster.png");
         yield return null;
@@ -146,15 +151,17 @@ public sealed partial class GuildBoard
         if (capture) ScreenCapture.CaptureScreenshot("Fallback.png");
         yield return null;
         CancelOrder();
-        if (OrderDraftPending || draftTask!=Activity.Timber || draftFallback!=Activity.Idle)
+        if (CurrentOrderMark!=OrderMark.Cancelled || OrderDraftPending || draftTask!=Activity.Timber || draftFallback!=Activity.Idle)
         {
             Debug.LogError("FAIL cancel order");
             Application.Quit(1);
             yield break;
         }
+        if (capture) ScreenCapture.CaptureScreenshot("Cancelled.png");
+        yield return null;
         BeginOrder(0,0,Activity.Clinic);
         DraftFallback(Activity.Shields);
-        if (!SealOrder() || !UndoOrder() || Game.Plan(Prototype.FighterId,0)!=Activity.Timber ||
+        if (!SealOrder() || CurrentOrderMark!=OrderMark.Sealed || !UndoOrder() || CurrentOrderMark!=OrderMark.Undone || Game.Plan(Prototype.FighterId,0)!=Activity.Timber ||
             Game.Fallback(Prototype.FighterId,0)!=Activity.Idle)
         {
             Debug.LogError("FAIL seal and undo");
@@ -164,6 +171,9 @@ public sealed partial class GuildBoard
         BeginOrder(0,0,Activity.Clinic);
         DraftFallback(Activity.Shields);
         SealOrder();
+        Go(Chapter.Roster);
+        if (capture) ScreenCapture.CaptureScreenshot("SealedFallback.png");
+        yield return null;
         Go(Chapter.Orders);
         if (capture) ScreenCapture.CaptureScreenshot("Orders.png");
         yield return null;
@@ -245,7 +255,9 @@ public sealed partial class GuildBoard
         }
         BeginOrder(0,1,Activity.Timber);
         ForecastOrders();
-        if (SealOrder() || OrderConflict!=0) { Debug.LogError("FAIL paid shift limit"); Application.Quit(1); yield break; }
+        if (SealOrder() || CurrentOrderMark!=OrderMark.Conflict || OrderConflict!=0) { Debug.LogError("FAIL paid shift limit"); Application.Quit(1); yield break; }
+        if (capture) ScreenCapture.CaptureScreenshot("Conflict.png");
+        yield return null;
         CancelOrder();
         Go(Chapter.Roster);
         if (Game.Speed!=1 || Editing) { Debug.LogError("FAIL resume"); Application.Quit(1); yield break; }
@@ -565,6 +577,81 @@ public sealed partial class GuildBoard
         }
         Debug.Log("PASS 144 cross-class poses and simultaneous assignment spacing");
         return true;
+    }
+
+    IEnumerator CheckBookMotion(bool film)
+    {
+        const int fps=30;
+        Time.captureFramerate=fps;
+        var end=new WaitForEndOfFrame();
+        var folder=System.IO.Path.Combine(Application.dataPath,"Turning");
+        System.IO.Directory.CreateDirectory(folder);
+        bool passed=true;
+        void Check(bool result, string action)
+        {
+            if (result) return;
+            Debug.LogError($"FAIL {action} in {chapter}, turn={turning}, age={BookTime-turnStarted}, mark={CurrentOrderMark}");
+            passed=false;
+        }
+        int originalCoins=Game.Copper;
+        string hero=Game.Heroes[2].Id;
+        var originalTask=Game.Plan(hero,2);
+        for (int frame=0;frame<15*fps;frame++)
+        {
+            switch (frame)
+            {
+                case 30: PickMember(2); Go(Chapter.Heroes); break;
+                case 63: showDrill=true; break;
+                case 96: BrowseSubject(Activity.Lockpicking); break;
+                case 152: BeginOrder(2,2); break;
+                case 180: orderPane=OrderPane.Training; break;
+                case 198: DraftOrder(Activity.Lockpicking); break;
+                case 232:
+                    Check(CurrentOrderMark==OrderMark.Draft && Game.Plan(hero,2)==originalTask,"draft");
+                    Check(SealOrder() && CurrentOrderMark==OrderMark.Sealed,"seal");
+                    break;
+                case 278: Go(Chapter.Roster); break;
+                case 320:
+                    Check(CurrentOrderMark==OrderMark.Sealed && Game.Plan(hero,2)==Activity.Lockpicking,"receipt");
+                    break;
+                case 338: OpenAtlas(Activity.RepairLocks); break;
+                case 390: BeginOrder(2,2); break;
+                case 414: Check(UndoOrder() && CurrentOrderMark==OrderMark.Undone,"undo"); break;
+            }
+            yield return end;
+            if (frame==37 || frame==104)
+                Check(turning && forward==(frame==104) && leafMesh && leafMesh.vertexCount>0,"turn "+frame);
+            if (frame==60 || frame==128) Check(!turning,"settled "+frame);
+            if (!film && !(frame>=28 && frame<=50 || frame>=96 && frame<=116 ||
+                frame==178 || frame==203 || frame==223 || frame==238 || frame==252 || frame==315 || frame==431)) continue;
+            var shot=ScreenCapture.CaptureScreenshotAsTexture();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"turn{frame:D4}.jpg"),shot.EncodeToJPG(97));
+            Destroy(shot);
+        }
+        Time.captureFramerate=0;
+        Go(Chapter.Work);
+        yield return null;
+        Go(Chapter.Ledger);
+        yield return null;
+        Check(turning && forward && chapter==Chapter.Ledger,"rapid tabs");
+        var click = new Event { type=EventType.MouseDown, mousePosition=new Vector2(550,67) };
+        var paper = new Rect(34,99,1052,506);
+        Check(!CatchTurningPage(paper,click) && turning,"bookmark access");
+        click.mousePosition=new Vector2(903,560);
+        Check(CatchTurningPage(paper,click) && !turning && !CatchTurningPage(paper,click),"page click interception");
+        currentOptions.reduceMotion=true;
+        Go(Chapter.Map);
+        yield return null;
+        Check(!turning && !incoming && Game.Plan(hero,2)==originalTask &&
+            Game.Block==0 && Game.ElapsedMs==0 && Game.Copper==originalCoins && Game.Ledger.Count==0,"instant navigation");
+        PickMember(0);
+        ShowCourtyard(false);
+        if (!passed)
+        {
+            Application.Quit(1);
+            yield break;
+        }
+        Debug.Log("PASS bidirectional page turns, rapid tabs, draft, seal, roster receipt, undo and reduced motion");
     }
 
     // Optional uncut folio walkthrough from the same cameras and controls as play.

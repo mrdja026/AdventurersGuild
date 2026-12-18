@@ -46,6 +46,7 @@ public sealed partial class GuildBoard
         woodcut=GuildEngraving.Draw();
         tooling=GuildEngraving.Corner();
         chapterMarks=GuildEngraving.Bookmarks();
+        InitBinding();
         headingFont=Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},42);
     }
 
@@ -59,6 +60,7 @@ public sealed partial class GuildBoard
 
     void ReleaseLedgerArt()
     {
+        ReleaseBinding();
         if (tooling) Destroy(tooling);
         if (chapterMarks) Destroy(chapterMarks);
         if (woodcut) Destroy(woodcut);
@@ -80,13 +82,19 @@ public sealed partial class GuildBoard
         Diamond(x+width/2+13,y+.5f,3,PageTrim);
     }
 
-    void WaxSeal(float x,float y,float radius)
+    void WaxSeal(float x,float y,float radius,string initial=null)
     {
         if (Event.current.type!=EventType.Repaint || !impression) return;
         var bounds=new Rect(x-radius,y-radius,2*radius,2*radius);
         GUI.DrawTexture(new Rect(bounds.x+1,bounds.y+2,bounds.width,bounds.height),impression,
             ScaleMode.StretchToFill,true,0,new Color(.25f,.07f,.01f,.38f),0,0);
         GUI.DrawTexture(bounds,impression);
+        if (initial!=null)
+        {
+            var field = new Rect(x-radius,y-radius,2*radius,2*radius);
+            OrderLabel(field,initial,Gold,true);
+            return;
+        }
         Diamond(x,y,radius*.72f,new Color32(87,21,19,255));
         Diamond(x,y-1,radius*.60f,new Color32(222,105,56,255));
         Diamond(x,y,radius*.50f,Oxblood);

@@ -34,6 +34,9 @@
     "book_orders": "/root/book_orders — assignment and company pages",
     "effigy": "/root/effigy — animated hero folio",
     "cartographer": "/root/cartographer — illustrated Riverside map",
+    "leaf": "/root/leaf — turning page geometry",
+    "signet": "/root/signet — order feedback",
+    "binder": "/root/binder — material and binding details",
     "recovery": "/root/recovery — fatigue and camp research",
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
@@ -961,6 +964,54 @@
         "/root/effigy agent_id 01a289d4-5a58-7970-bfa5-08aabf3bf4eb",
         "/root/cartographer agent_id 01a289d4-7d2d-71f1-8410-52053d295362",
         "Book Windows player verified at 960×600 and 1280×760, including all signature poses and the week editor. See docs/planning/SCRATCHPAD.md."
+      ]
+    },
+    {
+      "id": "G43",
+      "topic": "Bound chapter transitions",
+      "decision": "Animate the turning paper when changing chapters and deepen the guild book’s physical detailing.",
+      "rationale": "Make navigation feel like leafing through a bound character folio.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "leaf",
+        "binder"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested actual page turning, more visual feedback on hero assignments and a swarm.",
+        "/root/leaf agent_id 01a289e1-92b3-7142-a224-dd31f34753b8",
+        "/root/binder agent_id 01a289e1-cca7-76c2-8af9-9f368442577b",
+        "The Turn Windows player showed readable faces in both directions and passed rapid navigation, click interception and reduced motion checks at two resolutions. See G43–G44 in docs/planning/SCRATCHPAD.md."
+      ]
+    },
+    {
+      "id": "G44",
+      "topic": "Order feedback",
+      "decision": "Give clearer visual feedback when assigning tasks to heroes.",
+      "rationale": "Distinguish an unsealed draft from a recorded change and make the affected shift easy to find.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "signet",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested actual page turning, more visual feedback on hero assignments and a swarm.",
+        "/root/signet agent_id 01a289e1-b200-7dc1-a269-480f9c88122d",
+        "The Turn Windows player showed distinct draft, conflict, cancel, seal and undo states and a dated roster receipt. See G43–G44 in docs/planning/SCRATCHPAD.md."
       ]
     }
   ]

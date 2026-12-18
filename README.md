@@ -1,6 +1,6 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Book/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Camp`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Turn/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Book`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
@@ -31,6 +31,10 @@ Choose **New game** or **Continue**. Click **Watch** and use the number keys to 
 Editable Blender files and generation scripts live in [Art](Art). The player animates jointed FBX parts in C# and uses a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
 
 ### Manage the guild
+
+Choose a chapter tab to turn the page. You can switch tabs during a turn. Click the moving sheet to lay it flat. **Settings → Book motion → Reduced** makes chapter changes instant and keeps the written feedback and wax seals.
+
+Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look for the draft ribbon, the original task and the projected effect. **Seal order** marks the shift with a wax impression bearing his initial. **Day roster** highlights the changed block and shows a dated receipt. Red conflict messages explain which paid shift would need to change. **Undo order** restores the previous order.
 
 - **Roster** shows the company’s day. Choose a name to see their **Heroes** sheet or a shift to edit it in **Week**. Number keys select a hero. Try **Show drill** for their signature practice or **Follow** to return to the courtyard.
 - **Week** holds time, including detours to the market. Choose Training, Work or Rest. **Seal order** or Enter commits the assignment and fallback together. **Cancel** or Esc drops the draft. **Undo order** restores the last change on the same shift. Switching heroes, blocks or leaving the editor discards unsealed edits. The previous speed resumes on leaving. Changes to a started shift apply next week.

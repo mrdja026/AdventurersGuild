@@ -1,5 +1,6 @@
 using Guild.Simulation;
 using UnityEngine;
+using static UnityEngine.Mathf;
 
 public sealed partial class GuildBoard
 {
@@ -9,8 +10,28 @@ public sealed partial class GuildBoard
     static readonly Color Wash = new Color32(234, 212, 173, 255);
     static readonly Chapter[] BookIndex = { Chapter.Heroes, Chapter.Roster, Chapter.Week,
         Chapter.Training, Chapter.Work, Chapter.Map, Chapter.Ledger };
+    static readonly string[] ChapterTitles = System.Array.ConvertAll(BookIndex,c=>c.ToString());
     Texture2D tooling, chapterMarks;
+    Texture2D cover, sewing, tab, litTab, silk;
     GUIStyle illuminated;
+
+    void InitBinding()
+    {
+        cover=GuildEngraving.Boards();
+        sewing=GuildEngraving.Gutter();
+        tab=GuildEngraving.Tab(false,false);
+        litTab=GuildEngraving.Tab(false,true);
+        silk=GuildEngraving.Tab(true,false);
+    }
+
+    void ReleaseBinding()
+    {
+        if (cover) Destroy(cover);
+        if (sewing) Destroy(sewing);
+        if (tab) Destroy(tab);
+        if (litTab) Destroy(litTab);
+        if (silk) Destroy(silk);
+    }
 
     void BookHeading(float x, string eyebrow, string title)
     {
@@ -77,20 +98,7 @@ public sealed partial class GuildBoard
         for (int i=0;i<BookIndex.Length;i++)
         {
             var target=BookIndex[i];
-            bool active=chapter==target;
-            var r=new Rect(54+i*145,active ? 47 : 51,141,active ? 48 : 44);
-            bool turn=Hit(r,active ? Oxblood : Calfskin);
-            Border(r,active ? Gold : Bronze);
-            Border(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),active ? Gilt : Fern);
-            if (Event.current.type==EventType.Repaint)
-            {
-                GUI.DrawTextureWithTexCoords(new Rect(r.x+10,r.y+6,26,26),chapterMarks,new Rect(i/7f,0,1f/7,1));
-                illuminated ??= new GUIStyle(GUI.skin.label) { font=headingFont, fontStyle=FontStyle.Bold,
-                    alignment=TextAnchor.MiddleCenter, fontSize=17, padding=new RectOffset() };
-                illuminated.normal.textColor=active ? Paper : Sage;
-                GUI.Label(new Rect(r.x+34,r.y,101,38),target.ToString(),illuminated);
-            }
-            if (turn && !active) Go(target);
+            if (GUI.Button(TabBounds(i),GUIContent.none,GUIStyle.none) && chapter!=target) Go(target);
         }
         if (Button(new Rect(26,625,127,29),Game.Shortlist.Count>0 && Game.HiredId==null ? "Scout report" :
             Game.BlocksUntilReturn>0 ? "Scout · "+Remaining() : "Recruit", chapter==Chapter.Recruit)) Go(Chapter.Recruit);
@@ -102,31 +110,41 @@ public sealed partial class GuildBoard
             Go(Chapter.Heroes);
     }
 
+    Rect TabBounds(int i)
+    {
+        bool active=chapter==BookIndex[i];
+        return new Rect(54+i*145,active ? 47 : 51,141,active ? 48 : 44);
+    }
+
+    void DrawTabs()
+    {
+        illuminated ??= new GUIStyle(GUI.skin.label) { font=headingFont, fontStyle=FontStyle.Bold,
+            alignment=TextAnchor.MiddleCenter, fontSize=17, padding=new RectOffset() };
+        for (int i=0;i<BookIndex.Length;i++)
+        {
+            bool active=chapter==BookIndex[i];
+            var r=TabBounds(i);
+            bool hover=r.Contains(Event.current.mousePosition);
+            GUI.DrawTexture(new Rect(r.x,r.y,141,active ? 52 : 36),active ? silk : hover ? litTab : tab);
+            GUI.DrawTextureWithTexCoords(new Rect(r.x+11,r.y+6,24,24),chapterMarks,new Rect(i/7f,0,1f/7,1));
+            var label=new Rect(r.x+38,r.y,94,36);
+            illuminated.normal.textColor=Ink;
+            string name=ChapterTitles[i];
+            GUI.Label(new Rect(label.x,label.y+1,label.width,label.height),name,illuminated);
+            illuminated.normal.textColor=active || hover ? Paper : new Color32(234,207,158,255);
+            GUI.Label(label,name,illuminated);
+        }
+    }
+
     void DrawBinding(bool foldout)
     {
         if (Event.current.type!=EventType.Repaint) return;
-        // Shadow, leather turn-ins, gilt edges and deckled page block.
-        Fill(new Rect(13,87,1094,537),Calfskin);
-        Border(new Rect(15,89,1090,532),Bronze);
-        Border(new Rect(20,93,1080,524),Gilt);
-        for (int i=4;i>0;i--)
-            Fill(new Rect(34-i*2,99+i*2,1052+4*i,506),i%2==0 ? Bronze : Sage);
         PaperPage(new Rect(34,99,526,506));
         PaperPage(new Rect(560,99,526,506));
-        if (!foldout)
-        {
-            for (int i=0;i<16;i++)
-            {
-                var shade=Color.Lerp(Sepia,new Color32(244,228,192,255),Mathf.Sqrt(i/16f));
-                Fill(new Rect(558-2*i,99,2,506),shade);
-                Fill(new Rect(560+2*i,99,2,506),shade);
-            }
-            for (int i=0;i<10;i++)
-            {
-                Fill(new Rect(553,134+i*48,14,4),Pine);
-                Fill(new Rect(554,134+i*48,12,2),Gilt);
-            }
-        }
+        GUI.DrawTexture(new Rect(0,82,560,542),cover);
+        GUI.DrawTextureWithTexCoords(new Rect(560,82,560,542),cover,new Rect(1,0,-1,1));
+        DrawTabs();
+        if (!foldout) GUI.DrawTexture(new Rect(498,99,124,506),sewing);
         for (int side=0;side<(foldout ? 1 : 2);side++)
         {
             float x=side==0 ? 46 : 582, w=foldout ? 1028 : 492;
@@ -146,6 +164,156 @@ public sealed partial class GuildBoard
 
     sealed partial class GuildEngraving
     {
+        // Distance from the nearest edge gives the leather its rolled lip. Pairs
+        // of light and dark lines are the recesses on either side of the thread.
+        static Color Hide(float edge,float along,float grain,bool red,bool lit)
+        {
+            float l=.38f+grain+.1f*Sin(along*.04f);
+            if (edge<1) return edge<.5f ? Ink : Bronze;
+            if (edge<3) l+=.52f-(edge-1)*.3f;
+            if (edge>3.5f && edge<5.5f)
+            {
+                if (along%7<4.5f) return edge<4.5f ? (lit || red ? Gold : Gilt) : Sepia;
+                l-=.32f;
+            }
+            if (edge>6 && edge<7) l+=.32f;
+            if (lit) l+=.28f;
+            return red ? Color.Lerp(new Color32(80,13,22,255),new Color32(218,65,38,255),l) :
+                         Color.Lerp(new Color32(42,19,19,255),new Color32(134,66,35,255),l);
+        }
+
+        public static Texture2D Boards()
+        {
+            // Mirror a single board at the spine. Leave the reading area clear
+            // so the original vellum shows through the transparent edge wash.
+            var p=new GuildEngraving(1120,1084);
+            for (int j=0;j<p.H;j++)
+            {
+                float y=82+j*.5f+.25f;
+                float end=Min(y-99,605-y);
+                int width=end<40 ? p.W : 148;
+                for (int i=0;i<width;i++)
+                {
+                    float x=i*.5f+.25f;
+                    float side=x-34;
+                    float edge=Min(side,end);
+                    float grain=p.J(.22f)-.11f;
+                    Color tint;
+                    if (edge>=0)
+                    {
+                        float d=edge/40;
+                        float age=(1-d)*(1-d)*(.19f+.24f*(1-d)+grain);
+                        if (edge<1) age+=.32f;
+                        else if (edge<2) age=.02f;
+                        tint=new Color(.43f,.19f,.045f,age);
+                    }
+                    else
+                    {
+                        // Each leaf in the stack extends a little lower and
+                        // further out than the previous one.
+                        float depth=Max(-side,y-605);
+                        float lip=Min(x-8,Min(y-87,623-y));
+                        lip=Min(lip,(x-8+Min(y-87,623-y)-6)*.707f);
+                        if (depth>0 && depth<=9 && y>=99+depth*.62f)
+                        {
+                            float ridge=Repeat(depth+.24f*Sin((side<0 ? y : x)*.11f),2.3f);
+                            float light=.93f-.04f*depth+grain-.32f*ridge;
+                            tint=Color.Lerp(new Color32(95,48,20,255),new Color32(255,227,161,255),light);
+                        }
+                        else if (lip<0)
+                            tint=new Color(.03f,.01f,.01f,Clamp01(1+lip/8)*.75f);
+                        else
+                        {
+                            tint=Hide(lip,x+y,grain,false,false);
+                            float shadow=Clamp01((15+edge)/6)*.68f;
+                            tint=Color.Lerp(tint,Color.black,shadow);
+                        }
+                    }
+                    p.pixels[(p.H-j-1)*p.W+i]=tint;
+                }
+            }
+            // Brass corner guards with a stepped inner edge, and domed nails.
+            foreach (int sign in new[]{1,-1})
+            {
+                float y=sign>0 ? 5 : 541;
+                void Guard(float d,Color c)
+                {
+                    float u=8+d,v=y+sign*d;
+                    p.Polygon(c,u,v+sign*7,u+7,v,57,v,49,v+sign*5,u+11,v+sign*5,
+                        u+8,v+sign*8,u+8,v+sign*37,u,v+sign*47);
+                }
+                Guard(0,Bronze);
+                Guard(1,Gold);
+                Guard(2,Gilt);
+                for (int n=0;n<3;n++)
+                {
+                    float u=n==1 ? 41 : 14, v=y+sign*(n==2 ? 30 : n==1 ? 4 : 6);
+                    p.Stroke(u,v,u,v,Ink,2.6f);
+                    p.Stroke(u,v,u,v,Bronze,2);
+                    p.Stroke(u-.5f,v-.5f,u-.5f,v-.5f,Gold,1.4f);
+                }
+            }
+            return LedgerTexture("Sewn calfskin and gilt leaves",p.W,p.H,p.pixels);
+        }
+
+        public static Texture2D Gutter()
+        {
+            var p=new GuildEngraving(248,1012);
+            for (int i=0;i<p.W;i++)
+            {
+                float x=i*.5f+.25f-62,d=Abs(x);
+                float shade=.82f*Exp(-d/11)+.17f*Exp(-d/28);
+                // The light catches the crown of each leaf, strongest on the left.
+                float glow=Clamp01(1-Abs(d-32)/30)*(x<0 ? .39f : .19f);
+                Color32 ink=shade>glow ? new Color(.21f,.09f,.04f,shade-glow) :
+                    new Color(1,.98f,.85f,glow-shade);
+                for (int j=0;j<p.H;j++) p.pixels[j*p.W+i]=ink;
+            }
+            for (int j=0;j<10;j++)
+            {
+                int y=36+48*j;
+                for (int side=-1;side<=1;side+=2)
+                {
+                    int x=62+side*8;
+                    p.Stroke(x,y-3,x,y+3,Bronze,2.5f);
+                    p.Stroke(x,y-3,x,y+3,Ink,1.6f);
+                    p.Stroke(54,y+side*3,70,y-side*3,p.pen,1.6f);
+                    p.Stroke(54,y+side*3,70,y-side*3,Gilt,1.1f);
+                    p.Stroke(54,y+side*3-.5f,70,y-side*3-.5f,Gold,.48f);
+                }
+            }
+            return LedgerTexture("Cross-laced signatures",p.W,p.H,p.pixels);
+        }
+
+        public static Texture2D Tab(bool active,bool lit)
+        {
+            var p=new GuildEngraving(282,active ? 104 : 72);
+            for (int j=0;j<p.H;j++)
+            for (int i=0;i<p.W;i++)
+            {
+                float x=i*.5f+.25f,y=j*.5f+.25f;
+                float side=Min(x,141-x);
+                float edge=Min(Min(side,y),(side+y-7)*.707f);
+                if (active) edge=Min(edge,52-y-Abs(x-70.5f)*.18f);
+                if (edge<0) continue;
+                float grain=p.J(.21f)-.105f+.15f*(1-y/18);
+                Color tone=Hide(edge,x+y,grain,active,lit);
+                if (active && edge<2) tone=edge<1 ? Bronze : Gold;
+                if (!active) tone=Color.Lerp(tone,Color.black,Clamp01((y-28)/10)*.8f);
+                p.pixels[(p.H-j-1)*p.W+i]=tone;
+            }
+            // A recessed field keeps each small gold device legible.
+            p.Stroke(23,18,23,18,Ink,14.5f);
+            p.Stroke(23,18,23,18,active || lit ? Gold : Bronze,13.8f);
+            p.Stroke(23,18,23,18,active ? Malachite : Ink,12.7f);
+            if (active)
+            {
+                p.Polygon(Gold,62,44,70,39,78,44,70,49);
+                p.Polygon(Malachite,66,44,70,42,74,44,70,46);
+            }
+            return LedgerTexture("Chapter tab",p.W,p.H,p.pixels);
+        }
+
         // An illuminated capital at the four corners, reflected on the page.
         public static Texture2D Corner()
         {
@@ -167,12 +335,14 @@ public sealed partial class GuildBoard
                     float x=i+16, y=12+4*Mathf.Sin(t);
                     Line(x,y,x+1,12+4*Mathf.Sin(t+.153f),i<60 ? red : dark);
                     if (i%10!=0 || i>80) continue;
+                    Color32 leaf=i%30==0 ? red : i%30==10 ? (Color32)Malachite : gilt;
                     for (int k=0;k<10;k++)
                     {
                         float m=k/10f;
                         float off=(i%20==0 ? 1 : -1)*(6*m+3*Mathf.Sin(m*Mathf.PI));
-                        Line(x+k,y+off,x+k+1,y+off,(i%30==0 ? red : gilt),.6f+1.35f*Mathf.Sin(m*Mathf.PI));
+                        Line(x+k,y+off,x+k+1,y+off,leaf,.6f+1.65f*Mathf.Sin(m*Mathf.PI));
                     }
+                    Line(x+2,y+(i%20==0 ? 3 : -3),x+7,y+(i%20==0 ? 7 : -7),Gold,.4f);
                 }
                 float u=27,v=12;
                 for (int i=0;i<55;i++)
@@ -183,9 +353,17 @@ public sealed partial class GuildBoard
                     u=a; v=b;
                 }
             }
-            plate.Polygon(red,1,10,10,1,19,10,10,19);
-            plate.Polygon(gilt,5,10,10,5,15,10,10,15);
-            plate.Polygon(red,8,10,10,8,12,10,10,12);
+            // Gilded quatrefoil with a cut green centre.
+            for (int i=0;i<4;i++)
+            {
+                float x=11+5*Cos(i*PI/2),y=11+5*Sin(i*PI/2);
+                plate.Stroke(x,y,x,y,dark,5);
+                plate.Stroke(x,y,x,y,Gold,4.3f);
+                plate.Stroke(x,y,x,y,red,3.5f);
+            }
+            plate.Polygon(gilt,2,11,11,2,20,11,11,20);
+            plate.Polygon(Malachite,5,11,11,5,17,11,11,17);
+            plate.Stroke(9,10,11,8,Gold,.8f);
             return LedgerTexture("Acanthus",plate.W,plate.H,plate.pixels);
         }
 

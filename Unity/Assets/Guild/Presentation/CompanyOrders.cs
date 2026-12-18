@@ -51,6 +51,12 @@ public sealed partial class GuildBoard
     void CompanyDay()
     {
         ForecastOrders();
+        var mark = CurrentOrderMark;
+        if (mark != OrderMark.None && !rosterShown)
+        {
+            rosterShown = true;
+            markedAt = InkStart;
+        }
         int day = bookSlot / 4;
         int date = Game.Block / 4 + (day - Game.Block / 4 % 7 + 7) % 7;
         Fill(new Rect(67, 130, 986, 458), PageTrim);
@@ -80,6 +86,8 @@ public sealed partial class GuildBoard
                 return;
             }
             RosterFigure(name, hero);
+            if (i == selected && mark != OrderMark.None)
+                Fill(new Rect(name.x, name.y, 4, name.height), OrderInk(mark));
             OrderLabel(new Rect(139, name.center.y - 21, 128, 23), hero.Name, Ink);
             Text(139, name.center.y, 128, 20, hero.Role.ToString(), 13, Sepia);
             for (int t = 0; t < 4; t++)
@@ -96,7 +104,8 @@ public sealed partial class GuildBoard
         }
         Rule(87, 541, 946);
         bool locked = date == Game.Block / 4 && (Game.Block % 4 != 0 || Game.ElapsedMs > 0);
-        Text(87, 549, 650, 28, locked ? "Edits to finished or underway shifts apply next week." :
+        if (mark != OrderMark.None) RosterReceipt(mark);
+        else Text(87, 549, 650, 28, locked ? "Edits to finished or underway shifts apply next week." :
             "Choose a name for the hero’s folio or a block to edit the weekly order.", 15, Fern);
         Text(739, 549, 294, 28, $"Projected gross    {Coins.Format(gross)}", 17, Ink, true, TextAnchor.MiddleRight);
     }
@@ -153,11 +162,15 @@ public sealed partial class GuildBoard
             if (shift.Efficiency < 100) note += $"   ·   {shift.Efficiency}%";
             if (OrderCell(rect, shift, index == selected && slot == bookSlot)) return true;
         }
-        var ink = complete || task == Activity.Idle ? Sepia : Prototype.IsTraining(task) ? Malachite : Ink;
+        // A late edit can be for next week. Never paint a past result as the new order.
+        var mark = index == selected && block == markedOrder.date ? CurrentOrderMark : OrderMark.None;
+        bool marked = mark != OrderMark.None;
+        if (marked) InkOrder(rect, mark);
+        var ink = marked ? Paper : complete || task == Activity.Idle ? Sepia : Prototype.IsTraining(task) ? Malachite : Ink;
         OrderLabel(new Rect(rect.x, rect.center.y - 21, rect.width, 23),
             note == "Before hire" ? "—" : OrderName(task, slot), ink, true);
         Text(rect.x, rect.center.y, rect.width, 21, note, 13,
-            !complete && shift.Reason != Change.None ? Oxblood : ink, false, TextAnchor.MiddleCenter);
+            marked ? Gold : !complete && shift.Reason != Change.None ? Oxblood : ink, false, TextAnchor.MiddleCenter);
         return false;
     }
 
@@ -188,8 +201,11 @@ public sealed partial class GuildBoard
 
     int WeekGrid(float x, float y)
     {
+        var mark = CurrentOrderMark;
+        int conflict = mark == OrderMark.Conflict ? OrderConflict : -1;
         for (int t = 0; t < 4; t++)
-            Text(x + 42 + t * 103, y, 101, 21, Times[t], 14, Sepia, true, TextAnchor.MiddleCenter);
+            Text(x + 42 + t * 103, y, 101, 21, Times[t], 14,
+                t == bookSlot % 4 ? Oxblood : Sepia, true, TextAnchor.MiddleCenter);
         for (int d = 0; d < 7; d++)
         {
             float top = y + 23 + d * 32;
@@ -200,9 +216,13 @@ public sealed partial class GuildBoard
                 var result = projected[slot];
                 var rect = new Rect(x + 42 + 103 * t, top, 101, 30);
                 if (OrderCell(rect, result, slot == bookSlot)) return slot;
-                string label = OrderName(result.Reason == Change.Away ? Activity.Gate : result.Request, slot);
+                bool marked = slot == bookSlot && mark != OrderMark.None;
+                if (marked) InkOrder(rect, mark);
+                if (slot == conflict) Border(rect, Oxblood);
+                var request = marked ? draftTask : result.Reason == Change.Away ? Activity.Gate : result.Request;
+                string label = OrderName(request, slot);
                 bool alert = result.Reason != Change.None || result.Efficiency < 100;
-                string tag = result.Reason == Change.NoOpening ? "*" :
+                string tag = marked && mark == OrderMark.Conflict ? "" : result.Reason == Change.NoOpening ? "*" :
                     result.Reason == Change.Overworked ? "!" : result.Efficiency < 100 ? $" {result.Efficiency}%" : "";
                 if (label.Length + tag.Length > 14)
                     label = label switch
@@ -211,7 +231,8 @@ public sealed partial class GuildBoard
                         "Inspect traps" => "Traps", "Copy scrolls" => "Scrolls", _ => label
                     };
                 Text(rect.x, top, 101, 30, label + tag, label.Length + tag.Length > 11 ? 12 : 14,
-                    alert ? Oxblood : result.Request == Activity.Idle ? Sepia : Ink, false, TextAnchor.MiddleCenter);
+                    marked ? Paper : alert ? Oxblood : result.Request == Activity.Idle ? Sepia : Ink,
+                    marked && label.Length + tag.Length < 12, TextAnchor.MiddleCenter);
             }
         }
         return -1;
@@ -236,10 +257,11 @@ public sealed partial class GuildBoard
         if (followingOrder.Reason != Change.None) next += "   ·   " + OrderIssue(followingOrder);
         if (followingOrder.Efficiency < 100) next += $" at {followingOrder.Efficiency}%";
         bool awake = bookSlot % 4 == 3 && shift.Actual != Activity.Idle;
-        Fill(new Rect(68, 451, 3, 84), Oxblood);
-        Text(81, 448, 314, 20, OrderStamp, 14, Oxblood, true);
-        Text(395, 448, 125, 20, changed ? "DRAFT" : "SEALED", 13, Sepia, true, TextAnchor.MiddleRight);
-        Text(81, 468, 440, 24, conflict >= 0 ? $"{Times[conflict % 4]} already has a paid shift." : outcome,
+        var mark = CurrentOrderMark;
+        OrderRibbon(new Rect(68, 443, 453, 26), mark,
+            $"Week {draftKey.date / 28 + 1}   ·   {Days[bookSlot / 4]} {Times[bookSlot % 4]}   ·   {OrderName(draftTask, bookSlot)}");
+        Fill(new Rect(68, 469, 3, 66), OrderInk(mark));
+        Text(81, 470, 440, 22, conflict >= 0 ? $"{Times[conflict % 4]} already has a paid shift." : outcome,
             outcome.Length > 45 ? 14 : 16, conflict >= 0 || issue != "" ? Oxblood : Ink, true);
         Text(81, 492, 440, 21, conflict >= 0 ? "Only one paid shift per adventurer each day." :
             FatigueLine(beforeOrder, afterOrder), 15, Fern);
@@ -251,7 +273,11 @@ public sealed partial class GuildBoard
             if (BookButton(new Rect(68, 547, 104, 37), "Cancel")) CancelOrder();
             if (conflict < 0)
             {
-                WaxSeal(342, 565, 21);
+                var prior = Game.Plan(draftKey.id, bookSlot);
+                bool backup = prior == draftTask;
+                if (backup) prior = Game.Fallback(draftKey.id, bookSlot);
+                MenuLabel(174, 545, 192, 19, backup ? "Previous fallback" : "Replaces", 13, Sepia);
+                OrderLabel(new Rect(174, 563, 192, 21), OrderName(prior, bookSlot), Ink, true);
                 if (BookButton(new Rect(368, 547, 153, 37), "Seal order", true)) SealOrder();
             }
             else if (BookButton(new Rect(238, 547, 283, 37), $"Review {Times[conflict % 4]} job"))
@@ -260,6 +286,13 @@ public sealed partial class GuildBoard
         else
         {
             if (BookButton(new Rect(68, 547, 148, 37), "Day roster")) Go(Chapter.Roster);
+            if (mark == OrderMark.Sealed)
+            {
+                MenuLabel(220,547,98,37,"Order sealed",15,Malachite);
+                PressSeal(337,565,22);
+            }
+            if (mark == OrderMark.Cancelled || mark == OrderMark.Undone)
+                MenuLabel(216, 547, 152, 37, mark == OrderMark.Cancelled ? "Order kept" : "Order restored", 15, Fern);
             if (undoKey == draftKey && BookButton(new Rect(368, 547, 153, 37), "Undo order")) UndoOrder();
         }
     }

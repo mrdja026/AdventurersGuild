@@ -17,8 +17,9 @@ public sealed partial class GuildBoard : MonoBehaviour
     static readonly Color Rest = new Color32(229, 222, 202, 255);
     static readonly Color Practice = new Color32(161, 209, 189, 255);
 
-    enum Chapter { Roster, Heroes, Week, Training, Work, Map, Ledger, Market, Recruit, Orders }
-    Chapter chapter, marketReturn;
+    // Physical order, from the first tab to the appendices.
+    enum Chapter { Heroes, Roster, Week, Training, Work, Map, Ledger, Recruit, Market, Orders }
+    Chapter chapter = Chapter.Roster, marketReturn;
     int selected, bookSlot;
     bool confirmReplay, journal;
     string recruiter;
@@ -69,6 +70,7 @@ public sealed partial class GuildBoard : MonoBehaviour
         var saved = GUI.matrix;
         GUI.matrix = Matrix4x4.TRS(origin, Quaternion.identity, Vector3.one * scale);
         BookControls();
+        PresentSpread(new Rect(34,99,1052,506),ChapterNumber);
         DrawBinding(chapter == Chapter.Roster || chapter == Chapter.Orders);
         switch (chapter)
         {

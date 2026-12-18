@@ -19,11 +19,13 @@ public sealed partial class GuildBoard
         Application.wantsToQuit += CheckClose;
         InitSettings();
         InitLedgerArt();
+        if (!Application.isBatchMode) StartCoroutine(AnimatePages());
     }
 
     void OnDestroy()
     {
         Application.wantsToQuit -= CheckClose;
+        ReleasePages();
         ReleasePortrait();
         ReleaseAtlas();
         ReleaseLedgerArt();
@@ -108,6 +110,7 @@ public sealed partial class GuildBoard
         {
             if (BookTab(149, "I", !settings) && settings) TurnTo(HomePage);
             if (BookTab(218, "II", settings) && !settings) OpenSettings();
+            PresentSpread(new Rect(82,60,956,540),settings ? 101 : 100);
         }
         switch (leaf)
         {
