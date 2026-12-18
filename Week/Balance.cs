@@ -16,6 +16,12 @@ static class Balance
             slot == 0 && hero.Id != Prototype.FighterId ? Prototype.Routine(hero.Role).Training : plan);
         Run("Train instead of rest", (hero, slot, plan) =>
             plan == Activity.Idle ? Prototype.Routine(hero.Role).Training : plan);
+        Run("Train but camp nightly", (hero, slot, plan) =>
+            slot % 4 != 3 && plan == Activity.Idle ? Prototype.Routine(hero.Role).Training : plan);
+        Run("Best posted + camp", (hero, slot, plan) => slot % 4 == 0 ?
+            Prototype.Works.SelectMany(job => Enumerable.Repeat(job, Prototype.Openings(job,slot/4)))
+                .OrderByDescending(Prototype.Pay).ElementAt((int)hero.Role) :
+            slot % 4 == 1 ? Prototype.Routine(hero.Role).Training : Activity.Idle);
         Run("Daily specialties", (hero, slot, plan) =>
             slot % 4 == 0 ? Prototype.Routine(hero.Role).Work : Prototype.Routine(hero.Role).Training);
         Run("Daily clinic", (hero, slot, plan) =>
@@ -53,6 +59,7 @@ static class Balance
         while (game.Block < GuildWeek.BlocksPerWeek) game.Step();
         Console.WriteLine($"   Week {Coins.Format(game.Copper),9}   {game.Ledger.Count(e => e.Copper > 0),3} paid" +
             $"   {Coins.Format(game.Arrears)} overdue   {Coins.Format(game.Bills.Sum(b => b.Total))} costs" +
-            $"   {game.Ledger.Count(e => e.Drills > 0),3} practice   {game.Ledger.Sum(e => e.Skill),4} skill");
+            $"   {game.Ledger.Count(e => e.Drills > 0),3} practice   {game.Ledger.Sum(e => e.Skill),4} skill" +
+            $"   {game.Ledger.Count(e => e.Reason == Change.Overworked)} forced rests   {game.Ledger.Count(e => e.Reason == Change.NoOpening)} unavailable");
     }
 }

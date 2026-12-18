@@ -30,6 +30,10 @@ The class column suggests a first stop. Any hero can use any merchant and train 
 | Petar, stonemason | Landing | Checks foundations and repairs bridge piers | All | Investigation |
 | Neda, innkeeper | Market Green | Feeds crews and hosts bargaining and muster calls | All | Persuasion, Rallying cries |
 
+## Work at the crossing · G35 and G37
+
+**Weekly plan → Riverside orders** lists all twelve jobs by sponsor, posted pay and daily openings. Scroll copying moves from Thursday to Friday in even weeks. The planner previews which worker gets an opening and the outcome of a fallback. See [the working calendar](CAMP-AND-WORK.md) and [measured results](BALANCE.md). Sponsors, days and job counts remain playtest choices.
+
 ## Guild connections
 
 - In the market, choose an adventurer and show which practice a purchase improves. Keep the balance values in [Prototype.cs](../../Unity/Assets/Guild/Simulation/Prototype.cs).

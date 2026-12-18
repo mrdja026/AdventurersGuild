@@ -33,11 +33,20 @@ public sealed partial class GuildBoard : MonoBehaviour
         pickerSlot = -1;
     }
 
-    void OpenPicker(int slot) => pickerSlot = slot;
+    bool choosingFallback;
+    void OpenPicker(int slot) { pickerSlot = slot; choosingFallback = false; }
 
     void ChooseActivity(Activity activity)
     {
         if (Prototype.Pay(activity) > 0 && Game.WorkConflict(Game.Heroes[selected].Id, pickerSlot) >= 0) return;
+        forecastSource = null;
+        if (choosingFallback)
+        {
+            Game.SetFallback(Game.Heroes[selected].Id, pickerSlot, activity);
+            choosingFallback = false;
+            Autosave();
+            return;
+        }
         Game.Assign(Game.Heroes[selected].Id, pickerSlot, activity);
         Autosave();
         pickerSlot = -1;
@@ -64,6 +73,7 @@ public sealed partial class GuildBoard : MonoBehaviour
         Attributes(hero);
         if (page == 1) TreasuryPage();
         else if (page == 2) MarketPage(hero);
+        else if (page == 3) OrdersPage();
         else if (pickerSlot >= 0) ActivityPicker(hero);
         else
         {
@@ -105,7 +115,11 @@ public sealed partial class GuildBoard : MonoBehaviour
         }
         else
         {
-            Text(386, 48, 300, 25, Warning ?? $"Tonight   {Coins.Format(Game.Tonight)}", 15, Warning == null ? Sage : Coral, true);
+            if (Button(new Rect(386,48,94,25), Game.Camping ? "Dawn" : "End day",true))
+            {
+                if (Game.Camping) NextBlock(); else TurnTo(Leaf.Camp);
+            }
+            Text(488, 48, 202, 25, Warning ?? $"Tonight   {Coins.Format(Game.Tonight)}", 12, Warning == null ? Sage : Coral, true);
             if (Button(new Rect(690, 48, 94, 25), "Plan", page == 0 && !recruiting)) SetPage(0);
             if (Button(new Rect(788, 48, 109, 25), "Treasury", page == 1)) SetPage(1);
             if (Button(new Rect(901, 48, 103, 25), "Market", page == 2)) SetPage(2);
@@ -191,11 +205,14 @@ public sealed partial class GuildBoard : MonoBehaviour
     void Planner(Hero hero)
     {
         int current = Game.Block % 28;
+        Forecast(hero);
         PaperPage(new Rect(292, 92, 808, 356));
         WaxSeal(321, 117, 16);
         Text(347, 102, 429, 30, $"{hero.Name}  /  Weekly plan", 23, Ink, true);
-        Text(777, 104, 303, 26, $"Now   ·   {Prototype.Label(Game.Current(hero.Id))}", 17, Fern, true, TextAnchor.MiddleRight);
-        Text(311, 133, 770, 23, "One paid shift per hero each day. Choose training or rest for the other blocks.", 16, Fern);
+        Text(701, 104, 379, 26, $"Now   ·   {Outcome(Game.CurrentShift(hero.Id),current)}", 15, Fern, true, TextAnchor.MiddleRight);
+        var fatigue = hero.Fatigue;
+        Text(311,133,550,23,$"Body  {fatigue.Body}  {Fatigue.Condition(fatigue.Body)}     /     Mind  {fatigue.Mind}  {Fatigue.Condition(fatigue.Mind)}",16,Fern,true);
+        if (Button(new Rect(887,133,191,25),"Riverside orders")) SetPage(3);
         for (int day = 0; day < 7; day++)
             Text(412 + 96 * day, 163, 91, 28, Days[day], 16, Ink, day == current / 4, TextAnchor.MiddleCenter);
         for (int part = 0; part < 4; part++)
@@ -211,41 +228,42 @@ public sealed partial class GuildBoard : MonoBehaviour
         {
             var rect = new Rect(412 + 96 * (slot / 4), 194 + 46 * (slot % 4), 91, 41);
             var task = Game.Plan(hero.Id, slot);
+            var result = projected[slot];
             Color tint = Rest;
-            if (Prototype.IsTraining(task))
+            if (Prototype.IsTraining(result.Actual))
             {
                 tint = Practice;
                 practice++;
             }
-            else if (task != Activity.Idle)
+            else if (result.Pay > 0)
             {
                 tint = Gold;
                 work++;
-                pay += Prototype.Pay(task);
+                pay += result.Pay;
             }
+            string flag = result.Reason != Change.None ? result.Reason switch
+            {
+                Change.NoOpening => "Fallback", Change.Away => "Away", Change.Camp => "Camp", _ => "Too tired"
+            } : slot%4==3 && task!=Activity.Idle ? "No sleep" :
+                result.Efficiency<100 ? result.Efficiency+"%" : "";
+            if (flag!="") tint=Coral;
             if (slot == current) Fill(new Rect(rect.x - 3, rect.y - 3, 97, 47), Ink);
             if (Hit(rect, tint)) OpenPicker(slot);
             if (rect.Contains(Event.current.mousePosition))
-                note = $"{Days[slot / 4]} {Times[slot % 4]}   /   {DescribeChoice(hero, task)}   /   {EffectiveWeek(hero, slot)}";
-            bool away = gateWeek && slot == Prototype.GateBlock;
-            var label = Prototype.Label(task);
-            int size = label.Length > 8 ? 14 : 16;
-            if (label.Length > 11)
-            {
-                if (!away && label.Contains(" ")) label = label.Replace(' ', '\n');
-                else size = label.Length > 13 ? 11 : 12;
-            }
-            Text(rect.x, rect.y, rect.width, away ? 23 : 41, label, size, Ink, task != Activity.Idle, TextAnchor.MiddleCenter);
-            if (away) Text(rect.x, rect.y + 21, rect.width, 18, "AWAY", 13, Ink, true, TextAnchor.MiddleCenter);
+                note = $"W{dates[slot]/28+1} {Days[slot/4]} {Times[slot%4]}   /   {Outcome(result,slot)}   /   Body {beforeShift[slot].Body}   Mind {beforeShift[slot].Mind}";
+            var label = slot%4==3 && task==Activity.Idle ? "Camp" : Prototype.Label(task);
+            int size = label.Length>12 ? 11 : label.Length>9 ? 12 : 15;
+            Text(rect.x,rect.y,rect.width,flag=="" ? 41 : 22,label,size,Ink,task!=Activity.Idle,TextAnchor.MiddleCenter);
+            if (flag!="") Text(rect.x,rect.y+20,rect.width,18,flag,12,Ink,true,TextAnchor.MiddleCenter);
         }
         Fill(new Rect(312, 390, 13, 13), Gold);
         Text(333, 384, 106, 25, $"{work} work", 16, Ink, true);
         Fill(new Rect(449, 390, 13, 13), Practice);
         Text(470, 384, 122, 25, $"{practice} training", 16, Ink, true);
         Fill(new Rect(602, 390, 13, 13), Rest);
-        Text(623, 384, 103, 25, $"{GuildWeek.BlocksPerWeek - work - practice} rest", 16, Ink, true);
-        Text(727, 384, 355, 25, $"{Coins.Format(pay)} weekly gross before absences", 16, Ink, true, TextAnchor.MiddleRight);
-        Text(311, 413, 771, 24, note, 16, Fern);
+        Text(623, 384, 103, 25, $"{GuildWeek.BlocksPerWeek - work - practice - (gateWeek ? 1 : 0)} rest", 16, Ink, true);
+        Text(727, 384, 355, 25, $"{Coins.Format(pay)} projected gross", 16, Ink, true, TextAnchor.MiddleRight);
+        Text(311, 413, 771, 24, note, 14, Fern);
     }
 
     void Ledger()
@@ -269,10 +287,10 @@ public sealed partial class GuildBoard : MonoBehaviour
         for (int i = first; i < count && i < first + 7; i++)
         {
             var entry = Game.Ledger[count - i - 1];
-            bool debit = entry.Missed || entry.Copper < 0;
+            bool debit = entry.Reason != Change.None || entry.Missed || entry.Copper < 0;
             Fill(new Rect(1, i * row + 3, 4, 14), debit ? Coral : entry.Copper > 0 ? Gold : Sage);
             bool own = entry.HeroId == Game.Heroes[selected].Id;
-            Text(15, i * row, 735, row, entry.Text, 15, debit ? Coral : own ? Gold : Paper, own);
+            Text(15, i * row, 735, row, entry.Text, entry.Text.Length>80 ? 12 : 14, debit ? Coral : own ? Gold : Paper, own);
         }
         GUI.EndScrollView();
     }

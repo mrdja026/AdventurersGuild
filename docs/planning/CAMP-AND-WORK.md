@@ -1,6 +1,6 @@
 # A working day in Riverside
 
-**Research proposal for review.** G34 and G35 record the owner's direction. G36 and G37 propose one way to test it. The player still runs the [existing economy](BALANCE.md). All numbers below are provisional. If approved, put tuning in `Prototype.cs`.
+**Implemented playtest.** The owner approved G34–G37 including night orders, reduced pay, earlier shifts and specialty priority. The research and design reasoning follow. Tuning is provisional in `Prototype.cs`. See [measured C# results](BALANCE.md).
 
 ## What the owner chose
 
@@ -65,7 +65,7 @@ Announce next week's change in the planner. For example, on even weeks a late ba
 
 ## What the two proposals change
 
-Independent in-memory estimates using the first six heroes, 80c, immediate scouting, the missed gate block, no purchase or signing, existing costs, 3c extra hire reserve and Rest fallback. Dates measure first affordability. The combined calculation reproduced the current default, continuous training, specialties, clinic, timber and training-only baselines with both changes off. These figures still need verification in C# after approval.
+Independent in-memory estimates using the first six heroes, 80c, immediate scouting, the missed gate block, no purchase or signing, existing costs, 3c extra hire reserve and Rest fallback. Dates measure first affordability. The combined calculation reproduced the current default, continuous training, specialties, clinic, timber and training-only baselines with both changes off. The implemented combined results match the C# balance run. Demand-only figures remain research estimates.
 
 | Week one | Cash today | Demand alone | Both proposals | Skill with both | Dara with both |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -83,4 +83,4 @@ Rada stays affordable after block 2 and Dara after block 17 on the default plan.
 
 **Remaining tradeoff.** A full night's sleep erases the cost of a final evening drill. Daytime rest matters mainly before another demanding assignment. Check whether the income and skill tradeoff feels worthwhile before adding more penalties.
 
-**Scope for review.** Test the simple rules above first. Defer injury, morale, ambition, quality of lodging, expedition-specific strain, bargaining, reputation, seasonal shocks, simulated village wealth and larger settlements. A future expedition can consume Body and Mind through its own dated events. Larger settlements could add sponsors and openings.
+**Later work.** Evaluate the current trial first. Defer injury, morale, ambition, quality of lodging, expedition-specific strain, bargaining, reputation, seasonal shocks, simulated village wealth and larger settlements. A future expedition can consume Body and Mind through its own dated events. Larger settlements could add sponsors and openings.

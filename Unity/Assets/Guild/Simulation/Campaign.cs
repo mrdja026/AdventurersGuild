@@ -8,7 +8,7 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 1;
+        const int SaveVersion = 2;
 
         public byte[] Save()
         {
@@ -41,7 +41,14 @@ namespace Guild.Simulation
                     w.Write(hero.Equipped(subject));
                 }
                 w.Write(schedule.LastPaidBlock);
-                w.Write((int)schedule.Underway);
+                w.Write((int)schedule.Underway.Request);
+                w.Write((int)schedule.Underway.Actual);
+                w.Write((int)schedule.Underway.Reason);
+                w.Write(schedule.Underway.Efficiency);
+                w.Write(schedule.Underway.TakenBy);
+                w.Write(hero.Fatigue.Body);
+                w.Write(hero.Fatigue.Mind);
+                foreach (var fallback in schedule.Fallback) w.Write((int)fallback);
                 foreach (var plan in schedule.Plan) w.Write((int)plan);
             }
             w.Write(ledger.Count);
@@ -58,7 +65,11 @@ namespace Guild.Simulation
                 w.Write(e.ScoreAfter);
                 w.Write(e.Drills);
                 w.Write((int)e.PurchaseSubject);
+                w.Write((int)e.Request);
+                w.Write((int)e.Reason);
+                w.Write(e.Efficiency);
             }
+            w.Write(Camping);
             WriteUpkeep(w);
             w.Flush();
             using var hash = SHA256.Create();
@@ -79,7 +90,9 @@ namespace Guild.Simulation
             for (int i = 0; i < digest.Length; i++) Check(bytes[size+i] == digest[i]);
             using var stream = new MemoryStream(bytes, 0, size, false);
             using var r = new BinaryReader(stream);
-            Check(r.ReadString() == "Riverside" && r.ReadInt32() == SaveVersion);
+            Check(r.ReadString() == "Riverside");
+            int version = r.ReadInt32();
+            Check(version == 1 || version == SaveVersion);
             var game = new GuildWeek
             {
                 Block = r.ReadInt32(), ElapsedMs = r.ReadInt32(), Copper = r.ReadInt32(),
@@ -122,8 +135,33 @@ namespace Guild.Simulation
                     if (r.ReadBoolean()) hero.Tools.Add(subject);
                 }
                 schedule.LastPaidBlock = r.ReadInt32();
-                schedule.Underway = (Activity)r.ReadInt32();
-                Check(Prototype.CanAssign(schedule.Underway));
+                var order = (Activity)r.ReadInt32();
+                Check(Prototype.CanAssign(order));
+                if (version == 1)
+                {
+                    // Honor jobs already in progress at the old rate. Begin with fresh heroes.
+                    bool away = game.Away(hero.Id);
+                    schedule.Underway = new Shift(order, away ? Activity.Gate : order,
+                        away ? Change.Away : Change.None, 100);
+                }
+                else
+                {
+                    var actual = (Activity)r.ReadInt32();
+                    var reason = (Change)r.ReadInt32();
+                    int efficiency = r.ReadInt32();
+                    Check((Prototype.CanAssign(actual) || actual == Activity.Gate) &&
+                        Enum.IsDefined(typeof(Change), reason) && efficiency > 0 && efficiency <= 100);
+                    schedule.Underway = new Shift(order, actual, reason, efficiency, r.ReadString());
+                    int body = r.ReadInt32(), mind = r.ReadInt32();
+                    Check(body >= 0 && mind >= 0);
+                    hero.Fatigue = new Fatigue(body, mind);
+                    for (int i=0; i<BlocksPerWeek; i++)
+                    {
+                        var fallback = (Activity)r.ReadInt32();
+                        Check(fallback == Activity.Idle || Prototype.IsTraining(fallback));
+                        schedule.Fallback[i] = fallback;
+                    }
+                }
                 for (int i=0; i<BlocksPerWeek; i++)
                 {
                     var task = (Activity)r.ReadInt32();
@@ -139,9 +177,18 @@ namespace Guild.Simulation
                 var id = r.ReadString();
                 var hero = id.Length == 0 ? null : game.ScheduleFor(id).Hero;
                 var task = (Activity)r.ReadInt32();
-                game.ledger.Add(new Entry(block,hero,task,r.ReadBoolean(),r.ReadInt32(),r.ReadInt32(),
-                    r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32()) { PurchaseSubject=(Activity)r.ReadInt32() });
+                var entry = new Entry(block,hero,task,r.ReadBoolean(),r.ReadInt32(),r.ReadInt32(),
+                    r.ReadInt32(),r.ReadInt32(),r.ReadInt32(),r.ReadInt32()) { PurchaseSubject=(Activity)r.ReadInt32() };
+                if (version >= 2)
+                {
+                    entry.Request = (Activity)r.ReadInt32();
+                    entry.Reason = (Change)r.ReadInt32();
+                    entry.Efficiency = r.ReadInt32();
+                }
+                game.ledger.Add(entry);
             }
+            game.Camping = version >= 2 && r.ReadBoolean();
+            Check(!game.Camping || game.Block % 4 == 3);
             game.ReadUpkeep(r);
             Check(stream.Position == size);
             return game; // Resume paused, including when the clock was running at save time.

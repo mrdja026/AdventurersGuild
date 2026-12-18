@@ -3,15 +3,6 @@ using UnityEngine;
 
 public sealed partial class GuildBoard
 {
-    string EffectiveWeek(Hero hero, int slot)
-    {
-        if (hero.Id == Prototype.FighterId && slot == Prototype.GateBlock && Game.Block <= Prototype.GateBlock)
-            return "Away. Starts next week.";
-        int current = Game.Block % GuildWeek.BlocksPerWeek;
-        return slot < current || slot == current && Game.ElapsedMs > 0
-            ? "Changes start next week." : "Changes start this week.";
-    }
-
     static string StatGain(Hero hero, Activity task, int amount)
     {
         var ability = Prototype.Focus(task);
@@ -22,43 +13,41 @@ public sealed partial class GuildBoard
         return $"+{amount} {label}";
     }
 
-    static string DescribeChoice(Hero hero, Activity task)
-    {
-        if (task == Activity.Idle) return "Rest";
-        var gains = Prototype.Preview(hero, task);
-        string reward = Prototype.IsTraining(task) ? $"typically +{gains.skill} skill" : Coins.Signed(Prototype.Pay(task));
-        return $"{Prototype.Label(task)}   {reward}, {StatGain(hero, task, gains.progress)}";
-    }
-
     void ActivityPicker(Hero hero)
     {
+        Forecast(hero);
         int slot = pickerSlot;
         var planned = Game.Plan(hero.Id, slot);
         PaperPage(new Rect(292, 92, 808, 548));
         Text(310, 103, 560, 31, $"{hero.Name}   /   {Days[slot / 4]} {Times[slot % 4]}", 23, Ink, true);
-        Text(311, 136, 762, 23, $"Planned    {DescribeChoice(hero, planned)}   ·   {EffectiveWeek(hero, slot)}", 15, Fern);
+        var f=beforeShift[slot];
+        Text(311,136,540,23,choosingFallback ? "Choose a training subject or Rest when a job is unavailable." :
+            $"Week {dates[slot]/28+1}   ·   Body {f.Body}   Mind {f.Mind}   /   {Outcome(projected[slot],slot)}",14,Fern,true);
+        if (Button(new Rect(836,139,248,25),choosingFallback ? "Back to assignments" :
+            "Fallback  /  "+Prototype.Label(Game.Fallback(hero.Id,slot)),choosingFallback)) choosingFallback=!choosingFallback;
         var restButton = new Rect(844, 103, 128, 34);
         Activity? hoveredTask = restButton.Contains(Event.current.mousePosition) ? Activity.Idle : (Activity?)null;
-        if (Button(restButton, "Set rest", planned == Activity.Idle))
+        if (Button(restButton, slot%4==3 ? "Camp" : "Set rest", planned == Activity.Idle))
         {
             ChooseActivity(Activity.Idle);
             return;
         }
         if (Button(new Rect(980, 103, 104, 34), "Cancel"))
         {
-            pickerSlot = -1;
+            if (choosingFallback) choosingFallback=false;
+            else pickerSlot = -1;
             return;
         }
 
         Fill(new Rect(308, 170, 104, 31), Pine);
         Text(308, 170, 104, 31, "SPECIALIST", 13, Paper, true, TextAnchor.MiddleCenter);
         Fill(new Rect(417, 170, 310, 31), Gold);
-        Text(427, 170, 137, 31, "PAID WORK", 14, Ink, true);
+        Text(427, 170, 137, 31, "WORK / SLOTS", 14, Ink, true);
         Text(567, 170, 65, 31, "PAY", 13, Ink, true, TextAnchor.MiddleRight);
         Text(634, 170, 82, 31, "STAT", 13, Ink, true, TextAnchor.MiddleRight);
         Fill(new Rect(732, 170, 352, 31), Practice);
         Text(742, 170, 133, 31, "TRAINING", 14, Ink, true);
-        Text(878, 170, 111, 31, "SKILL + GAIN", 13, Ink, true, TextAnchor.MiddleRight);
+        Text(878, 170, 111, 31, "SKILL", 13, Ink, true, TextAnchor.MiddleRight);
         Text(991, 170, 82, 31, "PROGRESS", 13, Ink, true, TextAnchor.MiddleRight);
 
         for (int i = 0; i < Prototype.Works.Count; i++)
@@ -76,25 +65,26 @@ public sealed partial class GuildBoard
 
         Fill(new Rect(292, 581, 808, 59), Pine);
         int conflict = Game.WorkConflict(hero.Id, slot);
-        Text(310, 586, 774, 22, conflict >= 0 ? $"One paid shift per day. {Times[conflict % 4]} is already booked or worked. Choose training or rest." : $"Choose any activity. {hero.Role} specialties give extra stat progress at work and extra skill in training.", 15, Gold, true);
-        string preview = "Training estimates include equipped tools. The ledger shows actual gains for each skill.";
-        if (hoveredTask.HasValue && hoveredTask.Value != planned)
-        {
-            var task = hoveredTask.Value;
-            int delta = Prototype.Pay(task) - Prototype.Pay(planned);
-            string pay = delta == 0 ? "Same pay" : $"{Coins.Signed(delta)} per shift";
-            preview = $"{DescribeChoice(hero, task)}    /    {pay} compared with {Prototype.Label(planned)}";
-        }
-        Text(310, 609, 774, 22, preview, 15, Paper);
+        Activity pick=hoveredTask ?? planned;
+        var result=options[(int)pick];
+        var next=f.After(result.Actual,slot%4==3,hero[Ability.Constitution].Modifier);
+        string sponsor=Prototype.Pay(pick)>0 ? Prototype.Sponsor(pick)+"   /   " : "";
+        string warning=choosingFallback ? "A fallback uses this subject only if the job is unavailable. Exhaustion always forces rest." :
+            conflict>=0 && Prototype.Pay(pick)>0 ? $"One paid shift a day. {Times[conflict%4]} is already booked or worked." :
+            slot%4==3 && result.Actual!=Activity.Idle ? "No sleep. Fatigue carries into tomorrow with extra strain." :
+            pick==Activity.Idle ? (slot%4==3 ? "Sleep at camp to clear both kinds of fatigue." : "Rest recovers Body and Mind. Constitution improves physical recovery.") :
+            $"Tired at {Prototype.Tired}   ·   Exhausted at {Prototype.Exhausted}   ·   Automatic rest at {Prototype.ForcedRest}   /   One paid shift a day";
+        Text(310,585,770,22,warning,14,Gold,true);
+        Text(310,609,770,22,$"{sponsor}{Outcome(result,slot)}   /   Body {f.Body} to {next.Body}    Mind {f.Mind} to {next.Mind}",15,Paper);
     }
 
     bool Choice(Hero hero, Activity task, Rect rect, Activity planned, bool specialist, ref Activity? hoveredTask)
     {
         bool training = Prototype.IsTraining(task);
-        bool locked = !training && Game.WorkConflict(hero.Id, pickerSlot) >= 0;
+        bool locked = !training && (choosingFallback || Game.WorkConflict(hero.Id, pickerSlot) >= 0);
         bool hover = !locked && rect.Contains(Event.current.mousePosition);
         if (hover) hoveredTask = task;
-        bool current = task == planned;
+        bool current = task == (choosingFallback ? Game.Fallback(hero.Id,pickerSlot) : planned);
         // Keep the saved choice visible while another row is under the pointer.
         Color tone = training ? Practice : Gold;
         Color background = Color.Lerp(Paper, tone, specialist ? .54f : .18f);
@@ -104,12 +94,17 @@ public sealed partial class GuildBoard
             ChooseActivity(task);
             return true;
         }
-        var gains = Prototype.Preview(hero, task);
-        string reward = training ? $"{hero.SkillFor(task)}   +{gains.skill}" : Coins.Signed(Prototype.Pay(task));
-        Text(rect.x + 10, rect.y, 135, rect.height, Prototype.Label(task), 16, current ? Paper : locked ? Fern : Ink, true);
-        Text(rect.xMax - 194, rect.y, 99, rect.height, reward, 15, current ? tone : Ink, true, TextAnchor.MiddleRight);
-        Text(rect.xMax - 85, rect.y, 74, rect.height, StatGain(hero, task, gains.progress), 15,
-            current ? Paper : Fern, specialist, TextAnchor.MiddleRight);
+        var result=options[(int)task];
+        var gains=Prototype.Preview(hero,task,result.Efficiency);
+        bool diverted=result.Reason!=Change.None && !choosingFallback;
+        string reward=locked ? "—" : diverted ? result.Reason==Change.NoOpening ? (result.TakenBy=="" ? "Closed" : "Full") : "—" :
+            training ? $"{hero.SkillFor(task)}   +{gains.skill}" : Coins.Signed(result.Pay);
+        string name=Prototype.Label(task);
+        if (!training) name+=$"  ·  {Prototype.Openings(task,dates[pickerSlot]/4)}";
+        Text(rect.x+8,rect.y,151,rect.height,name,name.Length>14 ? 13 : 15,current ? Paper : locked ? Fern : Ink,true);
+        Text(rect.xMax-158,rect.y,65,rect.height,reward,14,current ? tone : Ink,true,TextAnchor.MiddleRight);
+        Text(rect.xMax-86,rect.y,76,rect.height,diverted || locked ? "" : StatGain(hero,task,gains.progress),14,
+            current ? Paper : Fern,specialist,TextAnchor.MiddleRight);
         return false;
     }
 }

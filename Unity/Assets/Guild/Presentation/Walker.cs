@@ -23,8 +23,10 @@ sealed class Walker
         Root.gameObject.SetActive(false);
     }
 
-    public void Move(Vector3 destination,float yaw,Activity next,float delta,float realSeconds)
+    public void Move(Vector3 destination,float yaw,Activity next,float delta,float realSeconds,Fatigue fatigue=default,bool camping=false)
     {
+        Motion.Resting = false;
+        Motion.Camping = false;
         var facing = Quaternion.Euler(0,yaw,0);
         if (!Root.gameObject.activeSelf)
         {
@@ -88,7 +90,11 @@ sealed class Walker
             Seconds = 0;
             if (delta > 0) poseDelta *= 1 - step / (delta*speed);
         }
-        Seconds += poseDelta;
+        float pace = fatigue.Efficiency(task) / 100f;
+        Seconds += poseDelta * pace;
+        Motion.Resting = task==Activity.Idle && !Walking;
+        Motion.Camping = camping;
+        Motion.Strain = fatigue;
         Motion.Pose(task,Seconds+(task == Activity.Idle ? idleOffset : 0),stride,0);
     }
 }

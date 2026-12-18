@@ -778,7 +778,7 @@
       "topic": "Fatigue and camp",
       "decision": "Distinguish physical and mental fatigue. A night spent resting at camp clears fatigue. Gradually reduce training and work effectiveness and rest automatically at extreme exhaustion.",
       "rationale": "Make rest valuable for physical workers and for adventurers doing mentally demanding work.",
-      "status": "accepted",
+      "status": "implemented",
       "proposed_by": [
         "user",
         "lead"
@@ -786,9 +786,10 @@
       "decided_by": [
         "user"
       ],
-      "implemented_by": [],
+      "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": [
+        "Camp Windows player and deterministic C# trial. See docs/planning/SCRATCHPAD.md, G34–G37 implementation.",
         "Owner answers 1–3 and 7 in the fatigue and employment discussion. Night scheduling, camp controls, formulas and presentation are open."
       ]
     },
@@ -797,7 +798,7 @@
       "topic": "Riverside work and fallback",
       "decision": "Offer limited skilled work and more plentiful common labor in a predictable weekly pattern with modest changes announced ahead. When work is unavailable, follow the player's fallback, defaulting to rest. Keep autonomy limited to recovery and fallbacks.",
       "rationale": "Give local demand a believable limit while keeping the weekly plan useful across the roster.",
-      "status": "accepted",
+      "status": "implemented",
       "proposed_by": [
         "user",
         "lead"
@@ -805,9 +806,10 @@
       "decided_by": [
         "user"
       ],
-      "implemented_by": [],
+      "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": [
+        "Camp Windows player and deterministic C# trial. See docs/planning/SCRATCHPAD.md, G34–G37 implementation.",
         "Owner selections 4A, 5A, 6A and 7A in the fatigue and employment discussion. G23 and G25 remain in force."
       ]
     },
@@ -816,17 +818,19 @@
       "topic": "Camp and exertion playtest",
       "decision": "Trial Body and Mind fatigue, partial daytime relief, full overnight camp, optional End Day and warned night orders. Apply strain to drills and job receipts. See the provisional G36 model.",
       "rationale": "Check how a sustainable plan compares with uninterrupted practice and alternating subjects.",
-      "status": "proposed",
+      "status": "implemented",
       "proposed_by": [
         "recovery",
         "lead"
       ],
-      "decided_by": [],
-      "implemented_by": [],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": [
+        "Camp Windows player and deterministic C# trial. See docs/planning/SCRATCHPAD.md, G34–G37 implementation.",
         "/root/recovery agent_id 01a289aa-5f24-70f0-9eeb-34ae4ea9bd31",
-        "docs/planning/CAMP-AND-WORK.md. Independent estimates reproduced by lead. No gameplay changes."
+        "docs/planning/CAMP-AND-WORK.md. Independent estimates reproduced by lead. No gameplay changes.",
+        "Owner approved the provisional trial including animations and visual feedback, selecting 1A, 2A, 3A and 4A."
       ]
     },
     {
@@ -834,17 +838,19 @@
       "topic": "Local openings playtest",
       "decision": "Trial a published merchant calendar shared across all four daily blocks. Earlier shifts take priority, then specialty and stable ID. Offer rest or a chosen practice as fallback.",
       "rationale": "Test clinic crowding, lucrative job rotation, fallbacks and hiring dates.",
-      "status": "proposed",
+      "status": "implemented",
       "proposed_by": [
         "demand",
         "lead"
       ],
-      "decided_by": [],
-      "implemented_by": [],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": [
+        "Camp Windows player and deterministic C# trial. See docs/planning/SCRATCHPAD.md, G34–G37 implementation.",
         "/root/demand agent_id 01a289aa-7547-75e2-a62d-a96e0b9e490b",
-        "docs/planning/CAMP-AND-WORK.md. Lead checked the calendar, nightly costs and hiring dates in a separate model. No gameplay changes."
+        "docs/planning/CAMP-AND-WORK.md. Lead checked the calendar, nightly costs and hiring dates in a separate model. No gameplay changes.",
+        "Owner approved the provisional trial including animations and visual feedback, selecting 1A, 2A, 3A and 4A."
       ]
     }
   ]

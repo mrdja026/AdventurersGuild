@@ -1,6 +1,6 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Skills/GuildWeek.exe` with its supporting files in place. The 24-second preview `CrossClass.mp4` is beside the executable. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Camp/GuildWeek.exe` with its supporting files in place. The earlier cross-class preview and player remain in `Unity/Builds/Skills`. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
@@ -37,12 +37,21 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 - Open **Market** and choose the recipient from the roster. A personal tool costs 12–25 copper and adds one skill point to each completed practice in that subject. Anka sells weighted packs for Endurance. Petar sells fault samples for Investigation. See [Riverside](docs/planning/RIVERSIDE.md).
 - **Treasury** shows available cash, today's bill, last night's costs and personal wages. Ten copper make one silver and ten silver make one gold. Each night everyone earns 1c plus 20% of their own work, rounded up. A meal and a bed each cost 1c per person, gear repairs cost 1c per completed job and guildhall maintenance costs 1c daily. Receipts clear overdue pay and bills before a new hire. Purchases reserve tonight's costs.
 
+### Try camp and local work
+
+- In **Weekly plan**, open **Riverside orders** for the merchant calendar. A number is the total number of funded shifts for the day. Check the picker for availability. Earlier blocks win, then the matching class, then stable hero ID.
+- Give Milos the same Monday morning clinic shift as Iva. In that block choose **Fallback**, then **Shields**. With Iva taking the opening, Milos practises instead. A fallback belongs to a weekly slot and defaults to Rest. Hover a slot to see the next occurrence. Coral cells warn about changes, fatigue or lost sleep.
+- Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The picker projects pay, typical practice and resulting fatigue.
+- Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
+- **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
+- The Camp build loads previous version 1 campaigns with fresh meters, default Rest fallbacks and existing orders intact. Saving writes version 2. Older players cannot load that format.
+
 ### Try both hires
 
 1. From a new guild choose **Recruit**, select Sena or Oleg and send them to Riverside. Choose **2×** on the scouting page to pause at the report or press **Next block** twice.
 2. With the default jobs, the guild has 1g 4s 6c and can spend 1g 2c on hiring after reserves. Rada costs 1g. Keep saving to hire Dara for 1g 5s after Friday morning. Market purchases and plan changes affect these dates.
 3. Hire either Fighter and use the blank plan to assign one Timber shift and two Shields sessions. Compare skill with the other candidate on a replay. **Finish week** settles the remaining blocks. **Replay plan** asks before resetting progression, hires, cash, scouting and tools. It keeps the original six plans.
-4. For a second comparison, change Milos from Timber to Shields on Tuesday morning. The default week ends at 1g 8s 9c before any purchases or hiring. The Shields variant ends at 1g 8s 4c with six extra Strength progress and 16 extra shield skill.
+4. For a second comparison, change Milos from Timber to Shields on Tuesday morning. The default week ends at 1g 8s 6c before any purchases or hiring. The Shields variant ends at 1g 8s 1c with six extra Strength progress and 16 extra shield skill.
 
 ### Save and settings
 
@@ -62,7 +71,7 @@ dotnet run --project Week -- test
 dotnet run --project Week -- balance
 ~~~
 
-The `balance` command compares opening recruitment and week-one results across eight schedules. See the [balance notes](docs/planning/BALANCE.md) for week-one costs and policy comparisons.
+The `balance` command compares opening recruitment and week-one results across ten schedules. See the [balance notes](docs/planning/BALANCE.md) for week-one costs and policy comparisons.
 
 The console project compiles the same plain C# files as the Unity assembly `Guild.Simulation`. The separate `Guild.Unity` assembly handles input and presentation. The simulation accepts explicit elapsed milliseconds. It never reads the wall clock.
 

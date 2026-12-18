@@ -6,23 +6,188 @@ static class Checks
 {
     public static void Run()
     {
+        int failed = 0;
         foreach (Action test in new Action[] {
             OpeningRoster, PaidShifts, WholeGuild, ChangeRoutines, GrowthAndGate, CapAndSkills,
             LateReturn, MidBlockEdit, InvalidAssignments, ClockAndPrivacy, MixedSpeeds, TuesdayChoice,
             ScoutTiming, OneSigning, IndependentFighters, MidBlockHire, TrainingTradeoff,
             AllAssignments, SwapSpecialties, RecruitSubjects, MissedPractice,
             CoinDisplay, HireTiming, DailyWork, LockedWages, FullWeek,
-            NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity
+            NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity,
+            Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison
         })
         {
-            test();
+            try { test(); }
+            catch (Exception ex) { failed++; Console.Error.WriteLine($"FAIL {test.Method.Name} {ex.Message}"); continue; }
             Console.WriteLine($"PASS  {test.Method.Name}");
         }
+        if (failed != 0) throw new InvalidOperationException($"{failed} failed checks");
     }
 
     static void Require(bool condition, string message)
     {
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    static void Exertion()
+    {
+        int[] Drill(Activity middle)
+        {
+            var g=new GuildWeek();
+            for (int slot=0;slot<4;slot++)
+                g.Assign(Role.Fighter,slot,slot==1 ? middle : Activity.Shields);
+            for (int i=0;i<3;i++) g.Step();
+            Require(g.Heroes[0].Fatigue.NeedsRest && g.CurrentShift("milos").Reason==Change.Overworked,
+                "Overwork forces rest even before switching subjects");
+            g.Step();
+            Require(g.Heroes[0].Fatigue.Body==0 && g.Heroes[0].Fatigue.Mind==0 &&
+                g.Heroes[0].SessionsFor(Activity.Shields)==(middle==Activity.Shields ? 3 : 2),
+                "Overnight rest clears both meters and grants no practice");
+            return g.Ledger.Where(e=>e.HeroId=="milos" && e.Drills>0).Select(e=>e.Drills).ToArray();
+        }
+        Require(Drill(Activity.Shields).SequenceEqual(new[]{8,6,4}) &&
+            Drill(Activity.Warding).SequenceEqual(new[]{8,8,6}), "Alternating effort preserves more drills");
+    }
+
+    static void RestAndPay()
+    {
+        foreach (bool rest in new[]{false,true})
+        {
+            var g=new GuildWeek();
+            g.Assign("iva",0,Activity.Restoration);
+            g.Assign("iva",1,rest ? Activity.Idle : Activity.Clinic);
+            if (rest) g.Assign("iva",2,Activity.Clinic);
+            g.Step();
+            Require(g.Heroes[1].Fatigue.Mind==5 && g.Heroes[1].Fatigue.Body==2,"Mental work has a physical cost");
+            if (rest) g.Step();
+            Require(g.CurrentShift("iva").Pay==(rest ? 20 : 15), "Clinic earnings reflect preparation");
+            g.Step();
+            Require(g.Heroes[1].PayDue==(rest ? 5 : 4),"Shares follow reduced receipts");
+        }
+        var trial=new GuildWeek();
+        trial.Step(); trial.Step(); trial.Step();
+        Require(trial.Heroes[0].Fatigue.Body==2 && trial.Heroes[0].Fatigue.Mind==0,
+            "Positive Constitution adds to physical rest only");
+    }
+
+    static void CampOverride()
+    {
+        var g=new GuildWeek { Speed=10 };
+        g.Assign("milos",3,Activity.Shields);
+        g.Advance(1);
+        g.BeginCamp();
+        Require(g.Block==3 && g.CurrentShift("milos").Reason==Change.Camp && g.Heroes[0].Earned==8,
+            "End Day finishes daytime orders once and overrides this night");
+        g=GuildWeek.Load(g.Save());
+        Require(g.Camping && g.Current("milos")==Activity.Idle,"Camp survives reload before a night starts");
+        g.EndDay();
+        Require(g.Block==4 && !g.Camping && g.Speed==0 && g.Bills.Count==1 && g.Copper==105 &&
+            g.Plan("milos",3)==Activity.Shields && !g.Settle(3),"One close with weekly template preserved");
+    }
+
+    static void NightOrders()
+    {
+        var g=new GuildWeek { Speed=1 };
+        g.Assign("milos",3,Activity.Shields);
+        g.Advance(3*Prototype.BlockMs+1);
+        g.EndDay();
+        var f=g.Heroes[0].Fatigue;
+        Require(f.Body==10 && f.Mind==5 && g.Heroes[0].SessionsFor(Activity.Shields)==2 &&
+            g.CurrentShift("milos").Pay==4,"An active night finishes and fatigue persists");
+        g.EndDay();
+        Require(g.Heroes[0].Fatigue.Body==0 && g.Heroes[0].Fatigue.Mind==0,"Full camp cures lost sleep");
+    }
+
+    static void Scarcity()
+    {
+        var g=new GuildWeek { Speed=1 };
+        foreach (var h in g.Heroes) g.Assign(h.Id,0,Activity.Clinic);
+        g.SetFallback("milos",0,Activity.Shields);
+        Require(g.Current("iva")==Activity.Clinic && g.CurrentShift("milos").TakenBy=="Iva" &&
+            g.Current("milos")==Activity.Shields && g.Current("vuk")==Activity.Idle,"Specialist and personal fallback");
+        g.Advance(1);
+        g.Assign("iva",0,Activity.Idle);
+        g.SetFallback("milos",0,Activity.Idle);
+        g=GuildWeek.Load(g.Save());
+        g.Step();
+        Require(g.Copper==100 && g.DueToday.Repairs==1 && g.Ledger.Count(e=>e.Reason==Change.NoOpening)==5 &&
+            g.Heroes[0].Fatigue.Body==5 && g.Heroes[0].Skill==16 && g.Heroes[2].Fatigue.Body==0 &&
+            g.Heroes[1].Earned==20,"Lock the winning shift and actual fallback through edits and reload");
+        try { g.SetFallback("vuk",1,Activity.Timber); throw new InvalidOperationException("Paid fallback accepted"); }
+        catch (ArgumentOutOfRangeException) { }
+    }
+
+    static void EarlierShift()
+    {
+        var g=new GuildWeek();
+        g.Assign("iva",0,Activity.Idle);
+        g.Assign("iva",1,Activity.Clinic);
+        g.Assign("milos",0,Activity.Clinic);
+        g.Step();
+        g=GuildWeek.Load(g.Save());
+        Require(g.CurrentShift("iva").TakenBy=="Milos" && g.Current("iva")==Activity.Idle,
+            "Later specialists cannot reclaim a filled opening");
+        g.EndDay();
+        g.Assign("iva",6,Activity.Idle);
+        g.Assign("iva",4,Activity.Clinic);
+        Require(g.Current("iva")==Activity.Clinic,"Demand refreshes at dawn");
+        g=new GuildWeek();
+        g.Assign("iva",0,Activity.Idle);
+        g.Assign("vuk",0,Activity.Clinic);
+        g.Assign("bora",0,Activity.Clinic);
+        Require(g.Current("bora")==Activity.Clinic && g.CurrentShift("vuk").TakenBy=="Bora",
+            "Equal claimants use stable IDs");
+        g=new GuildWeek();
+        g.Assign("iva",0,Activity.Restoration);
+        g.Assign("iva",2,Activity.Restoration);
+        g.Assign("iva",3,Activity.Clinic);
+        g.Assign("milos",0,Activity.Idle);
+        g.Assign("milos",3,Activity.Clinic);
+        g.Step(); g.Step(); g.Step();
+        Require(g.Current("milos")==Activity.Clinic && g.CurrentShift("iva").Reason==Change.Overworked,
+            "An exhausted specialist consumes no opening");
+    }
+
+    static void Rotation()
+    {
+        var g=new GuildWeek();
+        g.Assign("milos",12,Activity.ScrollCopying);
+        for(int i=0;i<12;i++) g.Step();
+        Require(g.Current("milos")==Activity.ScrollCopying,"Thursday order in week one");
+        for(int i=0;i<28;i++) g.Step();
+        Require(g.CurrentShift("milos").Reason==Change.NoOpening && Prototype.Openings(Activity.ScrollCopying,11)==1 &&
+            g.Plan("milos",12)==Activity.ScrollCopying,"Late barge changes dated supply only");
+    }
+
+    static void ForecastMatches()
+    {
+        var g=new GuildWeek { Speed=1 };
+        g.Assign("milos",0,Activity.Clinic);
+        g.SetFallback("milos",0,Activity.Endurance);
+        g.Advance(11);
+        var trial=g.Forecast();
+        for(int i=0;i<57;i++)
+        {
+            foreach(var h in g.Heroes)
+                Require(g.CurrentShift(h.Id).Equals(trial.CurrentShift(h.Id)),"Preview matches actual assignment over rollover");
+            g.Step(); trial.Step();
+        }
+        Require(g.Copper==80+g.Ledger.Sum(e=>e.Copper),"Preview does not change receipts");
+    }
+
+    static void SleepComparison()
+    {
+        foreach(bool sleep in new[]{true,false})
+        {
+            var g=new GuildWeek();
+            foreach(var h in g.Heroes)
+                for(int i=0;i<28;i++)
+                    if (g.Plan(h.Id,i)==Activity.Idle && (!sleep || i%4!=3))
+                        g.Assign(h.Id,i,Prototype.Routine(h.Role).Training);
+            for(int i=0;i<28;i++) g.Step();
+            Require(g.Copper==(sleep ? 154 : 149) && g.Heroes.Sum(h=>h.Skill)==(sleep ? 1156 : 1108) &&
+                g.Ledger.Count(e=>e.Reason==Change.Overworked)==(sleep ? 0 : 45),"Sleep protects pay and training");
+        }
     }
 
     static void MarketTools()
@@ -148,7 +313,7 @@ static class Checks
         for (int block = 0; block < 5; block++) g.Step();
         var shifts = g.Ledger.Where(e => e.Role == Role.Fighter && e.Copper > 0);
         Require(shifts.Select(e => e.Block).SequenceEqual(new[] { 3, 4 }) &&
-            shifts.Sum(e => e.Copper) == 16, "Midnight resets job allowance between adjacent blocks");
+            shifts.Sum(e => e.Copper) == 12, "Midnight resets job allowance between adjacent blocks");
         Require(g.Ledger.Count(e => e.Block == 0 && e.Copper > 0) == 5, "Allowances belong to individual heroes");
     }
 
@@ -168,7 +333,7 @@ static class Checks
         g.Assign(Role.Cleric, 2, Activity.Clinic);
         g.Advance(3 * Prototype.BlockMs);
         Require(g.Ledger.Single(e => e.Block == GuildWeek.BlocksPerWeek + 2 &&
-            e.Role == Role.Cleric).Copper == 20, "A completed shift cannot consume next week's allowance");
+            e.Role == Role.Cleric).Copper == 15, "A completed shift cannot consume next week's allowance");
     }
 
     static void FullWeek()
@@ -178,15 +343,15 @@ static class Checks
         {
             // Free all existing shifts before reserving the seven mornings.
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
-                g.Assign(hero.Id, slot, Activity.Tracking);
+                g.Assign(hero.Id, slot, slot % 4 == 1 ? Activity.Tracking : Activity.Idle);
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot += 4)
-                g.Assign(hero.Id, slot, Activity.Clinic);
+                g.Assign(hero.Id, slot, (int)hero.Role < 3 ? Activity.Timber : Activity.Freight);
         }
         g.Advance(GuildWeek.BlocksPerWeek * Prototype.BlockMs / g.Speed);
-        Require(g.Ledger.Count(e => e.Copper > 0) == 42 && g.Copper == 577 &&
-            g.Heroes.All(h => h.Earned == 140 && h.Pocket == 35), "All six can work every day and share earnings");
-        Require(g.Ledger.Count(e => e.Drills > 0) == 125 && g.Ledger.Count(e => e.Missed) == 1,
-            "The other three slots can all train, except the missed gate slot");
+        Require(g.Ledger.Count(e => e.Copper > 0) == 42 && g.Copper == 115 &&
+            g.Heroes.All(h => h.Earned == ((int)h.Role < 3 ? 56 : 35) && h.Pocket == ((int)h.Role < 3 ? 21 : 14)), "All six can work every day and share earnings");
+        Require(g.Ledger.Count(e => e.Drills > 0) == 41 && g.Ledger.Count(e => e.Missed) == 1,
+            "All six train each afternoon, except the missed gate slot");
     }
 
     static void NightlyCosts()
@@ -203,18 +368,18 @@ static class Checks
         Require(g.Heroes.Select(h => h.Pocket).SequenceEqual(pay) && g.Tonight == 19 &&
             !g.Settle(3) && g.Bills.Count == 1 && g.Ledger.Last().Copper == -41,
             "Midday save preserves shares, then night closes only once");
-        var balances = new[] { 105, 127, 137, 151, 161, 172, 189 };
+        var balances = new[] { 105, 127, 137, 151, 161, 172, 186 };
         foreach (int day in Enumerable.Range(0, 7))
         {
             while (g.Block < (day + 1) * 4) g.Step();
             Require(g.Copper == balances[day] && g.Arrears == 0 && g.Bills.Count == day + 1,
                 $"Default net income through day {day + 1}");
         }
-        Require(g.Bills.Sum(b => b.Wages) == 42 && g.Bills.Sum(b => b.Shares) == 87 &&
+        Require(g.Bills.Sum(b => b.Wages) == 42 && g.Bills.Sum(b => b.Shares) == 86 &&
             g.Bills.Sum(b => b.Meals) == 42 && g.Bills.Sum(b => b.Lodging) == 42 &&
             g.Bills.Sum(b => b.Repairs) == 30 && g.Bills.Sum(b => b.Hall) == 7 &&
-            g.Heroes.Sum(h => h.Earned) == 359 && g.Heroes.Sum(h => h.Pocket) == 129 &&
-            g.Ledger.Where(e => e.Activity == Activity.Upkeep).Sum(e => e.Copper) == -250,
+            g.Heroes.Sum(h => h.Earned) == 355 && g.Heroes.Sum(h => h.Pocket) == 128 &&
+            g.Ledger.Where(e => e.Activity == Activity.Upkeep).Sum(e => e.Copper) == -249,
             "All six expenses reconcile against receipts, pockets and ledger");
     }
 
@@ -243,18 +408,24 @@ static class Checks
         g.Step();
         Require(g.Arrears == 28 && g.UnpaidBills == 28 && g.Heroes.All(h => h.Owed == 0),
             "Once wages clear, the remainder repays bills");
-        foreach (var h in g.Heroes.Skip(2)) g.Assign(h.Id, 2, Activity.Clinic);
+        g.Assign(Role.Wizard, 2, Activity.Appraisal);
+        g.Assign(Role.Rogue, 2, Activity.RepairLocks);
+        g.Assign(Role.Barbarian, 2, Activity.Patrol);
+        g.Assign(Role.Ranger, 2, Activity.Timber);
         g.Step();
-        Require(g.Arrears == 0 && g.Copper == 52 && g.Tonight == 46, "Debt clears before new wages fall due");
+        Require(g.Arrears == 0 && g.Copper == 19 && g.Tonight == 42, "Debt clears before new wages fall due");
         g.Step();
-        Require(g.Copper == 6 && g.Copper == Prototype.StartingCopper + g.Ledger.Sum(e => e.Copper) &&
+        Require(g.Arrears == 23, "One day cannot pay the entire backlog");
+        foreach (var h in g.Heroes) g.Assign(h.Id, 4, Prototype.Routine(h.Role).Work);
+        g.EndDay();
+        Require(g.Copper == 2 && g.Copper == Prototype.StartingCopper + g.Ledger.Sum(e => e.Copper) &&
             g.Heroes.Sum(h => h.Pocket) == g.Bills.Sum(b => b.Wages + b.Shares),
             "Recovery reconciles all outstanding bills and personal wages");
     }
 
     static void HireUpkeep()
     {
-        foreach (var (id, day, end) in new[] { ("rada", 1, 68), ("dara", 5, 30) })
+        foreach (var (id, day, end) in new[] { ("rada", 1, 65), ("dara", 5, 27) })
         {
             var g = Scout();
             var offer = g.Shortlist.Single(c => c.Id == id);
@@ -430,31 +601,37 @@ static class Checks
                 Prototype.Focus(job) == focus && Prototype.Focus(training) == focus &&
                 Prototype.Pay(job) > 0 && Prototype.Pay(training) == 0 &&
                 !Prototype.IsTraining(job) && Prototype.IsTraining(training), $"Catalog for {job} and {training}");
-            foreach (var hero in game.Heroes)
+            foreach (var starter in game.Heroes)
             {
-                game.Assign(hero.Id, 0, job);
-                game.Assign(hero.Id, 1, training);
-            }
-            game.Step();
-            game.Step();
-            Require(game.Copper == Prototype.StartingCopper + game.Heroes.Count * Prototype.Pay(job),
-                $"Simultaneous {job} shifts");
-            foreach (var hero in game.Heroes)
-            {
+                var trial = new GuildWeek();
+                foreach (var h in trial.Heroes)
+                    for (int i=0; i<28; i++) trial.Assign(h.Id,i,Activity.Idle);
+                // Isolate the job and drill from the gate absence and night settlement.
+                while (Prototype.Openings(job,trial.Block/4)==0 || trial.Block+1==Prototype.GateBlock)
+                    trial.EndDay();
+                var hero = trial.Heroes.Single(h=>h.Id==starter.Id);
+                int start = trial.Block;
+                trial.Assign(hero.Id,start,job);
+                trial.Assign(hero.Id,start+1,training);
+                int before = trial.Copper - trial.Arrears;
+                trial.Step();
+                trial.Step();
+                Require(trial.Copper - trial.Arrears == before + Prototype.Pay(job), $"Available {job} shift");
                 bool specialist = hero.Role == role;
-                var paid = game.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == job);
-                var practice = game.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == training);
+                var paid = trial.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == job);
+                var practice = trial.Ledger.Single(e => e.HeroId == hero.Id && e.Activity == training);
                 Require(paid.Progress == (specialist ? 2 : 1) && paid.Copper == Prototype.Pay(job) &&
                     paid.Skill == 0 && practice.Copper == 0 && practice.Progress == 8 &&
                     practice.Skill == (specialist ? 16 : 12) && hero.SkillFor(training) == practice.Skill,
                     $"{hero.Role} benefits from {job} and {training}");
                 Require(Prototype.Preview(hero, job) == (paid.Progress, 0) &&
-                    Prototype.Preview(hero, training) == (practice.Progress, practice.Skill) &&
+                    Prototype.Preview(hero, training, 100) == (practice.Progress, practice.Skill) &&
                     paid.Text.Contains(Prototype.StatLabel(focus)) && practice.Text.Contains(Prototype.StatLabel(focus)),
                     $"Default gains match public previews and ledger for {hero.Role} in {job} and {training}");
                 foreach (var attribute in Enum.GetValues<Ability>())
                 {
-                    int opening = hero.Id == Prototype.FighterId && attribute == Ability.Strength ? 135 : 0;
+                    int opening = hero.Id == Prototype.FighterId && attribute == Ability.Strength
+                        ? 135 + (start > Prototype.GateBlock ? Prototype.GateGain : 0) : 0;
                     Require(hero[attribute].Progress == opening + (attribute == focus ? paid.Progress + practice.Progress : 0),
                         $"{hero.Role} gains only {focus} from {job} and {training}");
                 }
@@ -477,10 +654,10 @@ static class Checks
             fighter.SkillFor(Activity.Archery), "Tara leads in Archery, Milos gains no Shields");
         g.Step();
         Require(fighter.SkillFor(Activity.Shields) > ranger.SkillFor(Activity.Shields) &&
-            fighter.Skill == 28 && ranger.Skill == 28, "The specialty advantage reverses");
+            fighter.Skill == 24 && ranger.Skill == 25, "The specialty advantage reverses");
         var summary = g.Report().Split(Environment.NewLine).Single(line => line.StartsWith(fighter.Name + "  "));
         Require(summary.Contains("Dexterity") && summary.Contains("Strength") &&
-            summary.Contains("Shields +16") && summary.Contains("Archery +12"), "Separate skill and attribute totals");
+            summary.Contains("Shields +12") && summary.Contains("Archery +12"), "Separate skill and attribute totals");
     }
 
     static void RecruitSubjects()
@@ -493,9 +670,10 @@ static class Checks
         foreach (var activity in new[] { Activity.Shields, Activity.Archery, Activity.Endurance, Activity.Shields })
         {
             g.Assign(hire.Id, g.Block, activity);
-            Require(Prototype.Preview(hire, activity) == Prototype.Preview(g.Heroes[0], activity),
+            Require(Prototype.Preview(hire, activity) == Prototype.Preview(g.Heroes[0], activity, hire.Fatigue.Efficiency(activity)),
                 "Planner previews never reveal the prospect's drill pattern");
             g.Step();
+            g.Step(); // Rest between sessions to isolate the learner sequence.
         }
         Require(g.Ledger.Where(e => e.HeroId == hire.Id && e.Drills > 0).Select(e => e.Drills)
             .SequenceEqual(new[] { 7, 7, 7, 2 }), "Each practice has an independent session sequence");
@@ -569,7 +747,7 @@ static class Checks
         train.Assign(Role.Fighter, 4, Activity.Shields);
         for (int i = 0; i < 28; i++) { work.Step(); train.Step(); }
         int StrengthGain(GuildWeek g) => g.Ledger.Where(e => e.Role == Role.Fighter).Sum(e => e.Progress);
-        Require(work.Copper == 189 && train.Copper == 184 && StrengthGain(train) - StrengthGain(work) == 6
+        Require(work.Copper == 186 && train.Copper == 181 && StrengthGain(train) - StrengthGain(work) == 6
             && train.Heroes[0].Skill > work.Heroes[0].Skill, "Tuesday trade-off");
     }
 
@@ -647,9 +825,11 @@ static class Checks
         Require(steady.Cost > before && !g.Hire(steady.Id) && !g.Hire(talent.Id) && !g.Hire("unknown")
             && g.HiredId == null && g.Heroes.Count == 6 && g.Copper == before && g.Report() == initial,
             "Invalid or unaffordable signing leaves the guild unchanged");
-        foreach (var h in g.Heroes.Take(2)) g.Assign(h.Id, g.Block, Activity.Clinic);
-        g.Assign(Role.Rogue, g.Block, Activity.RepairLocks);
-        g.Assign(Role.Wizard, g.Block, Activity.Timber);
+        g.Assign(Role.Cleric, g.Block, Activity.Clinic);
+        g.Assign(Role.Wizard, g.Block, Activity.Appraisal);
+        g.Assign(Role.Fighter, g.Block, Activity.Patrol);
+        g.Assign(Role.Rogue, g.Block, Activity.Timber);
+        g.Assign(Role.Barbarian, g.Block, Activity.Freight);
         g.Step();
         before = g.Copper;
         Require(g.AvailableCopper == steady.Cost && g.Hire(steady.Id) && g.Copper == g.Tonight &&
@@ -660,8 +840,9 @@ static class Checks
             g.Copper == before - steady.Cost && hero.Earned == 0, "One fee, no wages on arrival");
         Require(hero.Name == steady.Name && hero.Role == steady.Role && g.ActiveSlots == 4 &&
             Enum.GetValues<Ability>().All(a => hero[a].Score == steady[a]), "Identity and scores survive signing");
-        for (int slot = g.Block; slot < GuildWeek.BlocksPerWeek; slot += 4) g.Assign(hero.Id, slot, Activity.Clinic);
+        for (int slot = g.Block; slot < GuildWeek.BlocksPerWeek; slot += 4) g.Assign(hero.Id, slot, Activity.Timber);
         while (g.Block < GuildWeek.BlocksPerWeek) g.Step();
+        while (g.Copper < talent.Cost && g.Block < 112) g.Step();
         Require(g.Copper >= talent.Cost && !g.Hire(talent.Id) && g.Heroes.Count == 7 && !g.SendScout(g.Scout),
             "Second offer stays closed even when affordable");
     }
@@ -685,10 +866,10 @@ static class Checks
             recruit[Ability.Strength].Progress == training.Progress + Prototype.WorkGain,
             "Training and work develop only the participant");
         Require(g.Ledger.Single(e => e.Activity == Activity.Gate).HeroId == milos.Id &&
-            g.Ledger.Single(e => e.Missed).HeroId == milos.Id && recruit.Earned == Prototype.TimberPay,
+            g.Ledger.Single(e => e.Missed).HeroId == milos.Id && recruit.Earned == 6,
             "Only Milos was away");
         while (g.Block <= work + GuildWeek.BlocksPerWeek) g.Step();
-        Require(recruit.Earned == 2 * Prototype.TimberPay && g.Copper == Prototype.StartingCopper + g.Ledger.Sum(e => e.Copper)
+        Require(recruit.Earned == 12 && g.Copper == Prototype.StartingCopper + g.Ledger.Sum(e => e.Copper)
             && g.Ledger.Where(e => e.HeroId == c.Id).All(e => e.Text.Contains(c.Name)),
             "Individual wages repeat and reconcile with the fee and guild total");
     }
@@ -719,9 +900,9 @@ static class Checks
             string id = (expensive ? offers.Last() : offers.First()).Id;
             while (g.Block < 17) g.Step();
             Require(g.Hire(id), "Friday wages fund either offer");
-            for (int i = 0; i < 6; i++) g.Assign(id, g.Block + i, Activity.Shields);
+            for (int i = 0; i < 6; i++) g.Assign(id, g.Block + i*2, Activity.Shields);
             g.Speed = speed;
-            g.Advance(6 * Prototype.BlockMs / speed);
+            g.Advance(12 * Prototype.BlockMs / speed);
             var training = g.Ledger.Where(e => e.HeroId == id && e.Activity == Activity.Shields).ToArray();
             Require(training.Length == 6 && training.All(e => e.Drills > 0 && e.Progress == e.Drills && e.Skill > 0)
                 && !g.Report().Contains("determination", StringComparison.OrdinalIgnoreCase),

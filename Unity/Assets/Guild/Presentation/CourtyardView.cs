@@ -142,8 +142,8 @@ public sealed partial class GuildBoard
     (Rect day, Rect clock, Rect hero, Rect actions, Rect hints) HudPanels()
     {
         float w = Screen.width / HudScale, h = Screen.height / HudScale;
-        return (new Rect(16, 16, 410, 55), new Rect(w - 485, 16, 469, 55),
-            new Rect(16, h - 84, 308, 68), new Rect(w - 310, h - 76, 294, 60),
+        return (new Rect(16, 16, 410, 55), new Rect(w - 583, 16, 567, 55),
+            new Rect(16, h - 106, 308, 90), new Rect(w - 310, h - 76, 294, 60),
             new Rect(w / 2 - 210, h - 51, 420, 35));
     }
 
@@ -219,14 +219,24 @@ public sealed partial class GuildBoard
             }
         }
         if (HudButton(new Rect(x, clock.y + 9, 96, 35), "Next block")) NextBlock();
+        if (HudButton(new Rect(x+100,clock.y+9,94,35),Game.Camping ? "Dawn" : "End day",Game.Camping))
+        {
+            if (Game.Camping) NextBlock(); else TurnTo(Leaf.Camp);
+        }
         Fill(new Rect(clock.x + 9, clock.y + 46, (clock.width - 18) * Game.ElapsedMs / Prototype.BlockMs, 2), Gold);
 
         Frame(hero);
         var member = Game.Heroes[selected];
         Text(hero.x + 16, hero.y + 7, 189, 28, $"{member.Name}   ·   {member.Role}", 19, Paper, true);
-        string duty = Prototype.Label(Game.Current(member.Id));
+        var order=Game.CurrentShift(member.Id);
+        string duty = slot%4==3 && order.Actual==Activity.Idle ? "Camp" : Prototype.Label(order.Actual);
+        var f=member.Fatigue;
+        Text(hero.x+16,hero.y+58,282,24,$"Body {f.Body} {Fatigue.Condition(f.Body)}   ·   Mind {f.Mind} {Fatigue.Condition(f.Mind)}",13,
+            f.NeedsRest ? Coral : Linen,true);
         string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {Coins.Format(member.Earned)}";
-        Text(hero.x + 16, hero.y + 33, 189, 25, detail, 15, Gold);
+        if (!world.Walking(selected) && (order.Reason!=Change.None || order.Efficiency<100))
+            detail=Outcome(order,slot);
+        Text(hero.x+16,hero.y+33,191,25,detail,detail.Length>23 ? 12 : 15,Gold);
         if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
             following = !following;
         Frame(actions);

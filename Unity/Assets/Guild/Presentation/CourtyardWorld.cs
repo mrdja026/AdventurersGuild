@@ -49,6 +49,7 @@ sealed partial class CourtyardWorld
                 Paint(pair[0],tint);
         }
         Landscape();
+        BuildHearth();
         Place("Hall",-3,5.8f,180);
         Place("Clinic",7.4f,6.8f,202);
         Place("Timber",-10,-1.1f,141);
@@ -153,6 +154,8 @@ sealed partial class CourtyardWorld
             displayed = game;
             foreach (var actor in actors.Values) actor.Root.gameObject.SetActive(false);
         }
+        bool night = game.Block%4==3;
+        LightYard(game.Block%4,elapsed);
         roster.Clear();
         occupied.Clear();
         terrace=0;
@@ -167,7 +170,13 @@ sealed partial class CourtyardWorld
             if (task==Activity.Gate) { pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; }
             else if (task!=Activity.Idle) workshop=Seat(task,out pos,out angle);
             var actor = Actor(hero.Id);
-            actor.Move(pos,angle,task,elapsed,realSeconds);
+            bool camp=night && task==Activity.Idle;
+            if (camp)
+            {
+                pos=CampSeats[i];
+                angle=Quaternion.LookRotation(hearth.position-pos).eulerAngles.y;
+            }
+            actor.Move(pos,angle,task,elapsed,realSeconds,hero.Fatigue,camp);
             if (workshop==null) continue;
             activeStations.Add(workshop);
             if (!actor.Walking) workshop.Perform(actor);
@@ -182,6 +191,7 @@ sealed partial class CourtyardWorld
             string scout=Prototype.RecruiterNames[i];
             bool away=game.Scout==scout && game.BlocksUntilReturn>0 && game.BlocksUntilReturn<=Prototype.TripBlocks;
             var pos=away ? new Vector3(-2.55f,.02f,-9.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
+            if (!away && night) pos=new Vector3(.15f+i*1.22f,0,.32f);
             Actor(scout).Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }
         ring.position=Position(selected)+Vector3.up*.045f;

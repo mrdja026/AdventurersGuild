@@ -1,6 +1,27 @@
 # Guild balance and activity playtest
 
-## Current playtest · G23–G32
+## Current playtest · G34–G37
+
+Run `dotnet run --project Week -- balance`. The ten schedules use 80c and the original six with immediate scouting, no signing, no purchases and Rest fallback. A hire date includes nightly reserves and the new member's costs. Values remain provisional in `Prototype.cs`.
+
+| Week one | Rada | Dara | Paid | Costs | Cash | Skill | Forced rests | Unavailable jobs |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | Mon | Fri | 30 | 249c | 186c | 448 | 0 | 0 |
+| Six timber shifts first | Wed | Sun | 27 | 236c | 157c | 452 | 0 | 3 |
+| Only Milos works first | Thu | — | 25 | 203c | 147c | 508 | 0 | 0 |
+| Train through all rest | Mon | — | 29 | 236c | 149c | 1,108 | 45 | 0 |
+| Fill daytime rest, camp nightly | Mon | Sun | 30 | 239c | 154c | 1,156 | 0 | 0 |
+| Best six posted, one practice, camp | Mon | Wed | 42 | 295c | 294c | 656 | 0 | 0 |
+| Daily specialties | Mon | Thu | 31 | 244c | 164c | 976 | 49 | 3 |
+| Daily clinic | — | — | 5 | 158c | 22c | 976 | 58 | 15 |
+| Daily timber | — | — | 17 | 184c | 32c | 980 | 56 | 7 |
+| All training | — | — | 0 | 133c | 0c | 1,428 | 46 | 0 |
+
+All training leaves 53c in arrears. The three daily job stress tests fill all other blocks with practice. Exhaustion is checked before demand. A worker resting automatically does not compete for an opening. The default earns 355c, spends 128c on pay and shares plus 121c on bills, and can sign Rada at block 2 or Dara at block 17. Nightly camp earns 5c and 48 skill more than filling all rest on the default template.
+
+**Next playtest.** Try moving Mira's Sunday practice after appraisal. Check whether 3c net is enough to change your plan. Compare evening practice followed by full sleep with an evening off. Full overnight recovery still makes a final drill attractive. Keep tuning provisional.
+
+## Historical baseline · G23–G32
 
 Run `dotnet run --project Week -- balance`. Costs, pay and fees remain provisional. Results use six adventurers, 80 copper at the start, immediate scouting and no purchases. The report arrives Monday evening. Each hiring date is the first affordable alternative assuming no one has signed.
 
@@ -15,7 +36,7 @@ Run `dotnet run --project Week -- balance`. Costs, pay and fees remain provision
 
 Default gross receipts of 359c cover 129c in wages and shares plus 121c in bills. The guild reserves the current night's costs plus 3c for the new member when hiring. Buying a tool can postpone a signing. At scout return only 2c remains free after signing Rada.
 
-**Watch in playtesting.** Repeating clinic shifts across the roster makes Dara affordable on Tuesday. Rest currently has no mechanical advantage over training. Test demand limits and recovery incentives separately before changing pay. Neither is approved.
+**Watch in playtesting.** Repeating clinic shifts across the roster makes Dara affordable on Tuesday. Rest currently has no mechanical advantage over training. Test demand limits and recovery incentives separately before changing pay. G34–G37 subsequently introduced both systems.
 
 ## Historical comparison
 

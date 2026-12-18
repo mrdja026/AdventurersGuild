@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 public sealed partial class GuildBoard
 {
-    enum Leaf { Closed, Title, Pause, Settings, DisplayCheck, Replace, Leave, Quit, SaveError }
+    enum Leaf { Closed, Title, Pause, Settings, DisplayCheck, Replace, Leave, Quit, SaveError, Camp, Morning }
     Leaf leaf;
     bool inCampaign, allowQuit;
     int menuFrame = -1;
@@ -79,6 +79,8 @@ public sealed partial class GuildBoard
                     if (!InCourtyard || credits) return false;
                     OpenPause();
                     break;
+                case Leaf.Camp:
+                case Leaf.Morning:
                 case Leaf.Pause: ResumeGame(); break;
                 case Leaf.Title: TurnTo(Leaf.Quit); break;
                 case Leaf.DisplayCheck: RevertDisplay(); break;
@@ -110,6 +112,8 @@ public sealed partial class GuildBoard
             case Leaf.Title:
             case Leaf.Pause: CampaignPage(); break;
             case Leaf.Settings: SettingsPage(); break;
+            case Leaf.Camp: CampPage(); break;
+            case Leaf.Morning: MorningPage(); break;
             case Leaf.SaveError: SaveErrorPage(); break;
             default: ConfirmationPage(); break;
         }

@@ -6,6 +6,21 @@ namespace Guild.Simulation
     // G14: illustrative content and tuning only. No answers to GDD section 16.
     public static partial class Prototype
     {
+        // G36–37 playtest.
+        public const int Tired = 5, Exhausted = 8, ForcedRest = 12;
+        public const int TiredPercent = 75, ExhaustedPercent = 50;
+        public const int DayRecovery = 5, MaxConBonus = 2, LostSleep = 3;
+        public const int JobLoad = 4, JobSecondary = 1, PracticeLoad = 5, PracticeSecondary = 2;
+        public static int Openings(Activity work, int day)
+        {
+            if (Pay(work) == 0 || day < 0) throw new ArgumentOutOfRangeException();
+            var pattern = Subjects[Activities[work].index].openings;
+            if (work == Activity.ScrollCopying && day / 7 % 2 == 1) pattern = "0100100";
+            return pattern[day % 7] - '0';
+        }
+        public static string Sponsor(Activity job) => Subjects[Activities[job].index].sponsor;
+        public static bool Physical(Activity task) => Subjects[Activities[task].index].physical;
+
         public const int BlockMs = 4000, StartingCopper = 80, TimberPay = 8, ClinicPay = 20;
         public const int DailyWage = 1, Meal = 1, Lodging = 1, Repair = 1, Hall = 1, SharePercent = 20;
         // Round a worker's fractional copper in their favour.
@@ -19,20 +34,22 @@ namespace Guild.Simulation
 
         // G23 playtest. Specialties affect growth. Every hero gets the same wage for a job.
         private const int OtherWorkGain = 1, OtherSkillPercent = 75;
-        private static readonly (Role Specialist, Activity Work, Activity Training, int Pay, Ability Focus)[] Subjects =
+        // Each openings digit represents a day of funded shifts, Monday first.
+        private static readonly (Role Specialist, Activity Work, Activity Training, int Pay, Ability Focus,
+            string sponsor, string openings, bool physical)[] Subjects =
         {
-            (Role.Fighter, Activity.Timber, Activity.Shields, TimberPay, Ability.Strength),
-            (Role.Cleric, Activity.Clinic, Activity.Restoration, ClinicPay, Ability.Wisdom),
-            (Role.Rogue, Activity.RepairLocks, Activity.Lockpicking, 11, Ability.Dexterity),
-            (Role.Wizard, Activity.Appraisal, Activity.Warding, 16, Ability.Intelligence),
-            (Role.Ranger, Activity.Fletching, Activity.Archery, 6, Ability.Dexterity),
-            (Role.Barbarian, Activity.Freight, Activity.HeavyAxe, 5, Ability.Strength),
-            (Role.Fighter, Activity.Patrol, Activity.Endurance, 12, Ability.Constitution),
-            (Role.Cleric, Activity.Mediation, Activity.Persuasion, 13, Ability.Charisma),
-            (Role.Rogue, Activity.TrapInspection, Activity.Investigation, 18, Ability.Intelligence),
-            (Role.Wizard, Activity.ScrollCopying, Activity.Calligraphy, 9, Ability.Dexterity),
-            (Role.Ranger, Activity.Guiding, Activity.Tracking, 10, Ability.Wisdom),
-            (Role.Barbarian, Activity.CrewLead, Activity.Rallying, 14, Ability.Charisma)
+            (Role.Fighter, Activity.Timber, Activity.Shields, TimberPay, Ability.Strength, "Ognjen", "3333333", true),
+            (Role.Cleric, Activity.Clinic, Activity.Restoration, ClinicPay, Ability.Wisdom, "Vesna", "1111011", false),
+            (Role.Rogue, Activity.RepairLocks, Activity.Lockpicking, 11, Ability.Dexterity, "Luka", "1101111", false),
+            (Role.Wizard, Activity.Appraisal, Activity.Warding, 16, Ability.Intelligence, "Lenka", "1111101", false),
+            (Role.Ranger, Activity.Fletching, Activity.Archery, 6, Ability.Dexterity, "Radomir", "1111111", true),
+            (Role.Barbarian, Activity.Freight, Activity.HeavyAxe, 5, Ability.Strength, "Petar", "3333333", true),
+            (Role.Fighter, Activity.Patrol, Activity.Endurance, 12, Ability.Constitution, "Branka", "1000100", true),
+            (Role.Cleric, Activity.Mediation, Activity.Persuasion, 13, Ability.Charisma, "Neda", "0010000", false),
+            (Role.Rogue, Activity.TrapInspection, Activity.Investigation, 18, Ability.Intelligence, "Luka", "0000010", false),
+            (Role.Wizard, Activity.ScrollCopying, Activity.Calligraphy, 9, Ability.Dexterity, "Lenka", "0101000", false),
+            (Role.Ranger, Activity.Guiding, Activity.Tracking, 10, Ability.Wisdom, "Anka", "0010001", false),
+            (Role.Barbarian, Activity.CrewLead, Activity.Rallying, 14, Ability.Charisma, "Petar", "0000100", false)
         };
 
         public static IReadOnlyList<Activity> Works { get; } =
@@ -48,15 +65,16 @@ namespace Guild.Simulation
             throw new ArgumentOutOfRangeException(nameof(role));
         }
 
-        private static readonly Dictionary<Activity, (Role specialist, Ability focus, int pay, bool training)> Activities =
-            new Dictionary<Activity, (Role, Ability, int, bool)>();
+        private static readonly Dictionary<Activity, (Role specialist, Ability focus, int pay, bool training, int index)> Activities =
+            new Dictionary<Activity, (Role, Ability, int, bool, int)>();
 
         static Prototype()
         {
-            foreach (var s in Subjects)
+            for (int i = 0; i < Subjects.Length; i++)
             {
-                Activities.Add(s.Work, (s.Specialist, s.Focus, s.Pay, false));
-                Activities.Add(s.Training, (s.Specialist, s.Focus, 0, true));
+                var s = Subjects[i];
+                Activities.Add(s.Work, (s.Specialist, s.Focus, s.Pay, false, i));
+                Activities.Add(s.Training, (s.Specialist, s.Focus, 0, true, i));
             }
         }
 
@@ -98,10 +116,10 @@ namespace Guild.Simulation
         };
 
         // Show nominal gains before the cap without revealing a recruit's next drill count.
-        public static (int progress, int skill) Preview(Hero hero, Activity activity) =>
-            Gains(hero, activity, preview: true);
+        public static (int progress, int skill) Preview(Hero hero, Activity activity, int? efficiency = null) =>
+            Gains(hero, activity, efficiency ?? hero.Fatigue.Efficiency(activity), preview: true);
 
-        internal static (int progress, int skill) Gains(Hero hero, Activity activity, bool preview = false)
+        internal static (int progress, int skill) Gains(Hero hero, Activity activity, int efficiency = 100, bool preview = false)
         {
             if (activity == Activity.Idle) return (0, 0);
             if (activity == Activity.Gate) return (GateGain, 0);
@@ -109,6 +127,7 @@ namespace Guild.Simulation
             bool specialist = hero.Role == subject.specialist;
             if (!subject.training) return (specialist ? WorkGain : OtherWorkGain, 0);
             var (drills, rate) = preview ? (Drills, SkillPerDrill) : Practice(hero.Id, hero.SessionsFor(activity));
+            drills = Math.Max(1, drills * efficiency / 100);
             int skill = drills * rate;
             if (!specialist) skill = skill * OtherSkillPercent / 100;
             return (drills, skill + hero.ToolBonus(activity));

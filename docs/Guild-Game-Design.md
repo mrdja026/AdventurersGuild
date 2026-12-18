@@ -55,6 +55,14 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 **Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. Every hero has access to twelve jobs and twelve subjects in the courtyard. The [balance notes](planning/BALANCE.md) track provisional class bonuses and hiring dates.
 
+### Camp and daily orders · G34–G37
+
+**Confirmed.** Physical and mental fatigue affect work receipts and training. A daytime break helps, a night spent at camp clears fatigue, and extreme exhaustion forces rest. Night orders remain available. End Day lets the player send the guild to camp for one night while keeping the repeating plan. Work already underway finishes. The guild pays its bills once and pauses at the morning report after an explicit End Day. Ordinary playback continues automatically.
+
+Riverside posts finite daily openings, with more common labor than skilled work and occasional changes announced in advance. All four blocks share that supply. Resolve absence and exhaustion before assigning jobs. Earlier shifts take priority. Prefer a matching specialist on simultaneous requests, then use the adventurer's stable ID. Unavailable work leads to a chosen practice or rest, defaulting to rest. Apply only the actual activity's fatigue and rewards. Keep the weekly order.
+
+**Playtest.** See [camp and work](planning/CAMP-AND-WORK.md) for the Body and Mind thresholds, Constitution bonus, sponsors, late barge and calendar. Preserve the actual underway choice across saves. Fatigue is visible and separate from private determination. The gate remains a scripted event. Injuries and expedition fatigue remain open.
+
 ### Example weekly template
 
 | Adventurer | Monday morning | Monday afternoon | Tuesday morning |

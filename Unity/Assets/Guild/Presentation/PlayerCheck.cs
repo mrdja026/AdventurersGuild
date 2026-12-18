@@ -56,6 +56,92 @@ public sealed partial class GuildBoard
         if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFilm") >= 0)
             yield return Film();
 
+        // Exercise the actual evening, fallback picker and camp controls.
+        ShowCourtyard(false);
+        OpenPicker(0);
+        choosingFallback=true;
+        ChooseActivity(Activity.Shields);
+        ChooseActivity(Activity.Clinic);
+        Forecast(Game.Heroes[0]);
+        if (projected[0].Actual!=Activity.Shields || projected[0].TakenBy!="Iva")
+        {
+            Debug.LogError("FAIL fallback forecast");
+            Application.Quit(1);
+            yield break;
+        }
+        if (capture)
+        {
+            OpenPicker(0);
+            ScreenCapture.CaptureScreenshot("Fallback.png");
+            yield return null;
+            SetPage(3);
+            ScreenCapture.CaptureScreenshot("Orders.png");
+            yield return null;
+            SetPage(0);
+        }
+        NextBlock();
+        NextBlock();
+        if (Game.Heroes[0].Fatigue.Body!=10) { Debug.LogError("FAIL fallback load"); Application.Quit(1); yield break; }
+        if (capture)
+        {
+            ScreenCapture.CaptureScreenshot("Strain.png");
+            yield return null;
+        }
+        OpenPicker(2);
+        ChooseActivity(Activity.Shields);
+        SelectHero(1);
+        OpenPicker(2);
+        ChooseActivity(Activity.Restoration);
+        OpenPicker(3);
+        ChooseActivity(Activity.Warding);
+        SelectHero(0);
+        TurnTo(Leaf.Camp);
+        if (capture) ScreenCapture.CaptureScreenshot("EndDay.png");
+        yield return null;
+        StartCamp();
+        ChangeSpeed(0);
+        for(int i=0;i<96;i++) world.Tick(Game,0,.04f,.04f);
+        if (!Game.Heroes[0].Fatigue.NeedsRest || !Game.Heroes[1].Fatigue.NeedsRest ||
+            world.Walking(0) || world.Walking(1))
+        {
+            Debug.LogError("FAIL exhausted camp arrivals");
+            Application.Quit(1);
+            yield break;
+        }
+        focus=new Vector3(-3,1,1.25f);
+        viewSize=3.9f;
+        yield return null;
+        var wrist=world.Joint(0,"milos_HandL");
+        var brow=world.Joint(1,"iva_HandL");
+        bool breathing=false,thinking=false;
+        for(int i=0;i<50;i++)
+        {
+            world.Tick(Game,0,.08f,.08f);
+            breathing |= Vector3.Distance(wrist,world.Joint(0,"milos_HandL"))>.04f;
+            thinking |= Vector3.Distance(brow,world.Joint(1,"iva_HandL"))>.16f;
+        }
+        if (capture) ScreenCapture.CaptureScreenshot("Camp.png");
+        yield return null;
+        if (!breathing || !thinking || Game.Block!=3 || !Game.Camping)
+        {
+            Debug.LogError($"FAIL camp pose {breathing}/{thinking}");
+            Application.Quit(1);
+            yield break;
+        }
+        ChangeSpeed(10);
+        float untilDawn=Time.realtimeSinceStartup+8;
+        while (Game.Speed!=0 && Time.realtimeSinceStartup<untilDawn) yield return null;
+        if (capture) ScreenCapture.CaptureScreenshot("Dawn.png");
+        yield return null;
+        if (Game.Block!=4 || Game.Bills.Count!=1 || Game.Heroes[0].Fatigue.Body!=0 || leaf!=Leaf.Morning)
+        {
+            Debug.LogError("FAIL dawn");
+            Application.Quit(1);
+            yield break;
+        }
+        Debug.Log("PASS fallback, camp poses, day close and morning report");
+        ResumeGame();
+        SetCampaign(new GuildWeek());
         if (!EveryAssignment())
         {
             Application.Quit(1);
@@ -319,33 +405,47 @@ public sealed partial class GuildBoard
         foreach (var choices in new[]{Prototype.Works,Prototype.Trainings})
         foreach (var activity in choices)
         {
-            var demo=new GuildWeek();
-            foreach (var h in demo.Heroes) demo.Assign(h.Id,0,activity);
-            world.Tick(demo,0,0,0);
-            var start=new Vector3[demo.Heroes.Count];
-            var moves=new bool[start.Length];
-            for(int i=0;i<start.Length;i++)
+            bool job=Prototype.Pay(activity)>0;
+            for(int applicant=0;applicant<(job ? 6 : 1);applicant++)
             {
-                start[i]=world.Joint(i,demo.Heroes[i].Id+"_HandL");
-                for(int j=0;j<i;j++)
-                    if(Vector3.Distance(world.Position(i),world.Position(j))<1.1f)
+                var demo=new GuildWeek();
+                foreach (var h in demo.Heroes)
+                    for (int slot=0; slot<28; slot++) demo.Assign(h.Id,slot,Activity.Idle);
+                while (job && Prototype.Openings(activity,demo.Block/4)==0) demo.EndDay();
+                for(int n=0;n<6;n++)
+                    if (!job || (n+6-applicant)%6 < Prototype.Openings(activity,demo.Block/4)) demo.Assign(demo.Heroes[n].Id,demo.Block,activity);
+                if (demo.Current(demo.Heroes[applicant].Id)!=activity)
+                {
+                    Debug.LogError($"FAIL missing assignment {activity}");
+                    return false;
+                }
+                world.Tick(demo,0,0,0);
+                var start=new Vector3[demo.Heroes.Count];
+                var moves=new bool[start.Length];
+                for(int i=0;i<start.Length;i++)
+                {
+                    start[i]=world.Joint(i,demo.Heroes[i].Id+"_HandL");
+                    for(int j=0;j<i;j++)
+                        if(demo.Current(demo.Heroes[i].Id)==activity && demo.Current(demo.Heroes[j].Id)==activity &&
+                            Vector3.Distance(world.Position(i),world.Position(j))<1.1f)
+                        {
+                            Debug.LogError($"FAIL {activity} shared station {i}/{j}");
+                            return false;
+                        }
+                }
+                for(int tick=0;tick<32;tick++)
+                {
+                    world.Tick(demo,0,.04f,.12f);
+                    for(int i=0;i<start.Length;i++)
+                        moves[i]|=Vector3.Distance(start[i],world.Joint(i,demo.Heroes[i].Id+"_HandL"))>.025f;
+                }
+                for(int i=0;i<start.Length;i++)
+                    if((!job || i==applicant) && !moves[i])
                     {
-                        Debug.LogError($"FAIL {activity} shared station {i}/{j}");
+                        Debug.LogError($"FAIL {activity} stationary hand {i}");
                         return false;
                     }
             }
-            for(int tick=0;tick<32;tick++)
-            {
-                world.Tick(demo,0,.04f,.12f);
-                for(int i=0;i<start.Length;i++)
-                    moves[i]|=Vector3.Distance(start[i],world.Joint(i,demo.Heroes[i].Id+"_HandL"))>.025f;
-            }
-            for(int i=0;i<start.Length;i++)
-                if(!moves[i])
-                {
-                    Debug.LogError($"FAIL {activity} stationary hand {i}");
-                    return false;
-                }
         }
         Debug.Log("PASS 144 cross-class poses and simultaneous assignment spacing");
         return true;

@@ -17,6 +17,11 @@ namespace Guild.Simulation
                 if (Activity == Activity.Upkeep) return $"{stamp} paid wages and upkeep   {Coins.Signed(Copper)}";
                 if (Activity == Activity.Repayment) return $"{stamp} repaid arrears   {Coins.Signed(Copper)}";
                 if (Missed) return $"{stamp} missed {Prototype.Label(Activity)} (late return, no rewards)";
+                if (Reason == Change.NoOpening) stamp += $" · {Prototype.Label(Request)} unavailable";
+                if (Reason == Change.Overworked) stamp += " · Overworked";
+                if (Reason == Change.Camp) stamp += " · End day";
+                if (Activity == Activity.Idle) return stamp + (Block % 4 == 3 ? " · Camp" : " · Rest");
+                if (Efficiency < 100) stamp += $" · {Efficiency}%";
                 string source = Activity == Activity.Gate ? "Gate failed" : Prototype.Label(Activity);
                 string gain = Progress > 0 ? $"+{Progress}" : "capped";
                 string stat = Prototype.StatLabel(Prototype.Focus(Activity));

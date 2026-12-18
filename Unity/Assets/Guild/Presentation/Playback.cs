@@ -23,8 +23,13 @@ public sealed partial class GuildBoard
         fractionMs += FrameSeconds * 1000.0 / (watch ? WatchDivisor : 1);
         int ms = (int)fractionMs;
         fractionMs -= ms;
+        if (Game.Camping && Game.ElapsedMs + (long)ms * Game.Speed >= Prototype.BlockMs)
+        {
+            NextBlock();
+            return;
+        }
         // Stop at the report when watching the trip. Leave the arrival block editable.
-        if (recruiting && Game.BlocksUntilReturn > 0 &&
+        if (!Game.Camping && recruiting && Game.BlocksUntilReturn > 0 &&
             Game.ElapsedMs + (long)ms * Game.Speed >= Game.BlocksUntilReturn * Prototype.BlockMs)
         {
             while (Game.BlocksUntilReturn > 0) NextBlock();
@@ -72,14 +77,17 @@ public sealed partial class GuildBoard
     {
         ChangeSpeed(0);
         fractionMs = 0;
+        bool camp = Game.Camping;
         Game.Step();
         ReviewWeek();
         stepPreview = 4.25f;
         if (Game.Block%4==0) Autosave();
+        if (camp) TurnTo(Leaf.Morning);
     }
 
     public void FinishWeek()
     {
+        if (Game.Camping) { NextBlock(); return; }
         do NextBlock();
         while (Game.Block % GuildWeek.BlocksPerWeek != 0);
     }
@@ -96,7 +104,10 @@ public sealed partial class GuildBoard
                 fresh.Assign(hero.Id, slot, Activity.Idle);
         foreach (var hero in fresh.Heroes)
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
+            {
                 fresh.Assign(hero.Id, slot, Game.Plan(hero.Id, slot));
+                fresh.SetFallback(hero.Id, slot, Game.Fallback(hero.Id, slot));
+            }
         Game = fresh;
         Autosave();
         watch = false;

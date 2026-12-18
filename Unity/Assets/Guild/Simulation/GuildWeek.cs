@@ -53,7 +53,8 @@ namespace Guild.Simulation
             public readonly Hero Hero;
             public readonly Activity[] Plan = new Activity[BlocksPerWeek];
             public int LastPaidBlock = -1;
-            public Activity Underway; // A mid-block signing starts idle.
+            public readonly Activity[] Fallback = new Activity[BlocksPerWeek];
+            public Shift Underway = new Shift(Activity.Idle, Activity.Idle, Change.None, 100); // A mid-block signing starts idle.
             public readonly Dictionary<Ability, Stat> OpeningStats = new Dictionary<Ability, Stat>();
 
             public Schedule(Hero hero)
@@ -154,15 +155,12 @@ namespace Guild.Simulation
             int now = Block % BlocksPerWeek;
             if (now / 4 != slot / 4 || slot < now || (slot == now && ElapsedMs > 0)) return -1;
             if (schedule.LastPaidBlock >= Block - Block % 4) return schedule.LastPaidBlock % BlocksPerWeek;
-            if (ElapsedMs > 0 && !Away(heroId) && Prototype.Pay(schedule.Underway) > 0) return now;
+            if (ElapsedMs > 0 && !Away(heroId) && Prototype.Pay(schedule.Underway.Actual) > 0) return now;
             return -1;
         }
 
-        private Activity Scheduled(Schedule schedule) =>
-            ElapsedMs == 0 ? schedule.Plan[Block % BlocksPerWeek] : schedule.Underway;
-
         private bool Away(string heroId) => heroId == Prototype.FighterId && Block == Prototype.GateBlock;
-        public Activity Current(string heroId) => Away(heroId) ? Activity.Gate : Scheduled(ScheduleFor(heroId));
+        public Activity Current(string heroId) => CurrentShift(heroId).Actual;
 
         public void Advance(int milliseconds)
         {
@@ -175,9 +173,7 @@ namespace Guild.Simulation
                 elapsed -= Prototype.BlockMs;
             }
             // Once a block starts, edits to its template apply to the next occurrence.
-            if (elapsed > 0 && ElapsedMs == 0)
-                foreach (var schedule in schedules.Values)
-                    schedule.Underway = schedule.Plan[Block % BlocksPerWeek];
+            if (elapsed > 0 && ElapsedMs == 0) LockOrders();
             ElapsedMs = (int)elapsed;
         }
 
@@ -187,35 +183,55 @@ namespace Guild.Simulation
         {
             // Only the next dated occurrence can complete. The template repeats, the date never does.
             if (absoluteBlock != Block) return false;
+            CompleteBlock();
+            return true;
+        }
+
+        private void LockOrders()
+        {
+            foreach (var s in schedules.Values)
+                s.Underway = Decide(s, s.Plan[Block % BlocksPerWeek]);
+        }
+
+        private void CompleteBlock()
+        {
+            if (ElapsedMs == 0) LockOrders();
             if (Block == Prototype.GateBlock) AttemptGate();
             foreach (var hero in Heroes)
             {
-                var activity = Scheduled(schedules[hero.Id]);
-                if (activity != Activity.Idle) Resolve(hero, activity, Away(hero.Id));
+                var shift = schedules[hero.Id].Underway;
+                if (shift.Reason == Change.Away)
+                {
+                    if (shift.Request != Activity.Idle) Resolve(hero, shift.Request, true, shift);
+                    continue;
+                }
+                if (shift.Actual != Activity.Idle || shift.Reason != Change.None)
+                    Resolve(hero, shift.Actual, false, shift);
+                hero.Fatigue = hero.Fatigue.After(shift.Actual, Block % 4 == 3, hero[Ability.Constitution].Modifier);
             }
             SettleUpkeep();
+            Camping = false;
             Block++;
             ElapsedMs = 0;
-            return true;
         }
 
         public bool AttemptGate()
         {
             if (gateAttempted) return false;
             gateAttempted = true;
-            Resolve(schedules[Prototype.FighterId].Hero, Activity.Gate, false);
+            Resolve(schedules[Prototype.FighterId].Hero, Activity.Gate, false, new Shift(Activity.Gate, Activity.Gate, Change.None, 100));
             return true;
         }
 
-        private void Resolve(Hero hero, Activity activity, bool missed)
+        private void Resolve(Hero hero, Activity activity, bool missed, Shift shift)
         {
-            var stat = hero[Prototype.Focus(activity)];
+            var stat = hero[Prototype.Focus(activity == Activity.Idle ? shift.Request : activity)];
             int before = stat.Score;
             int pay = 0, progress = 0, skill = 0, drills = 0;
-            if (!missed)
+            if (!missed && activity != Activity.Idle)
             {
-                pay = Prototype.Pay(activity);
-                var gains = Prototype.Gains(hero, activity);
+                pay = shift.Pay;
+                var gains = Prototype.Gains(hero, activity, shift.Efficiency);
                 if (Prototype.IsTraining(activity))
                 {
                     drills = gains.progress;
@@ -228,7 +244,8 @@ namespace Guild.Simulation
                 hero.Earned += pay;
                 hero.TodayGross += pay;
             }
-            ledger.Add(new Entry(Block, hero, activity, missed, pay, progress, skill, before, stat.Score, drills));
+            ledger.Add(new Entry(Block, hero, activity, missed, pay, progress, skill, before, stat.Score, drills)
+            { Request = shift.Request, Reason = shift.Reason, Efficiency = shift.Efficiency });
         }
     }
 }

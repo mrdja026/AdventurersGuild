@@ -7,6 +7,9 @@ using static UnityEngine.Mathf;
 // or simulation writes. A paused frame can be sampled repeatedly without drift.
 sealed partial class FigureMotion
 {
+    public Fatigue Strain;
+    public bool Resting, Camping;
+    Transform stool;
     public float Impact { get; private set; }
     public Vector3 EffectPoint { get; private set; }
 
@@ -124,6 +127,13 @@ sealed partial class FigureMotion
 
     public void Pose(Activity task, float seconds, float distance, float walkWeight)
     {
+        bool sitting = Resting && Camping;
+        if (sitting && !stool)
+        {
+            stool=Prop(root,PrimitiveType.Cylinder,"YardCedar",new Vector3(0,.21f,-.12f),new Vector3(.55f,.42f,.55f));
+            Prop(stool,PrimitiveType.Cylinder,"YardEndgrain",new Vector3(0,1,0),new Vector3(1.04f,.07f,1.04f));
+        }
+        if (stool) stool.gameObject.SetActive(sitting);
         float walk = Clamp01(walkWeight);
         if (walk > .1f) task = Activity.Idle;
         bool chop = task == Activity.Timber;
@@ -139,7 +149,8 @@ sealed partial class FigureMotion
         Impact = 0;
         EffectPoint = root.position;
         if (DrillPose(task,seconds) || FieldPose(task,seconds) || CraftPose(task,seconds) || RangePose(task,seconds)) return;
-        bool carryGear = !chop && !clinic && (!bash || fighter) && (!cast || id=="iva");
+        bool relax = Resting && id!="sena" && id!="oleg";
+        bool carryGear = !relax && !chop && !clinic && (!bash || fighter) && (!cast || id=="iva");
         sword.gear?.Show(carryGear);
         shield.gear?.Show(carryGear);
 
@@ -185,6 +196,19 @@ sealed partial class FigureMotion
             Impact = channel*channel;
         }
 
+        float stretch = .5f-.5f*Cos(seconds*1.52f+phase);
+        bool weary = Strain.Body>=Prototype.Tired;
+        bool thinking = Strain.Mind>=Prototype.Tired && Strain.Mind>=Strain.Body;
+        if (relax)
+        {
+            if (sitting) shift += new Vector3(0,-.39f,-.12f);
+            if (weary) breath = Sin(seconds*3.85f+phase);
+            lean = (sitting ? 14 : weary ? 19 : 3) + (weary ? 6 : 3)*breath;
+            shift.y += .025f*breath;
+            nod = thinking ? 16*stretch : weary ? 10 : 3*breath;
+            glance = 8*look;
+        }
+        else if (walk>0 && weary) { lean+=9*walk; nod+=6*walk; }
         Quaternion spine = Quaternion.Euler(lean, twist, 3*sway);
         Vector3 chestPos = chest.origin + shift + Vector3.up*(.009f*breath);
         Vector3 Mount(Part part) => chestPos + spine*(part.origin-chest.origin);
@@ -202,6 +226,7 @@ sealed partial class FigureMotion
             Vector3 offset = new Vector3(sign*side*(chop || bash ? .075f : 0),
                 .153f*lift*walk, Stride*z*walk - sign*(bash ? .18f : chop ? .08f : 0));
             float tilt = (26-47*swing)*lift*walk;
+            if (sitting) offset+=new Vector3(.072f*sign*side,0,.35f);
             leg.Reach(leg.upper.origin+shift, leg.end.origin+offset, Vector3.forward, Quaternion.Euler(tilt,0,0));
         }
         Step(legL, cycle, 1);
@@ -213,7 +238,31 @@ sealed partial class FigureMotion
             return arm.Reach(Mount(arm.upper), point, pole, grip);
         }
 
-        if (chop)
+        if (relax)
+        {
+            // The knees carry the weight on a stool. Standing figures stretch
+            // their shoulders, catch their breath or rub a temple.
+            Vector3 hand = new Vector3(.32f*side,sitting ? .65f : .89f,sitting ? .37f : .28f);
+            var left=hand;
+            var right=new Vector3(-hand.x,hand.y,hand.z);
+            if (thinking)
+                left=Vector3.Lerp(hand,Mount(head)+new Vector3(.25f*side,.07f+.025f*breath,.12f),Smooth(.12f,.7f,stretch));
+            else if (sitting)
+            {
+                left+=new Vector3(-.13f*side,.16f,.26f)*stretch;
+                if (weary) left.y+=.05f*breath;
+                right+=new Vector3(.13f*side,.16f,.26f)*stretch;
+            }
+            else if (!weary)
+            {
+                left=Vector3.Lerp(hand,new Vector3(.54f*side,1.95f,.16f),stretch);
+                right=Vector3.Lerp(right,new Vector3(-.54f*side,1.95f,.16f),stretch);
+            }
+            else left.y+=.08f*breath;
+            Reach(sword,left,Quaternion.identity);
+            Reach(shield,right,Quaternion.identity);
+        }
+        else if (chop)
         {
             Quaternion swing = Quaternion.Euler(41-62*draw+49*strike, 0, 0);
             Vector3 center = new Vector3(0,1.18f+.54f*draw-.34f*strike, .51f-.17f*draw+.03f*strike);
