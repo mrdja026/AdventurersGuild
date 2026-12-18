@@ -12,7 +12,8 @@ import layout
 
 base=here.parents[1]
 out=base/'Unity/Logs/Churchyard'
-assert bpy.app.background and Path(bpy.data.filepath).resolve() in (out/'Patrol-test.blend',out/'Crossfire.blend')
+is_fight=Path(bpy.data.filepath).resolve() in (out/'First-Round.blend',out/'Rehearsal.blend')
+assert bpy.app.background and (is_fight or Path(bpy.data.filepath).resolve() in (out/'Patrol-test.blend',out/'Crossfire.blend'))
 for path,digest in [(out/'Churchyard.blend','51CF6A8564093EF51C9EF3FB539B0255F8B2DB5230C7749FE9F0A4761AAE7344'),
                     (base/'Art/Figures/Miniatures.blend','321857420D92D9455D158C1AD53D6977F8F50F788EB75411ACF47ACF7465D468')]:
     assert hashlib.sha256(path.read_bytes()).hexdigest().upper()==digest
@@ -45,8 +46,34 @@ for i,turn in enumerate(moves['turns']):
         f=p['Start'] if j==0 else p['Finish'] if j==len(route)-1 else p['Start']+18*j+3
         s.frame_set(f)
         assert math.dist(p.location.xy,layout.point(h))<.12,(p.name,j,f,p.location[:],h)
+events=json.loads(bpy.data.texts['Round · events.json'].as_string())['actions'] if is_fight else []
 prev={}
 collisions=Counter()
+contacts=[]
+if is_fight:
+    record=json.loads(bpy.data.texts['Round · events.json'].as_string())
+    reference=json.loads((out/'Replay/round.json').read_text(encoding='utf8'))
+    assert len(events)==len(reference['actions'])==9
+    for e,m in zip(events,reference['actions']):
+        assert all(e[k]==v for k,v in m.items())
+        assert e['before']+(1 if e['heal'] else -1)*e['amount']==e['after']
+        if e['action'] in ('Ice lance','Marked shot'):
+            ice=e['action']=='Ice lance'
+            obj=s.objects['Ice | Lance' if ice else 'Arrow | Broadhead']
+            s.frame_set(e['impact'])
+            tip=obj.matrix_world@V((0,0,.5 if ice else 0))
+            assert (tip-V(e['strike'])).length<.002
+            for f in range(e['release']+2,e['impact']+1):
+                s.frame_set(f)
+                projection=tree(obj)
+                for b,wall in barriers.items():
+                    assert not projection.overlap(wall),(f,b.name)
+                for p in people:
+                    if p['Unit']==e['actor'] or p['Unit']==e['target'] and not ice:continue
+                    for o in parts[p].values():
+                        if (obj.location-o.matrix_world.translation).length<2.2 and projection.overlap(tree(o)):
+                            raise AssertionError((f,o.name))
+    assert s.frame_end==914
 shapes={}
 for p in people:
     for o in parts[p].values():
@@ -66,6 +93,7 @@ def actor_surface(p):
     return BVHTree.FromPolygons(np.vstack(v).tolist(),topology.setdefault(p,faces))
 
 for f in range(1,s.frame_end+1):
+    if '--beats' in sys.argv and not any(e['arrival']<=f<=e['end'] for e in events):continue
     s.frame_set(f)
     surfaces={}
     for i,p in enumerate(people):
@@ -81,8 +109,11 @@ for f in range(1,s.frame_end+1):
                     for o in p.children:
                         a=tree(o)
                         for b in q.children:
-                            if a.overlap(tree(b)):collisions[(o.name,b.name)]+=1
-                    print(f,p.name,q.name)
+                            if a.overlap(tree(b)):
+                                if is_fight and f==events[7]['impact'] and (o.name,b.name)==('Iva | Chest','Fizzle | GearR'):
+                                    contacts.append(f)
+                                else:collisions[(o.name,b.name)]+=1
+                    if f%5==0:print(f,p.name,q.name)
         touches=0
         for key,o in parts[p].items():
             if key.startswith(('Gear','Foot','Cape','Pelvis')):
@@ -99,8 +130,9 @@ for f in range(1,s.frame_end+1):
                 actor=tree(o)
                 for b in near:
                     if actor.overlap(barriers[b]):hits[(o.name,b.name)]+=1
-        assert touches,(p.name,f)
-print('Between characters',collisions)
+        if not touches:ground[p.name+" unplanted"]+=1
+if is_fight:assert contacts==[events[7]['impact']],contacts
+print('Between characters',collisions,'intentional shield strike',contacts)
 print('Obstacle contacts:',hits,'below ground:',ground,'minimums:',sorted(lowest.items(),key=lambda x:x[1])[:4])
 print('Nearest centers',closest,'plant drift',plant,'frames',s.frame_end)
 assert closest>1.29 and plant<.001 and not hits and not ground and not collisions

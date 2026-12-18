@@ -3,10 +3,11 @@ from pathlib import Path
 import bpy, sys
 base=Path(__file__).resolve().parents[2]
 out=base/'Unity/Logs/Churchyard'
-assert bpy.app.background and Path(bpy.data.filepath).resolve() in (out/'Crossfire.blend',out/'Patrol-test.blend')
+fight=Path(bpy.data.filepath).resolve() in (out/'First-Round.blend',out/'Rehearsal.blend')
+assert bpy.app.background and (fight or Path(bpy.data.filepath).resolve() in (out/'Crossfire.blend',out/'Patrol-test.blend'))
 s=bpy.context.scene
 cam,width,samples,*frames=sys.argv[sys.argv.index('--')+1:]
-s.camera=s.objects[{'wide':'Crossfire','near':'Follow the turn'}[cam]]
+s.camera=s.objects[{'wide':'Crossfire','near':'Follow the turn','film':'Round camera'}[cam]]
 prefs=bpy.context.preferences.addons['cycles'].preferences
 try:
     prefs.compute_device_type='OPTIX'
@@ -24,7 +25,7 @@ s.render.resolution_x=int(width)
 s.render.resolution_y=int(width)*5//8
 s.render.image_settings.file_format='PNG'
 s.render.image_settings.compression=20
-s.render.filepath=str(out/(cam+width)/'turn-')
+s.render.filepath=str(out/(('round-' if fight else '')+cam+width)/'turn-')
 for frame in frames:
     start,sep,end=frame.partition('-')
     s.frame_start=int(start)

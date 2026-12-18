@@ -14,23 +14,32 @@ base=here.parents[1]
 out=base/'Unity/Logs/Churchyard'
 assert bpy.app.background and Path(bpy.data.filepath).resolve()==out/'Churchyard.blend'
 mode=sys.argv[sys.argv.index('--')+1]
-assert mode in ('test','save')
+assert mode in ('test','save','rehearse','combat')
+combat=mode in ('rehearse','combat')
 dest=out/('Patrol-test.blend' if mode=='test' else 'Crossfire.blend')
-if mode=='save' and dest.exists():raise FileExistsError(dest)
+if combat:
+    import combat_round as fight
+    dest=out/('Rehearsal.blend' if mode=='rehearse' else 'First-Round.blend')
+if mode in ('save','combat') and dest.exists():raise FileExistsError(dest)
 replay=(out/'Replay/moves.json').read_text(encoding='utf-8-sig')
 data=json.loads(replay)
+if combat:
+    full=json.loads((out/'Replay/round.json').read_text(encoding='utf8'))
+    assert all(full[k]==v for k,v in data.items())
+    events=full['actions']
 units=data['units']
 turns=data['turns']
 models={'Fighter':'milos','Cleric':'iva','Rogue':'vuk','Wizard':'mira','Ranger':'tara','Barbarian':'bora'}
 assert len(units)==9 and {t['actor'] for t in turns}==set(range(9)) and len(turns)==9
 s=bpy.context.scene
-s.name='Crossfire | First round'
+s.name='Crossfire | Clash at dusk' if combat else 'Crossfire | First round'
 s.timeline_markers.clear()
 s['Source']='Protect Casters · round 1 · seed '+str(data['seed'])
 s['Playback']='Movement only. Space plays the nine turns. Timeline markers identify the acting character.'
 def note(name,content):
     t=bpy.data.texts.new(name);t.write(content);t.use_fake_user=True
 note('Crossfire · moves.json',replay)
+if combat:s['Playback']='Space plays all nine turns. See the action markers and the embedded round record for results.'
 note('Crossfire · movement',s['Source']+'\n'+s['Playback']+'\nSee Art/Churchyard for credits, sources and reproduction.')
 ink=next(c for c in s.collection.children if c.name.startswith('04 '))
 ink.name='04 | Footing and active paths'
@@ -91,7 +100,7 @@ def cast(index,unit,motion,last):
                 slot.material=paint
         parts[key]=obj
         bind[key]=orig.location-origin
-    animate(index,model,root,parts,bind,motion,size,last)
+    animate(index,model,root,parts,bind,motion,size,last,fight.Performance(index,events) if combat else None)
 
 def xyz(h):
     return V((*layout.point(h),0))
@@ -141,7 +150,10 @@ for t in turns:
     trace(t,points,motion)
     s.timeline_markers.new(units[i]['name']+'  /  '+str(len(cells)-1)+' hex',frame=cursor-7)
     positions[i]=cells[-1]
-    cursor=motion.end+13
+    if combat:
+        event=events[len(motions)-1]
+        cursor=fight.schedule(s,event,motion,target,units[i]['name'])
+    else:cursor=motion.end+13
 s.frame_start=1;s.frame_end=cursor+11;s.render.fps=24
 for i,unit in enumerate(units):
     cast(i,unit,motions[i],s.frame_end)
@@ -187,11 +199,16 @@ for mat in bpy.data.materials:
             if node.type=='TEX_IMAGE' and node.image.colorspace_settings.name=='sRGB':
                 nodes.active=node
                 break
+if combat:
+    fight.finish(s,events,motions,stage,wide,cam,mode,full)
+    note('Round · events.json',json.dumps(full,indent=2))
+    s.render.filepath='//Round/turn-'
+    if mode=='combat':(out/'Replay/timing.json').write_text(json.dumps(full,indent=2),encoding='utf8')
 for screen in bpy.data.screens:
     for a in screen.areas:
         if a.type=='VIEW_3D':
             sp=a.spaces.active
-            sp.camera=wide;sp.region_3d.view_perspective='CAMERA'
+            sp.camera=s.camera;sp.region_3d.view_perspective='CAMERA'
             sp.region_3d.view_camera_zoom=16
             sp.overlay.show_overlays=False
             sp.shading.color_type='TEXTURE';sp.shading.show_object_outline=False

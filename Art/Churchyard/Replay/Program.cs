@@ -23,6 +23,15 @@ var turns = round.Select(t => new
 });
 var json = JsonSerializer.Serialize(new { seed, units, turns });
 File.WriteAllText("Unity/Logs/Churchyard/Replay/moves.json", json);
-Console.WriteLine(json);
+var actions = round.Select((t, i) => new
+{
+    actor = t.Actor, target = t.Target, action = t.Action, brace = t.MovementOnly,
+    hit = t.Hit, heal = t.Healing, critical = t.Critical, amount = t.Amount,
+    before = battle.Hp(t.Target, i), after = battle.Hp(t.Target, i+1),
+    max = battle.Units[t.Target].MaxHp, text = t.Breakdown
+});
+var combat = JsonSerializer.Serialize(new { seed, units, turns, actions });
+File.WriteAllText("Unity/Logs/Churchyard/Replay/round.json", combat);
+Console.WriteLine(combat);
 
 static int[] Cell(Hex h) => new[] {h.Q, h.R};

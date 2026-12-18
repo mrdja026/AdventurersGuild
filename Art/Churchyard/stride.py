@@ -88,13 +88,14 @@ def leg(hip,ankle):
     knee=hip+axis*a+bend*sqrt(max(0,.395**2-a*a))
     return knee,DOWN.rotation_difference(knee-hip),DOWN.rotation_difference(ankle-knee)
 
-def animate(i,model,root,parts,bind,motion,scale,last):
+def animate(i,model,root,parts,bind,motion,scale,last,performance=None):
     width=bind['ThighR'].x
     first=motion.start
     last_move=motion.end
     for f in range(1,last+1):
+        action=performance.event(f) if performance else None
         # Breathing at rest requires fewer keys than a weight transfer.
-        if not first-6<=f<=last_move+9 and f%5!=1 and f!=last:continue
+        if not action and not first-6<=f<=last_move+9 and f%5!=1 and f!=last:continue
         t=(f-first)/motion.beat
         p,yaw=motion.route(t)
         world=zturn(yaw)
@@ -111,8 +112,9 @@ def animate(i,model,root,parts,bind,motion,scale,last):
             off=foot-hips-V((width*side,0,0))
             hips.z=min(hips.z,foot.z+sqrt(max(.001,.743**2-off.x**2-off.y**2)))
         assert hips.z>.52,(model,f,hips.z)
+        transforms={}
         def put(name,loc,orientation):
-            if name in parts:pose(parts[name],loc,orientation,f)
+            if name in parts:transforms[name]=(loc,orientation)
         for suffix,side in [('L',-1),('R',1)]:
             foot,orient=feet[suffix]
             hip=hips+V((side*width,0,0))
@@ -162,3 +164,7 @@ def animate(i,model,root,parts,bind,motion,scale,last):
             put(lower,elbow,fore)
             put(hand,wrist,grip)
             put('Gear'+suffix,wrist,grip)
+        if action:
+            performance.perform(action,f,world,transforms,bind)
+        for key,(loc,orientation) in transforms.items():
+            pose(parts[key],loc,orientation,f)

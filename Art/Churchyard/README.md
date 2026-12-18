@@ -1,5 +1,30 @@
 # The old churchyard · G111
 
+## Clash at dusk and the realistic lineup · G113–G114
+
+The private previews are in `Unity/Logs/Churchyard`. **First-Round.blend** contains the nine-unit performance on frames 1–914 at 24 fps. Round camera follows the exchanges. Crossfire keeps the whole board visible. **First-Round.mp4** adds a turn strip and an original effects track. The default solid viewport shows animation and simplified colors. Render with Cycles for shadows, light spill, ice and healing effects.
+
+The first two mercenaries brace. Mira misses Fizzle with Ice Lance, then Wizbang's marked shot reduces her health from eight to one. Iva restores seven points. Milos misses Fizzle and Vuk braces. Fizzle lands a critical shield bash on Iva, leaving her at two health. Gnasher braces. The simulation supplies these results. The camera, timing, movement within each hex and reactions are staging choices.
+
+**Cast/Company.blend** and **Cast/Company.png** show Milos, Iva, Vuk and Mira from left to right. The separate static study uses the supplied Iron Vagabond, Corrupted Fallen Priest and Hooded Wanderer, plus the detailed Mira from G105. Vuk's pose was relaxed on the preview copy. The three downloads had no skeletons. The animated study uses the game's existing class meshes.
+
+### Reproduction
+
+Run the G112 replay command below. It writes both moves.json and round.json. The following commands use the original G111 study. Use `rehearse` for iterations. The `combat` mode writes First-Round.blend once and emits the timing used by the video. The cast builder expects the three owner-supplied folders in Downloads. The effects track needs NumPy and SciPy. The MP4 uses FFmpeg with libass.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/Churchyard.blend --python-exit-code 1 --python Art/Churchyard/company.py -- combat
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/First-Round.blend --python-exit-code 1 --python Art/Churchyard/check_movement.py
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/First-Round.blend --python-exit-code 1 --python Art/Churchyard/render_movement.py -- film 1280 9 1-914
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python Art/Churchyard/cast.py -- final
+python -I -B Art/Churchyard/soundtrack.py
+python -I -B Art/Churchyard/tracker.py
+Push-Location Unity/Logs/Churchyard
+ffmpeg.exe -n -framerate 24 -start_number 1 -i round-film1280/turn-%04d.png -i First-Round.wav -vf 'pad=1280:896:0:0:color=0x151A20,ass=Round.ass' -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart First-Round.mp4
+Pop-Location
+```
+
 ## First round with the company · G112
 
 Open `Unity/Logs/Churchyard/Crossfire.blend`. Play with Space or use the timeline markers to jump between turns. Mint paths belong to the guild and red paths to mercenaries. Gold outlines identify the three graves and two boulders. Hide collection 04 to watch with no guides. The default Crossfire camera shows the whole field. The alternate **Follow the turn** camera cuts to each mover in order.

@@ -59,7 +59,10 @@
     "footbridge": "/root/footbridge — riverside crossing",
     "canopy": "/root/canopy — riverside trees",
     "churchyard": "/root/churchyard — village encounter and grave obstacles",
-    "pathfinder": "/root/pathfinder — Crossfire simulation paths for Blender"
+    "pathfinder": "/root/pathfinder — Crossfire simulation paths for Blender",
+    "icework": "/root/icework — Crossfire ice and healing effects",
+    "fletcher": "/root/fletcher — Crossfire archery and shield impact effects",
+    "portraitist": "/root/portraitist — separate realistic cast lineup"
   },
   "decisions": [
     {
@@ -2349,6 +2352,37 @@
         "Owner requested the actual adventurers and clarified private use following 2b0f8a1 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
         "/root/pathfinder built Art/Churchyard/Replay using Battle.Resolve. A separate runtime agent ID was unavailable. Lead animated the nine game models, staged the cameras and verified the saved preview in Unity/Logs/Churchyard/Crossfire.blend.",
         "Seed 79, Protect Casters. Checked 18 first-round steps over 526 frames with check_movement.py. Blender MCP showed playback. Only movement is depicted. See SCRATCHPAD, Crossfire company."
+      ]
+    },
+    {
+      "id": "G113",
+      "topic": "Full opening combat round in Blender",
+      "decision": "Show the first Crossfire round including actions and reactions in Blender, using the existing simulation and keeping the movement study intact.",
+      "rationale": "The owner approved the full round following G112. The current game models keep the cast consistent while the higher-detail roster is still under discussion.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "icework", "fletcher"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner approved the first Crossfire combat round after 9e38107 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "Art/Churchyard. Lead animated combat and assembled the film. /root/icework supplied spells and /root/fletcher supplied arrow and impact effects. Separate numeric IDs unavailable.",
+        "Unity/Logs/Churchyard/First-Round.blend passed 914 frames of checks with one intentional shield strike. Blender MCP confirmed live playback."
+      ]
+    },
+    {
+      "id": "G114",
+      "topic": "Separate realistic cast preview",
+      "decision": "Finish the animated round with the game figures. Show the three supplied characters alongside the realistic Mira study in a separate Blender preview. Corrupted Fallen Priest represents the cleric.",
+      "rationale": "The owner chose a separate preview after the two GLBs proved to be unrigged. Iron Vagabond as the fighter and Hooded Wanderer as the rogue are staging choices.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["portraitist", "lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied three local model folders and selected a separate cast preview during G113.",
+        "/root/portraitist built Art/Churchyard/cast.py and the local Cast/Company.blend with all six images packed. No separate numeric ID available. Lead reviewed the portrait and appended the scene in Blender."
       ]
     }
   ]
