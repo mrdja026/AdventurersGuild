@@ -1,0 +1,25 @@
+# The old churchyard · G111
+
+Local Blender study only. Keep the packed file, extracted textures and views in ignored Unity/Logs/Churchyard. Do not ship the map fragment or use these files in Unity.
+
+Open Churchyard.blend and play frames 1–96 at 24 fps. The mint ring steps around the graves. Toggle collection 04 to hide the guide. The solid viewport uses simple material colors. Use F12 for textures and lighting. Churchyard.png shows the opening position and Memorial.png shows the graves without guides.
+
+The layout follows Crossfire with Protect Casters in Unity/Assets/Guild/Simulation/HexField.cs and HexBattle.cs, with 1.56 m center spacing from Presentation/BattleHex.cs. Gold marks blocked cells. The three graves replace the log visually and grant adjacent cover under the existing rules. Two boulders block movement and sight. Mint and coral rings mark the guild and opposing deployment. The illustrative move assumes an unpinned rogue at the front. It is a legal three-step path, not a replay or a change to AI, combat, or player controls. Marginal graves and stones sit outside the board.
+
+## Source credit and limits
+
+- [re4 village (8mb)](https://sketchfab.com/3d-models/re4-village-8mb-a64e0a46c080463a8b45aef51981f38c) by [cemal](https://sketchfab.com/cemalozcan). The supplied archive lists Sketchfab Standard. We cropped, rescaled and relit a row of buildings from the supplied scene. Rights in the original game art remain unverified. This study carries no clearance for distribution.
+- [Grave Stones](https://sketchfab.com/3d-models/grave-stones-743bddbaca8e4a2caabd08c727be51ed) by AO-INTERACTIVE, [CC BY](https://creativecommons.org/licenses/by/4.0/). We isolated, resized and arranged stones from the supplied DAE and rebuilt the material using its supplied maps. The attribution matches the listing by mesh count and date. The local archive lacks its own license notice. Verify the exact source and license before any reuse outside this study.
+
+## Reproduction
+
+From the guild root with the owner's two supplied downloads under Downloads/re4-village-map and Downloads/grave-stones. The finish run replaces this generated local study and renders both cameras using OptiX.
+
+```powershell
+python -I -B Art/Churchyard/layout.py
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python Art/Churchyard/build.py -- finish
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 Unity/Logs/Churchyard/Churchyard.blend --python Art/Churchyard/check.py
+```
+
+The layout check covers connectivity, deployment, occupancy and guard adjacency. The saved-scene check samples blocker vertices above 9 cm, excludes foliage from clearance sampling and checks all 96 positions of the moving ring. These are geometry and route checks against the layout snapshot. They do not run the Unity simulation.

@@ -54,7 +54,11 @@
     "illuminator": "/root/illuminator — illustrated personal chronicles and training reports",
     "goldsmith": "/root/goldsmith — Mira's hands and relics",
     "milliner": "/root/milliner — Mira's hat",
-    "outfitter": "/root/outfitter — Mira's boots and leatherwork"
+    "outfitter": "/root/outfitter — Mira's boots and leatherwork",
+    "lodge": "/root/lodge — riverside guild hall",
+    "footbridge": "/root/footbridge — riverside crossing",
+    "canopy": "/root/canopy — riverside trees",
+    "churchyard": "/root/churchyard — village encounter and grave obstacles"
   },
   "decisions": [
     {
@@ -2280,6 +2284,54 @@
         "Owner approved the plan following G107 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
         "Art/Figures/Mira/Mira-Ward.blend. Lead built the body rig, animation, camera setup and checks. /root/milliner rigged the fingers, /root/outfitter animated the garments and /root/goldsmith built the ward. Separate runtime IDs unavailable.",
         "Blender 5.3.1 reopened the scene. check_ward.py verified the original hashes, skin weights, grip, planted feet and staff, garment clearance and matching loop endpoints. See SCRATCHPAD, Mira ward practice."
+      ]
+    },
+    {
+      "id": "G109",
+      "topic": "Riverside environment in Blender",
+      "decision": "Build a realistic riverside environment in Blender around Mira's ward practice. Preserve the earlier studies.",
+      "rationale": "The owner liked the G108 animation and requested the next environment stage. Layout and lighting are benchmark proposals.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "lodge", "footbridge", "canopy"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the realistic riverside environment in Blender following 045ce40 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "Art/Riverside/Riverside.blend. Lead assembled the terrain, animated water, greenery, cameras and lighting around the saved ward. /root/lodge, /root/footbridge and /root/canopy supplied architecture, crossing and trees. No separate numeric agent IDs exposed.",
+        "Art/Riverside/check.py passed on the master and the local study. Four cameras, packed images, original hashes, finite coordinates and matching pose and water endpoints."
+      ]
+    },
+    {
+      "id": "G110",
+      "topic": "Bellac houses for the second building",
+      "decision": "Use the supplied Bellac houses as the second building in the Riverside Blender study.",
+      "rationale": "The owner supplied the download. Keep this noncommercial asset in a separate local preview with attribution. No game distribution decision.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied maisons-medievales-bellac-87 for the other house in the G109 thread.",
+        "Maisons médiévales, Bellac (87) by Archéomatique. https://sketchfab.com/3d-models/maisons-medievales-bellac-87-d7ef3849a5a94e2aaa22d28c9cd96844",
+        "Art/Riverside/bellac.py created the credited local Unity/Logs/Riverside/Riverside-Bellac.blend. Checked the Crossing render and appended the scene in Blender. The other Sketchfab house was unavailable for download."
+      ]
+    },
+    {
+      "id": "G111",
+      "topic": "Village battleground and grave obstacles",
+      "decision": "Use part of the supplied village and the supplied graves in a local Blender battlefield study. Make realistic rocks and gravestones block hex movement and preserve routes around them.",
+      "rationale": "The owner requested a D&D-like battlefield and an agent to work on it. Keep the downloaded map fragment isolated from game distribution.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["churchyard", "lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied re4-village-map and grave-stones in the G109 thread.",
+        "/root/churchyard created Art/Churchyard and the local Unity/Logs/Churchyard/Churchyard.blend. Lead verified the result and appended the scene in Blender. No separate numeric agent ID exposed.",
+        "Crossfire layout and saved file checks passed with 68 connected hexes, five blockers and a 96-frame sample move. This is a visual study with no Unity runtime changes."
       ]
     }
   ]
