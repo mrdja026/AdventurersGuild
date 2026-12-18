@@ -58,7 +58,8 @@
     "lodge": "/root/lodge — riverside guild hall",
     "footbridge": "/root/footbridge — riverside crossing",
     "canopy": "/root/canopy — riverside trees",
-    "churchyard": "/root/churchyard — village encounter and grave obstacles"
+    "churchyard": "/root/churchyard — village encounter and grave obstacles",
+    "pathfinder": "/root/pathfinder — Crossfire simulation paths for Blender"
   },
   "decisions": [
     {
@@ -2332,6 +2333,22 @@
         "Owner supplied re4-village-map and grave-stones in the G109 thread.",
         "/root/churchyard created Art/Churchyard and the local Unity/Logs/Churchyard/Churchyard.blend. Lead verified the result and appended the scene in Blender. No separate numeric agent ID exposed.",
         "Crossfire layout and saved file checks passed with 68 connected hexes, five blockers and a 96-frame sample move. This is a visual study with no Unity runtime changes."
+      ]
+    },
+    {
+      "id": "G112",
+      "topic": "Private project and churchyard movement preview",
+      "decision": "Use the adventurer models in place of circle markers to show movement around the churchyard obstacles in Blender. The owner describes the project as private and noncommercial with no plans to sell it.",
+      "rationale": "The owner liked the battlefield and wants to see how the characters navigate the graves and stones. Keep the G111 guide available separately.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "pathfinder"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the actual adventurers and clarified private use following 2b0f8a1 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "/root/pathfinder built Art/Churchyard/Replay using Battle.Resolve. A separate runtime agent ID was unavailable. Lead animated the nine game models, staged the cameras and verified the saved preview in Unity/Logs/Churchyard/Crossfire.blend.",
+        "Seed 79, Protect Casters. Checked 18 first-round steps over 526 frames with check_movement.py. Blender MCP showed playback. Only movement is depicted. See SCRATCHPAD, Crossfire company."
       ]
     }
   ]

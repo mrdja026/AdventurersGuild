@@ -1,5 +1,38 @@
 # The old churchyard · G111
 
+## First round with the company · G112
+
+Open `Unity/Logs/Churchyard/Crossfire.blend`. Play with Space or use the timeline markers to jump between turns. Mint paths belong to the guild and red paths to mercenaries. Gold outlines identify the three graves and two boulders. Hide collection 04 to watch with no guides. The default Crossfire camera shows the whole field. The alternate **Follow the turn** camera cuts to each mover in order.
+
+The clip covers the movement in round one of Crossfire, seed 79, Balanced stance, Protect Casters. The simulation selects all 18 steps. The nine figures use the same class meshes as the game in `Art/Figures/Miniatures.blend`. The mercenaries wear the battle palette with brass in place of the runtime gold. Strides, timing, cloak motion, facing and camera cuts are Blender staging. Attack, healing and damage animations are omitted.
+
+| Frames | Character | Movement |
+| --- | --- | --- |
+| 20–62 | Muffinax | Advances on the near side |
+| 75–117 | Ogretta | Approaches the line of graves |
+| 130–172 | Mira | Moves behind the graves |
+| 185–227 | Wizbang | Turns around the far boulder |
+| 240–282 | Iva | Passes between the near rock and the grave line |
+| 295–337 | Milos | Takes the inside approach beside the rock |
+| 350–410 | Vuk | Flanks around the outside of the same rock |
+| 423–447 | Fizzle | Closes on the guild |
+| 460–502 | Gnasher | Passes behind the far boulder |
+
+Run these commands from the project root with the G111 scene already in place. The `save` command creates Crossfire.blend once. Use `test` for repeat builds and change the input for subsequent commands to Patrol-test.blend. Local scripts and renders use the ignored Logs directory.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+dotnet run --project Art/Churchyard/Replay
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/Churchyard.blend --python-exit-code 1 --python Art/Churchyard/company.py -- save
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/Crossfire.blend --python-exit-code 1 --python Art/Churchyard/check_movement.py
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/Crossfire.blend --python-exit-code 1 --python Art/Churchyard/render_movement.py -- wide 1280 9 1-526
+& $blender --background --factory-startup --disable-autoexec Unity/Logs/Churchyard/Crossfire.blend --python-exit-code 1 --python Art/Churchyard/render_movement.py -- near 1280 10 233-415
+```
+
+The checker compares source hashes, the saved simulation data and route waypoints. At each output frame it samples foot contact and tests nearby character meshes for intersections with one another and the five marked obstacles. Grass, incidental gravel and self-intersection of clothing are outside this test.
+
+## Original guide study · G111
+
 Local Blender study only. Keep the packed file, extracted textures and views in ignored Unity/Logs/Churchyard. Do not ship the map fragment or use these files in Unity.
 
 Open Churchyard.blend and play frames 1–96 at 24 fps. The mint ring steps around the graves. Toggle collection 04 to hide the guide. The solid viewport uses simple material colors. Use F12 for textures and lighting. Churchyard.png shows the opening position and Memorial.png shows the graves without guides.
