@@ -7,7 +7,7 @@ static class Checks
     public static void Run()
     {
         foreach (Action test in new Action[] {
-            OpeningRoster, PaidShifts, GrowthAndGate, CapAndSkills,
+            OpeningRoster, PaidShifts, WholeGuild, ChangeRoutines, GrowthAndGate, CapAndSkills,
             LateReturn, MidBlockEdit, InvalidAssignments, ClockAndPrivacy, MixedSpeeds, TuesdayChoice,
             ScoutTiming, OneSigning, IndependentFighters, MidBlockHire, TrainingTradeoff
         })
@@ -36,6 +36,9 @@ static class Checks
     static void PaidShifts()
     {
         var g = new GuildWeek();
+        // Exercise the original two-job example independently of the new workers.
+        foreach (var hero in g.Heroes.Skip(2))
+            g.Assign(hero.Id, 0, Activity.Idle);
         var wisdom = g.Heroes[1][Ability.Wisdom];
         int initialWisdom = wisdom.Score, initialProgress = wisdom.Progress;
         Require(g.Gold == 30, "Opening balance");
@@ -50,6 +53,71 @@ static class Checks
         for (int score = initialWisdom; score < wisdom.Score; score++) gained += 10 * score;
         Require(practice.Progress > 2 && practice.Skill > 0 && g.Heroes[1].Skill == practice.Skill
             && gained == 2 + practice.Progress && g.Gold == 50, "Restoration improves skill and Wisdom without pay");
+    }
+
+    static void WholeGuild()
+    {
+        var g = new GuildWeek();
+        var week = new[] {
+            (Role.Fighter, Activity.Timber, Activity.Shields, 12, Ability.Strength),
+            (Role.Cleric, Activity.Clinic, Activity.Restoration, 8, Ability.Wisdom),
+            (Role.Rogue, Activity.RepairLocks, Activity.Lockpicking, 9, Ability.Dexterity),
+            (Role.Wizard, Activity.Appraisal, Activity.Warding, 11, Ability.Intelligence),
+            (Role.Ranger, Activity.Fletching, Activity.Archery, 8, Ability.Dexterity),
+            (Role.Barbarian, Activity.Freight, Activity.HeavyAxe, 10, Ability.Strength)
+        };
+        g.Step();
+        Require(g.Gold == 88 && g.Ledger.Count == 6 && !g.Settle(0), "Six opening shifts settle once");
+        g.Step();
+        Require(g.Gold == 88 && g.Ledger.Count == 12, "No double pay during afternoon training");
+        string report = g.Report();
+        foreach (var (role, job, practice, pay, focus) in week)
+        {
+            var hero = g.Heroes.Single(h => h.Role == role);
+            var work = g.Ledger.Single(e => e.Block == 0 && e.HeroId == hero.Id);
+            var drill = g.Ledger.Single(e => e.Block == 1 && e.HeroId == hero.Id);
+            Require(work.Activity == job && work.Gold == pay && hero.Earned == pay &&
+                work.Progress == 2 && work.Skill == 0 && work.Drills == 0, $"{role} pay and progress");
+            Require(drill.Activity == practice && drill.Gold == 0 && drill.Progress == 8 &&
+                drill.Drills == 8 && drill.Skill == 16 && hero.Skill == drill.Skill, $"{role} practice");
+            Require(hero[focus].Progress == (role == Role.Fighter ? 145 : 10) &&
+                Enum.GetValues<Ability>().Where(a => a != focus).All(a => hero[a].Progress == 0),
+                $"{role} improves only {focus}");
+            Require(work.Text.Contains(Prototype.StatLabel(focus)) && drill.Text.Contains(Prototype.StatLabel(focus)) &&
+                report.Contains($"{hero.Name}  {focus}") && report.Contains($"{Prototype.Label(practice)} +16"),
+                $"{role} report and ledger show the actual gains");
+        }
+    }
+
+    static void ChangeRoutines()
+    {
+        var g = new GuildWeek { Speed = 2 };
+        foreach (var hero in g.Heroes)
+        {
+            var routine = Prototype.Routine(hero.Role);
+            foreach (var activity in Enum.GetValues<Activity>())
+            {
+                if (activity == Activity.Idle || activity == routine.Work || activity == routine.Training) continue;
+                try { g.Assign(hero.Id, 0, activity); }
+                catch (ArgumentException) { continue; }
+                throw new InvalidOperationException($"{hero.Role} accepted {activity}");
+            }
+            g.Assign(hero.Id, 1, Activity.Idle);
+        }
+        g.Advance(1);
+        foreach (var hero in g.Heroes)
+        {
+            var routine = Prototype.Routine(hero.Role);
+            g.Assign(hero.Id, 0, routine.Training);
+            Require(g.Current(hero.Id) == routine.Work, $"{hero.Role} finishes a running shift");
+        }
+        g.Advance(Prototype.BlockMs - 1);
+        Require(g.Gold == 88 && g.Ledger.Count == 6 && g.Heroes.All(h => h.Skill == 0),
+            "All six can rest and receive no practice credit");
+        g.Advance((GuildWeek.BlocksPerWeek - 1) * Prototype.BlockMs / 2);
+        var monday = g.Ledger.Where(e => e.Block == GuildWeek.BlocksPerWeek).ToArray();
+        Require(monday.Length == 6 && monday.All(e => e.Activity == Prototype.Routine(e.Role).Training &&
+            e.Gold == 0 && e.Skill > 0), "Edited assignments repeat next Monday");
     }
 
     static void GrowthAndGate()
@@ -105,7 +173,7 @@ static class Checks
         Require(g.Current(Role.Fighter) == Activity.Timber && g.Plan(Role.Fighter, 0) == Activity.Shields,
             "Editing a running shift changes only its future occurrences");
         g.Advance(Prototype.BlockMs - 1);
-        Require(g.Gold == 50 && g.Heroes[0].Skill == 0, "Finish the original timber shift");
+        Require(g.Gold == 88 && g.Heroes[0].Skill == 0, "Finish the original timber shift");
         g.Advance(28 * Prototype.BlockMs);
         var next = g.Ledger.Single(e => e.Block == 28 && e.Role == Role.Fighter);
         Require(next.Activity == Activity.Shields && next.Skill > 0 && next.Gold == 0,
@@ -128,7 +196,7 @@ static class Checks
         Reject(Role.Fighter, 0, Activity.Gate);
         Reject(Role.Fighter, 0, Activity.Hire);
         g.Step();
-        Require(g.Gold == 50, "Rejected edits preserve Monday work");
+        Require(g.Gold == 88, "Rejected edits preserve Monday work");
     }
 
     static (int, Role, Activity, bool, int, int, int) Key(Entry e) =>

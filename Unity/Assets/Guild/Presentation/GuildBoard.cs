@@ -31,18 +31,16 @@ public sealed partial class GuildBoard : MonoBehaviour
 
     static Activity NextChoice(Role role, Activity current)
     {
-        bool fighter = role == Role.Fighter;
-        if (current == Activity.Idle) return fighter ? Activity.Timber : Activity.Clinic;
-        if (current == Activity.Timber || current == Activity.Clinic)
-            return fighter ? Activity.Shields : Activity.Restoration;
+        var routine = Prototype.Routine(role);
+        if (current == Activity.Idle) return routine.Work;
+        if (current == routine.Work) return routine.Training;
         return Activity.Idle;
     }
 
     public void Cycle(int slot)
     {
         var hero = Game.Heroes[selected];
-        if (hero.Role == Role.Fighter || hero.Role == Role.Cleric)
-            Game.Assign(hero.Id, slot, NextChoice(hero.Role, Game.Plan(hero.Id, slot)));
+        Game.Assign(hero.Id, slot, NextChoice(hero.Role, Game.Plan(hero.Id, slot)));
     }
 
     void OnGUI()
@@ -128,8 +126,8 @@ public sealed partial class GuildBoard : MonoBehaviour
         Fill(new Rect(20, 374, 256, 266), Pine);
         Text(34, 384, 225, 26, hero.Name, 21, Paper, true);
         Text(125, 385, 135, 25, $"{hero.Earned} gold earned", 15, Sage, false, TextAnchor.MiddleRight);
-        string skill = hero.Role == Role.Fighter ? $"Shields   {hero.Skill} pts" :
-            hero.Role == Role.Cleric ? $"Restoration   {hero.Skill} pts" : "No drills assigned";
+        var routine = Prototype.Routine(hero.Role);
+        string skill = $"{Prototype.Label(routine.Training)}   {hero.Skill} pts";
         Text(34, 411, 226, 23, skill, 16, Gold);
         Text(34, 443, 48, 19, "STAT", 12, Sage, true);
         Text(86, 443, 48, 19, "SCORE", 12, Sage, true);
@@ -140,7 +138,7 @@ public sealed partial class GuildBoard : MonoBehaviour
             var ability = (Ability)i;
             var stat = hero[ability];
             int y = 465 + 28 * i;
-            Text(34, y, 52, 24, ability.ToString().Substring(0, 3).ToUpperInvariant(), 16, Sage, true);
+            Text(34, y, 52, 24, Prototype.StatLabel(ability), 16, ability == routine.Focus ? Gold : Sage, true);
             Text(92, y, 42, 24, stat.Score.ToString(), 17, Paper, true);
             Text(145, y, 40, 24, stat.Modifier.ToString("+0;-0;0"), 16, Paper);
             bool full = stat.Score == Stat.Cap;
@@ -154,16 +152,14 @@ public sealed partial class GuildBoard : MonoBehaviour
     void Planner(Hero hero)
     {
         var role = hero.Role;
-        bool fighter = role == Role.Fighter;
-        bool editable = fighter || role == Role.Cleric;
+        var routine = Prototype.Routine(role);
         int current = Game.Block % 28;
         Fill(new Rect(292, 92, 808, 356), Paper);
         Text(311, 102, 465, 30, $"{hero.Name}  /  Weekly plan", 23, Ink, true);
         Text(777, 104, 303, 26, $"Now   ·   {Prototype.Label(Game.Current(hero.Id))}", 17, Fern, true, TextAnchor.MiddleRight);
-        string hint = editable ? "Click a block to switch between paid work, training and rest. The plan repeats each week."
-            : "Choose a Fighter or Cleric to schedule work and training in this prototype.";
-        if (hero.Id == Game.HiredId)
-            hint = "Choose a free block. Click once for Timber, twice for Shields, three times for Rest. Repeat weekly.";
+        string job = Prototype.Label(routine.Work);
+        string practice = Prototype.Label(routine.Training);
+        string hint = $"Click a block to cycle through {job}, {practice} and Rest. The plan repeats each week.";
         Text(311, 133, 770, 23, hint, 16, Fern);
         for (int day = 0; day < 7; day++)
             Text(412 + 96 * day, 163, 91, 28, Days[day], 16, Ink, day == current / 4, TextAnchor.MiddleCenter);
@@ -179,41 +175,29 @@ public sealed partial class GuildBoard : MonoBehaviour
         {
             var rect = new Rect(412 + 96 * (slot / 4), 194 + 46 * (slot % 4), 91, 41);
             var task = Game.Plan(hero.Id, slot);
-            Color tint = task == Activity.Idle ? Rest :
-                task == Activity.Timber || task == Activity.Clinic ? Gold : Practice;
+            Color tint = task == Activity.Idle ? Rest : task == routine.Work ? Gold : Practice;
             if (slot == current) Fill(new Rect(rect.x - 3, rect.y - 3, 97, 47), Ink);
-            if (editable)
+            if (Hit(rect, tint)) Cycle(slot);
+            if (rect.Contains(Event.current.mousePosition))
             {
-                if (Hit(rect, tint)) Cycle(slot);
-                if (rect.Contains(Event.current.mousePosition))
-                {
-                    bool nextWeek = slot < current || (slot == current && Game.ElapsedMs > 0);
-                    var choice = NextChoice(role, task);
-                    note = $"{Days[slot / 4]} {Times[slot % 4]}   /   Click for {Prototype.Label(choice)}" +
-                        (nextWeek ? " starting next week." : ".");
-                }
+                bool nextWeek = slot < current || (slot == current && Game.ElapsedMs > 0);
+                var choice = NextChoice(role, task);
+                note = $"{Days[slot / 4]} {Times[slot % 4]}   /   Click for {Prototype.Label(choice)}" +
+                    (nextWeek ? " starting next week." : ".");
             }
-            else Fill(rect, tint);
             bool away = gateWeek && slot == Prototype.GateBlock;
-            Text(rect.x, rect.y, rect.width, away ? 23 : 41, Prototype.Label(task), 16, Ink, task != Activity.Idle, TextAnchor.MiddleCenter);
+            var label = Prototype.Label(task);
+            Text(rect.x, rect.y, rect.width, away ? 23 : 41, label, label.Length > 8 ? 14 : 16, Ink, task != Activity.Idle, TextAnchor.MiddleCenter);
             if (away) Text(rect.x, rect.y + 21, rect.width, 18, "AWAY", 13, Ink, true, TextAnchor.MiddleCenter);
         }
-        if (editable)
-        {
-            var ability = fighter ? Ability.Strength : Ability.Wisdom;
-            string stat = fighter ? "STR" : "WIS";
-            string gain = hero[ability].Score == Stat.Cap ? $"{stat} at cap" : $"+{Prototype.WorkGain} {stat} progress";
-            string drill = hero[ability].Score == Stat.Cap ? $"{stat} at cap" : $"+{Prototype.Drills} {stat} progress";
-            int pay = fighter ? Prototype.TimberPay : Prototype.ClinicPay;
-            string job = fighter ? "Timber" : "Clinic";
-            string practice = fighter ? "Shields" : "Healing";
-            Fill(new Rect(312, 390, 13, 13), Gold);
-            Text(333, 384, 335, 25, $"{job}   +{pay} gold, {gain}", 16, Ink, true);
-            Fill(new Rect(673, 390, 13, 13), Practice);
-            string training = hero.Id == Game.HiredId ? "Shields   See drills and gains in the ledger" :
-                $"{practice}   +{Prototype.Drills * Prototype.SkillPerDrill} skill, {drill}";
-            Text(694, 384, 393, 25, training, 16, Ink, true);
-        }
+        string stat = Prototype.StatLabel(routine.Focus);
+        string Gain(int amount) => hero[routine.Focus].Score == Stat.Cap ? $"{stat} at cap" : $"+{amount} {stat} progress";
+        Fill(new Rect(312, 390, 13, 13), Gold);
+        Text(333, 384, 335, 25, $"{job}   +{routine.Pay} gold, {Gain(Prototype.WorkGain)}", 16, Ink, true);
+        Fill(new Rect(673, 390, 13, 13), Practice);
+        string training = hero.Id == Game.HiredId ? $"{practice}   See drills and gains in the ledger" :
+            $"{practice}   +{Prototype.Drills * Prototype.SkillPerDrill} skill, {Gain(Prototype.Drills)}";
+        Text(694, 384, 393, 25, training, 16, Ink, true);
         Text(311, 413, 771, 24, note, 16, Fern);
     }
 
@@ -230,16 +214,18 @@ public sealed partial class GuildBoard : MonoBehaviour
             Text(311, 581, 764, 25, "Try two Tuesdays with Milos. Finish a week, replay with Shields on Tuesday morning, then compare.", 16, Sage);
             return;
         }
-        const int row = 30;
+        // Keep a full opening shift visible together.
+        const int row = 20;
         int count = Game.Ledger.Count;
         history = GUI.BeginScrollView(new Rect(311, 506, 772, 120), history, new Rect(0, 0, 750, count * row));
         int first = Mathf.Max(0, (int)(history.y / row));
-        for (int i = first; i < count && i < first + 5; i++)
+        for (int i = first; i < count && i < first + 7; i++)
         {
             var entry = Game.Ledger[count - i - 1];
             bool debit = entry.Missed || entry.Gold < 0;
-            Fill(new Rect(1, i * row + 6, 4, 18), debit ? Coral : entry.Gold > 0 ? Gold : Sage);
-            Text(15, i * row, 735, row, entry.Text, 16, debit ? Coral : Paper);
+            Fill(new Rect(1, i * row + 3, 4, 14), debit ? Coral : entry.Gold > 0 ? Gold : Sage);
+            bool own = entry.HeroId == Game.Heroes[selected].Id;
+            Text(15, i * row, 735, row, entry.Text, 15, debit ? Coral : own ? Gold : Paper, own);
         }
         GUI.EndScrollView();
     }

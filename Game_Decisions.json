@@ -19,7 +19,10 @@
     "view": "/root/view — camera and management access",
     "rig": "/root/rig — articulated Blender miniatures",
     "motion": "/root/motion — gait and activity poses",
-    "routes": "/root/routes — courtyard walking paths"
+    "routes": "/root/routes — courtyard walking paths",
+    "jobs": "/root/jobs — class activities and planner",
+    "craft": "/root/craft — Rogue and Wizard animation and props",
+    "range": "/root/range — Ranger and Barbarian animation and props"
   },
   "decisions": [
     {
@@ -45,7 +48,7 @@
         "Prototype.Roster, GuildWeek, GuildBoard and Checks.OpeningRoster."
       ],
       "limitations": [
-        "One scouting trip under G15. Only Fighter and Cleric assignments are playable."
+        "One scouting trip under G15. G19 extends the original two playable routines to all six classes."
       ]
     },
     {
@@ -267,7 +270,7 @@
         "Stat.Gain, GuildWeek and Checks.GrowthAndGate / TuesdayChoice."
       ],
       "limitations": [
-        "Only Strength and Wisdom have repeatable activities. The gate is scripted."
+        "Strength, Wisdom, Dexterity and Intelligence have repeatable activities with G19. The gate is scripted."
       ]
     },
     {
@@ -411,7 +414,39 @@
         "Lead integrated Walker, workstations, effects, camera, time controls and player checks. Verified on the Windows player, including a recorded Monday. See docs/planning/SCRATCHPAD.md."
       ],
       "limitations": [
-        "Watch speed, routes, poses and shader choices are provisional. Paid work and practice remain limited to Fighters and the Cleric. Moving characters can cross paths. Travel has no effect on settlement."
+        "Watch speed, routes, poses and shader choices are provisional. The first animation build covered Fighters and the Cleric. See G19 for the other four. Moving characters can cross paths. Travel has no effect on settlement."
+      ]
+    },
+    {
+      "id": "G19",
+      "topic": "Full roster at work",
+      "decision": "Give the Rogue, Wizard, Ranger and Barbarian individual paid work and training with visible animations.",
+      "rationale": "Make all six starting heroes active and manageable in the courtyard.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "jobs", "craft", "range"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested work and training for the remaining four classes, agents and consideration of both shader links. GDD 03, 12 and 14.",
+        "/root/jobs implemented routines, individual settlement, reports, planner and checks. /root/craft implemented Rogue and Wizard animation and tools. /root/range implemented Ranger and Barbarian animation and tools. Runtime agent IDs unavailable.",
+        "Lead integrated the trade stations, routes, effects, follow shortcuts, selection, player checks and Windows build. See docs/planning/SCRATCHPAD.md."
+      ],
+      "limitations": ["Each role has one job and one training activity. The opening routes are staggered. Arbitrary simultaneous trips can still overlap."]
+    },
+    {
+      "id": "G20",
+      "topic": "Full roster playtest",
+      "decision": "Trial lock repair and picking, relic appraisal and warding, fletching and archery, lifting freight and heavy axe drills. Seed all six working Monday morning and training in the afternoon.",
+      "rationale": "Compare eight new actions in two consecutive blocks. Activity names, stations, effects, pay, growth and schedules are provisional.",
+      "status": "proposed",
+      "proposed_by": ["lead"],
+      "decided_by": [],
+      "implemented_by": ["lead", "jobs", "craft", "range"],
+      "resolve_with": "user",
+      "evidence": [
+        "G19 prototype. GDD 12 and 14 examples. Q01, Q02, Q07 and Q10 remain open.",
+        "Prototype.Routine and Seed, WholeGuild and ChangeRoutines checks. Trialled adapted VFX Essential lighting and Triple A depth outlines on the selected hero with Render Graph unchanged."
       ]
     }
   ]

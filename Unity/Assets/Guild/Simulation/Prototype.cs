@@ -13,6 +13,18 @@ namespace Guild.Simulation
         public const string FighterName = "Milos", ClericName = "Iva";
         public const string FighterId = "milos", ClericId = "iva";
 
+        // G20 playtest. A role's job and practice develop the same ability.
+        public static (Activity Work, Activity Training, int Pay, Ability Focus) Routine(Role role) => role switch
+        {
+            Role.Fighter => (Activity.Timber, Activity.Shields, TimberPay, Ability.Strength),
+            Role.Cleric => (Activity.Clinic, Activity.Restoration, ClinicPay, Ability.Wisdom),
+            Role.Rogue => (Activity.RepairLocks, Activity.Lockpicking, 9, Ability.Dexterity),
+            Role.Wizard => (Activity.Appraisal, Activity.Warding, 11, Ability.Intelligence),
+            Role.Ranger => (Activity.Fletching, Activity.Archery, 8, Ability.Dexterity),
+            Role.Barbarian => (Activity.Freight, Activity.HeavyAxe, 10, Ability.Strength),
+            _ => throw new ArgumentOutOfRangeException(nameof(role))
+        };
+
         // G16: one authored shortlist. Fees, timing and practice patterns are for comparison only.
         public const int TripBlocks = 2;
         public const string Destination = "Riverside";
@@ -57,10 +69,23 @@ namespace Guild.Simulation
 
         internal static void Seed(GuildWeek guild)
         {
-            guild.Assign(Role.Fighter, 0, Activity.Timber);
-            guild.Assign(Role.Cleric, 0, Activity.Clinic);
-            guild.Assign(Role.Fighter, 1, Activity.Shields);
-            guild.Assign(Role.Cleric, 1, Activity.Restoration);
+            foreach (var hero in guild.Heroes)
+            {
+                var routine = Routine(hero.Role);
+                guild.Assign(hero.Id, 0, routine.Work);
+                guild.Assign(hero.Id, 1, routine.Training);
+            }
+            // Stagger later shifts. Every class can rest or move either activity.
+            void Shifts(Role role, int[] work, int[] training)
+            {
+                var routine = Routine(role);
+                foreach (int slot in work) guild.Assign(role, slot, routine.Work);
+                foreach (int slot in training) guild.Assign(role, slot, routine.Training);
+            }
+            Shifts(Role.Rogue, new[] { 6, 16 }, new[] { 4, 9, 14, 21, 26 });
+            Shifts(Role.Wizard, new[] { 5, 13 }, new[] { 2, 10, 17, 22, 24 });
+            Shifts(Role.Ranger, new[] { 8, 20 }, new[] { 5, 12, 18, 21, 25 });
+            Shifts(Role.Barbarian, new[] { 4, 18 }, new[] { 2, 8, 13, 20, 24 });
             guild.Assign(Role.Fighter, ChoiceBlock, Activity.Timber);
             guild.Assign(Role.Fighter, GateBlock, Activity.Timber);
             guild.Assign(Role.Cleric, 6, Activity.Clinic);
@@ -75,7 +100,11 @@ namespace Guild.Simulation
         {
             Activity.Idle => "Rest",
             Activity.Restoration => "Healing",
+            Activity.RepairLocks => "Fix locks",
+            Activity.HeavyAxe => "Heavy axe",
             _ => a.ToString()
         };
+
+        public static string StatLabel(Ability ability) => ability.ToString().Substring(0, 3).ToUpperInvariant();
     }
 }

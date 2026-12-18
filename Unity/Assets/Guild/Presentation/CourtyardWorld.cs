@@ -48,9 +48,8 @@ sealed partial class CourtyardWorld
         Place("Clinic",7.4f,6.8f,202);
         Place("Timber",-10,-1.1f,141);
         Place("well",-2.8f,-3.6f,166);
-        Place("chest",-5.9f,2.6f,163);
-        Place("crate",-6.9f,2.3f,171);
-        Place("Barrel",-6.6f,1.5f,185);
+        Place("crate",-7.4f,2.3f,171);
+        Place("Barrel",-7.2f,1.5f,185);
         Place("Barrel",4.8f,4.1f,176);
         Place("crate",5.35f,4.2f,220);
         Place("Barrel",-8.65f,-2.85f,164);
@@ -60,14 +59,17 @@ sealed partial class CourtyardWorld
         Place("swordWall",3.6f,1.36f,-7);
         Place("sheildWall",5.1f,1.33f,0);
         Place("spearRack",9.8f,1.08f,180);
-        Place("ArcheryTarget",10.25f,-1.05f,198,1.1f);
-        Place("ArcheryTarget",11.85f,-2.6f,203);
+        Targets();
         dummies[0] = Place("Dummy",6.024f,-.822f,238,1.12f);
         dummies[1] = Place("Dummy",8.524f,-.822f,238,1.12f);
         Workstations();
+        Arcane = SpellLight();
+        CraftStations();
+        RangeStations();
         Place("Barrel",3.05f,.78f,175);
         Place("crate",3.38f,.04f,192);
         ring = MakeRing();
+        outline = MakeOutline();
     }
 
     Material Paint(string name, Color color)
@@ -137,9 +139,9 @@ sealed partial class CourtyardWorld
 
     static readonly Vector3[] Resting =
     {
-        new Vector3(-3.5f,0,.2f),new Vector3(2.25f,0,3.35f),new Vector3(-1,0,-3.45f),
-        new Vector3(1.4f,0,1.4f),new Vector3(8.4f,0,-3.6f),new Vector3(-4.9f,0,-.05f),
-        new Vector3(.5f,0,-1.2f)
+        new Vector3(-3.5f,0,.2f),new Vector3(3.3f,0,3.36f),new Vector3(-.66f,0,-.91f),
+        new Vector3(-.7f,0,2.42f),new Vector3(8.66f,0,-3.55f),new Vector3(-5.76f,0,-1.93f),
+        new Vector3(-2.05f,0,2.41f)
     };
 
     public void Tick(GuildWeek game,int selected,float elapsed,float realSeconds)
@@ -152,6 +154,8 @@ sealed partial class CourtyardWorld
         }
         roster.Clear();
         ResetEffects();
+        CraftReset();
+        RangeReset();
         for (int i=0;i<game.Heroes.Count;i++)
         {
             var hero=game.Heroes[i];
@@ -166,10 +170,17 @@ sealed partial class CourtyardWorld
                 case Activity.Restoration: pos=new Vector3(6.1f,0,1.48f); angle=145; break;
                 case Activity.Shields: pos=new Vector3(hire ? 7.6f : 5.1f,0,-1.4f); angle=58; break;
                 case Activity.Gate: pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; break;
+                case Activity.Idle: break;
+                default: pos=StationPoint(task); angle=StationYaw(task); break;
             }
             var actor = Actor(hero.Id);
             actor.Move(pos,angle,task,elapsed,realSeconds);
-            if (!actor.Walking) Effects(actor,task,hire ? 1 : 0);
+            if (!actor.Walking)
+            {
+                Effects(actor,task,hire ? 1 : 0);
+                CraftEffects(actor,task);
+                RangeEffects(actor,task);
+            }
         }
         for(int i=0;i<game.Recruiters;i++)
         {
@@ -179,6 +190,7 @@ sealed partial class CourtyardWorld
             Actor(scout).Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }
         ring.position=Position(selected)+Vector3.up*.045f;
+        outline.position=Position(selected)+Vector3.up*1.07f;
     }
 
     Walker Actor(string id)
@@ -209,7 +221,11 @@ sealed partial class CourtyardWorld
         for(int i=0;i<roster.Count;i++)
         {
             var box=new Bounds(Position(i)+Vector3.up,new Vector3(1.12f,2.1f,1.12f));
-            if (box.IntersectRay(ray,out float d) && d<best) { best=d; hit=i; }
+            if (!box.IntersectRay(ray)) continue;
+            // A closer figure's bounding box can cover the chest of the next
+            // one in this view. Prefer the silhouette centred under the cursor.
+            float d=Vector3.Cross(ray.direction,box.center-ray.origin).sqrMagnitude;
+            if (d<best) { best=d; hit=i; }
         }
         return hit;
     }

@@ -76,6 +76,13 @@ public sealed partial class GuildBoard
                 else ChangeSpeed(Game.Speed == 0 ? lastSpeed : 0);
             }
             if (keys.fKey.wasPressedThisFrame) following = !following;
+            for (int i=0;i<Game.Heroes.Count;i++)
+                if (keys[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)
+                {
+                    SelectHero(i);
+                    following=true;
+                    viewSize=4;
+                }
             if (keys.homeKey.wasPressedThisFrame)
             {
                 focus = Vector3.up;
@@ -209,7 +216,7 @@ public sealed partial class GuildBoard
         var member = Game.Heroes[selected];
         Text(hero.x + 16, hero.y + 7, 189, 28, $"{member.Name}   ·   {member.Role}", 19, Paper, true);
         string duty = Prototype.Label(Game.Current(member.Id));
-        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {member.Earned} gold earned";
+        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {member.Earned} gold";
         Text(hero.x + 16, hero.y + 33, 189, 25, detail, 15, Gold);
         if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
             following = !following;
@@ -221,7 +228,7 @@ public sealed partial class GuildBoard
         if (HudButton(new Rect(actions.x + 146, actions.y + 9, 139, 42), label, ready)) OpenRecruitment();
 
         Fill(hints, Umber);
-        Text(hints.x + 10, hints.y, 348, hints.height, "WASD  Pan     Wheel  Zoom     Home  Reset     Tab  Plan", 13, Linen);
+        Text(hints.x + 10, hints.y, 348, hints.height, $"1–{Game.Heroes.Count} Follow    WASD Pan    Wheel Zoom    Home Reset", 13, Linen);
         if (Hit(new Rect(hints.xMax - 67, hints.y, 67, hints.height), Leather)) credits = true;
         Text(hints.xMax - 67, hints.y, 67, hints.height, "Credits", 13, Gold, true, TextAnchor.MiddleCenter);
         if (credits) DrawCredits();

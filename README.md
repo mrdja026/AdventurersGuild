@@ -1,10 +1,20 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Motion/GuildWeek.exe` with its supporting files in place. The 24-second preview `CourtyardInMotion.mp4` is beside the executable. Earlier local builds remain in `Unity/Builds/Courtyard`, `Unity/Builds/Recruitment` and `Unity/Builds/Windows`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Roster/GuildWeek.exe` with its supporting files in place. The 24-second preview `FullGuild.mp4` is beside the executable. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
-Milos starts by the timber shed. Choose **Follow**, scroll closer and click **Watch**. He chops wood, walks across the courtyard at noon and practises shield strikes. Select Iva to see her prepare remedies in the morning or practise healing in the afternoon. The gold ring follows the selected adventurer.
+Click **Watch** and use the number keys to follow a hero up close. Everyone works on Monday morning and trains that afternoon, including the reserves. The gold ring follows the selected adventurer. **Home** returns to the wide view.
+
+| Key | Adventurer | Paid work | Practice | Focus |
+| --- | --- | --- | --- | --- |
+| 1 | Milos, Fighter | Cut timber | Shield strikes | Strength |
+| 2 | Iva, Cleric | Prepare remedies | Healing | Wisdom |
+| 3 | Vuk, Rogue | Repair locks | Pick a chest lock | Dexterity |
+| 4 | Mira, Wizard | Appraise relics | Cast a ward | Intelligence |
+| 5 | Tara, Ranger | Fletch arrows | Archery | Dexterity |
+| 6 | Bora, Barbarian | Lift freight | Heavy axe | Strength |
+| 7 | Rada or Dara, after hiring | Cut timber | Shield strikes | Strength |
 
 **Watch** gives each block 12 seconds. **Next block** advances once and previews the transition while the clock stays paused. Use **Paused** to stop that preview. Faster speeds shorten the walk. Gold and skill gains follow the schedule even if you skip an animation.
 
@@ -24,7 +34,7 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 
 1. Start paused on Monday morning. Click **Recruit**, select **Sena** or **Oleg**, then send them to **Riverside**. Both scouts cover the same route in this test.
 2. Choose **2×** and stay on the scouting screen. The game pauses when the report arrives two blocks later. You can also press **Next block** twice. If you leave the scouting screen, time keeps running at the chosen speed. Open **Compare candidates** when ready.
-3. With the opening jobs unchanged, you have 50 gold. Compare the six scores, estimated potential, ambitions and observations. Rada costs 18 gold. Dara costs 42. One signing fills the opening for this run. If short of gold, complete more paid work and reopen the report.
+3. With the opening jobs unchanged, you have 88 gold. Compare the six scores, estimated potential, ambitions and observations. Rada costs 18 gold. Dara costs 42. One signing fills the opening for this run. If short of gold, complete more paid work and reopen the report.
 4. Hire one Fighter. Their reserve slot and blank weekly plan are selected. Click **Monday evening** once for Timber. Click **Monday night** twice for Shields, then **Tuesday morning** twice for Shields. Press **Next block** three times. Read the wage and drill entries in the ledger and check the recruit’s Strength progress and shield skill. Milos keeps his own plan.
 5. **Finish week**, then **Replay plan**. Replay keeps the original six schedules and resets hires, scouting, gold and growth. Hire the other Fighter and give them the same three assignments. Finish the week and move the pointer off the grid to compare wages, drills, skill and guild gold. Closing the player discards the session.
 
@@ -32,15 +42,15 @@ The trip, fees, candidates and repeatable practice patterns are temporary tests 
 
 ### Try two Tuesdays
 
-1. From a fresh run, open **Weekly plan**. Keep Milos on **Timber** on Tuesday morning. Click **Next block** to settle Monday morning. The two jobs bring the guild from 30 to 50 gold. Click **Finish week** to settle through Sunday night and pause at the next Monday.
+1. From a fresh run, open **Weekly plan**. Keep Milos on **Timber** on Tuesday morning. Click **Next block** to settle Monday morning. The six jobs bring the guild from 30 to 88 gold. Click **Finish week** to settle through Sunday night and pause at the next Monday.
 2. Click **Replay plan**. This resets the clock, skills, scores and gold while keeping your assignments. Click Tuesday morning once to change **Timber** to **Shields**, then **Finish week** again. Compare week one against the previous run above the ledger.
-3. Select Iva to try **Clinic** for pay or **Healing** for restoration practice. Clicking a cell cycles through work, practice and rest. An assignment already underway finishes as started. A change to that cell applies next week. The other four starting heroes have no assignments in this slice.
+3. Select any hero. Clicking a cell cycles through work, practice and rest. An assignment already underway finishes as started. A change to that cell applies next week.
 4. Use **1×**, **2×**, **5×** or **10×** for continuous play. Pause freezes the clock. Scroll the ledger for individual gains and missed shifts. Closing the player discards the session.
 
 | Milos on Tuesday morning | Final gold | Strength | Progress toward 17 | Shield skill |
 | --- | ---: | ---: | ---: | ---: |
-| Timber | 90 | 16 (+3) | 21/160 | 48 |
-| Shields | 78 | 16 (+3) | 27/160 | 64 |
+| Timber | 204 | 16 (+3) | 21/160 | 48 |
+| Shields | 192 | 16 (+3) | 27/160 | 64 |
 
 In week one Milos fails at the gate and returns during Tuesday afternoon. The attempt earns six Strength progress once. The missed afternoon shift pays nothing and remains scheduled for week two. The names, scores, schedule, four-second blocks, wages and growth rates are test values in [Prototype.cs](Unity/Assets/Guild/Simulation/Prototype.cs). The base cap of 20 is confirmed.
 

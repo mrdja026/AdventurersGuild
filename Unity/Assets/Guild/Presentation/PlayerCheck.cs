@@ -58,6 +58,33 @@ public sealed partial class GuildBoard
 
         // Sample the actual presentation clock separately from settlement.
         Vector3 startPoint = world.Position(0);
+        int morningBalance = Prototype.StartingGold;
+        foreach (var h in Game.Heroes) morningBalance += Prototype.Routine(h.Role).Pay;
+        bool Performing(bool training)
+        {
+            var hands = new Vector3[Game.Heroes.Count];
+            var moved = new bool[hands.Length];
+            for (int i=0;i<hands.Length;i++)
+            {
+                var h = Game.Heroes[i];
+                var routine = Prototype.Routine(h.Role);
+                if (Game.Current(h.Id)!=(training ? routine.Training : routine.Work) ||
+                    world.Walking(i) || !CanPick(i)) { Debug.LogError("FAIL station "+h.Name); return false; }
+                hands[i] = world.Joint(i,h.Id+"_HandL");
+            }
+            for (int sample=0;sample<24;sample++)
+            {
+                world.Tick(Game,0,.04f,.12f);
+                for (int i=0;i<hands.Length;i++)
+                    moved[i] |= Vector3.Distance(hands[i],world.Joint(i,Game.Heroes[i].Id+"_HandL"))>.035f;
+            }
+            for (int i=0;i<hands.Length;i++)
+                if (!moved[i]) { Debug.LogError("FAIL stationary hand "+Game.Heroes[i].Name); return false; }
+            return true;
+        }
+        if (!Performing(false)) { Application.Quit(1); yield break; }
+        Restart();
+        world.Tick(Game,0,0,0);
         Vector3 Joint(string name) => world.Joint(0,name);
         Vector3 axe = Joint("milos_ChopAxe");
         world.Tick(Game,0,.82f,.82f);
@@ -69,7 +96,22 @@ public sealed partial class GuildBoard
         }
         NextBlock();
         ChangeSpeed(0);
-        world.Tick(Game,0,.53f,1.59f);
+        bool Travel(int steps)
+        {
+            for (int tick=0;tick<steps;tick++)
+            {
+                world.Tick(Game,0,.025f,.075f);
+                for (int i=1;i<Game.Heroes.Count;i++)
+                    for (int j=0;j<i;j++)
+                        if (Vector3.Distance(world.Position(i),world.Position(j))<.82f)
+                        {
+                            Debug.LogError($"FAIL crowded opening route {i}/{j}");
+                            return false;
+                        }
+            }
+            return true;
+        }
+        if (!Travel(46)) { Application.Quit(1); yield break; }
         Vector3 midway = world.Position(0);
         Vector3 boot = Joint("milos_FootL");
         world.Tick(Game,0,0,1);
@@ -87,18 +129,37 @@ public sealed partial class GuildBoard
             Application.Quit(1);
             yield break;
         }
-        for (int i=0;i<20;i++) world.Tick(Game,0,.1f,.3f);
+        if (!Travel(108)) { Application.Quit(1); yield break; }
         if (world.Walking(0) || Vector3.Distance(world.Position(0),new Vector3(5.1f,0,-1.4f))>.01f ||
-            Game.Block!=1 || Game.Gold!=50 || !CanPick(0))
+            Game.Block!=1 || Game.Gold!=morningBalance || !Performing(true))
         {
             Debug.LogError("FAIL training arrival or settlement");
             Application.Quit(1);
             yield break;
         }
         Debug.Log("PASS articulated work, travel, pause and arrival");
+        Debug.Log("PASS all six paid and training poses");
         Restart();
         yield return null;
         ShowCourtyard(false);
+        for (int i=2;i<6;i++)
+        {
+            SelectHero(i);
+            var h=Game.Heroes[i];
+            int slot=27;
+            var original=Game.Plan(h.Id,slot);
+            Cycle(slot);
+            if (Game.Plan(h.Id,slot)!=Prototype.Routine(h.Role).Work)
+            {
+                Debug.LogError("FAIL planner "+h.Name);
+                Application.Quit(1);
+                yield break;
+            }
+            Cycle(slot);
+            Cycle(slot);
+            Game.Assign(h.Id,slot,original);
+        }
+        SelectHero(2);
         if (capture) ScreenCapture.CaptureScreenshot("Planner.png");
         for (int i = 0; i < 2; i++)
         {
@@ -160,7 +221,11 @@ public sealed partial class GuildBoard
             ShowCourtyard(true);
             if (capture && i == 1) ScreenCapture.CaptureScreenshot("Joined.png");
             yield return null;
-            if (world.Position(selected) == world.Position(0) || !CanPick(selected)) break;
+            if (world.Position(selected) == world.Position(0) || !CanPick(selected))
+            {
+                Debug.LogError($"FAIL selection of {recruit.Name} at {world.Position(selected)}");
+                break;
+            }
             ShowCourtyard(false);
             if (recruit.Id != offer.Id || recruit.Earned != Prototype.TimberPay || recruit.Skill <= 0 ||
                 Game.Plan(Prototype.FighterId, slot) != Activity.Idle) break;
@@ -190,11 +255,17 @@ public sealed partial class GuildBoard
         Watch();
         following = true;
         viewSize = 4;
+        SelectHero(5);
         for (int frame=0;frame<fps*24;frame++)
         {
-            if (frame==fps*4) SelectHero(1);
-            if (frame==fps*8) SelectHero(0);
-            if (frame==fps*22) SelectHero(1);
+            if (frame==fps*3) SelectHero(4);
+            if (frame==fps*6) SelectHero(3);
+            if (frame==fps*9) SelectHero(2);
+            if (frame==fps*12) { following=false; focus=Vector3.up; viewSize=8.6f; }
+            if (frame==fps*14) { following=true; viewSize=4; SelectHero(5); }
+            if (frame==fps*16) SelectHero(2);
+            if (frame==fps*19) SelectHero(4);
+            if (frame==fps*22) SelectHero(3);
             yield return end;
             var shot = ScreenCapture.CaptureScreenshotAsTexture();
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,$"frame{frame:D4}.jpg"), shot.EncodeToJPG(95));

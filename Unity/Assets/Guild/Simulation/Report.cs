@@ -16,7 +16,7 @@ namespace Guild.Simulation
                 if (Missed) return $"{stamp} missed {Prototype.Label(Activity)} (late return, no rewards)";
                 string source = Activity == Activity.Gate ? "Gate failed" : Prototype.Label(Activity);
                 string gain = Progress > 0 ? $"+{Progress}" : "capped";
-                string stat = Role == Role.Fighter ? "STR" : "WIS";
+                string stat = Prototype.StatLabel(Prototype.Routine(Role).Focus);
                 string raised = ScoreBefore == ScoreAfter ? "" : $" ({ScoreBefore} to {ScoreAfter})";
                 string reward = Gold > 0 ? $"+{Gold} gold, " : Drills > 0 ? $"{Drills} drills, +{Skill} skill, " : "";
                 return $"{stamp} - {source}   {reward}{stat} {gain}{raised}";
@@ -40,10 +40,10 @@ namespace Guild.Simulation
             result.AppendLine($"Gold {Prototype.StartingGold} -> {Gold} | Work {work} | Training {training} | Missed {missed}");
             foreach (var hero in Heroes)
             {
-                if (hero.Role != Role.Fighter && hero.Role != Role.Cleric) continue;
-                var ability = Focus(hero);
+                var routine = Prototype.Routine(hero.Role);
+                var ability = routine.Focus;
                 var opening = schedules[hero.Id].OpeningStat;
-                string skill = hero.Role == Role.Fighter ? "Shields" : "Restoration";
+                string skill = Prototype.Label(routine.Training);
                 result.AppendLine($"{hero.Name}  {ability} {Describe(opening)} -> {Describe(hero[ability])} | {skill} +{hero.Skill} | Earned {hero.Earned} gold");
             }
             return result.ToString();

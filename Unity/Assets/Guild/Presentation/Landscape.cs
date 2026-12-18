@@ -15,6 +15,9 @@ sealed partial class CourtyardWorld
         float yard = new Vector2((x-7)*.77f,z+1.6f).magnitude;
         float square = new Vector2(x*.73f,z).magnitude;
         float d = Mathf.Min(lane-1.3f,cross-1.16f);
+        d = Mathf.Min(d,new Vector2((x+5.1f)*1.5f,z+.9f).magnitude-3.4f);
+        d = Mathf.Min(d,new Vector2(x-.4f,(z+4)*1.9f).magnitude-2.1f);
+        d = Mathf.Min(d,new Vector2(x-1,z-2.5f).magnitude-1.25f);
         d = Mathf.Min(d,Mathf.Min(yard-3.15f,square-2.15f));
         return Mathf.Clamp01(.55f - d*.78f + (Mathf.PerlinNoise(x*1.3f,z*1.3f)-.5f)*.85f);
     }
@@ -57,8 +60,8 @@ sealed partial class CourtyardWorld
             if (x>-13 && x<12 && z>-7 && z<9.5f) continue;
             Place(i%2==0?"Bush":"Rock",x,z,Range(0,360),Range(.5f,1.55f),-.2f);
         }
-        foreach (var p in new[]{(-6.1f,-1.1f),(1.45f,4.4f),(2.35f,4.55f),(4.45f,5f),
-            (10.85f,3.7f),(-8f,-6.8f),(-5.85f,-6.35f),(1f,-6.5f),(2.6f,-5f),(12.4f,-.7f)})
+        foreach (var p in new[]{(-7.3f,-1.1f),(1.45f,4.4f),(2.35f,4.55f),(4.45f,5f),
+            (10.85f,3.7f),(-8f,-6.8f),(-6.6f,-7.15f),(1f,-6.5f),(2.6f,-5.4f),(12.4f,-.7f)})
         {
             Place("Rock",p.Item1,p.Item2,Range(0,360),.71f,-.23f);
             Place("Bush",p.Item1+.52f,p.Item2+.28f,Range(0,360),.92f);

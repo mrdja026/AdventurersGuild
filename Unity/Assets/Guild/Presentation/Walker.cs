@@ -12,7 +12,7 @@ sealed class Walker
     readonly float idleOffset;
     Vector3 goal;
     YardRoute route;
-    float along, stride, speed;
+    float along, stride, speed, departure;
     Activity task;
 
     public Walker(Transform root,string id,int order)
@@ -33,10 +33,13 @@ sealed class Walker
             goal = destination;
             task = next;
             route = null;
-            stride = Seconds = 0;
+            stride = Seconds = departure = 0;
         }
         if (destination != goal || task != next)
         {
+            // The timber crew stows its axes while the freight handler
+            // crosses the shed entrance. This only affects the visible walk.
+            departure = !Walking && task == Activity.Timber ? .62f : 0;
             goal = destination;
             task = next;
             route = new YardRoute(Root.position,goal);
@@ -44,6 +47,17 @@ sealed class Walker
             // At Watch speed this gives a 1.85 m/s walk. Leave room for
             // at least one work cycle even on a long trip from the bridge.
             speed = Mathf.Max(5.55f,route.Length / 2.56f);
+        }
+        if (departure>0)
+        {
+            float wait=Mathf.Min(delta,departure);
+            departure-=wait;
+            delta-=wait;
+            if (delta<=0)
+            {
+                Motion.Pose(Activity.Idle,(.62f-departure)*3,stride,0);
+                return;
+            }
         }
         float poseDelta = Mathf.Min(delta*3, Mathf.Max(realSeconds,delta));
         if (Walking)

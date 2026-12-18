@@ -8,27 +8,35 @@ sealed class YardRoute
     static Vector3 Ground(float x, float z) => new Vector3(x, 0, z);
     static readonly Vector3[] Waypoints =
     {
-        Ground(-6.97f,-4.95f), Ground(-5.1f,-4.18f), Ground(-4.52f,-2.85f), // timber
-        Ground(-4.1f,-1.42f), Ground(-2.12f,-1.25f), Ground(-.68f,-1.7f), // above well
-        Ground(-.67f,-.93f), Ground(.24f,-2.4f), Ground(1.62f,-.65f), // square
-        Ground(1.8f,-2.15f), Ground(4.28f,-2.65f), Ground(6.56f,-2.6f), // practice
-        Ground(.28f,-3.7f), Ground(-1.3f,-5.35f), Ground(-3.25f,-5.72f), // bank
+        Ground(-6.97f,-4.95f), Ground(-5.42f,-3.4f), Ground(-4.52f,-3.36f), // timber
+        Ground(-4.48f,1.16f),Ground(-4.59f,.04f),
+        Ground(-4.75f,-1.65f),Ground(-4.56f,-2.35f),Ground(-1.16f,-3.65f),Ground(-1.07f,-3.31f),
+        Ground(-1.77f,-2.21f),Ground(-2.9f,-1.76f),Ground(.45f,-1.41f),Ground(.85f,-1.17f),Ground(1.03f,-.92f), Ground(-3.1f,1.36f), Ground(-4.25f,-.72f),
+        Ground(-4.1f,-1.42f), Ground(-2.12f,-1.25f), Ground(-.52f,-2.1f), // above well
+        Ground(-1.35f,-1.36f), Ground(.12f,-2.78f), Ground(1.74f,-.69f), // square
+        Ground(2.46f,-1.35f), Ground(3.55f,-2.55f), Ground(4.28f,-2.65f),
+        Ground(4.76f,-3.21f),Ground(5.57f,-3.24f), Ground(6.56f,-2.6f),
+        Ground(5.68f,-2.77f), Ground(8.24f,-2.49f), Ground(7.59f,-3.21f),
+        Ground(-1.4f,-5.35f), Ground(-3.25f,-5.72f), Ground(-4.1f,-5.15f), // bank
         Ground(-3.45f,-6.45f), Ground(-2.55f,-6.45f), // bridge approach
         new Vector3(-3.45f,.02f,-10.2f),
-        Ground(1.17f,2.59f), Ground(2.18f,.85f), Ground(2.36f,1.66f),
-        Ground(3.3f,2.48f), Ground(5.35f,2.59f) // clinic
+        Ground(.8f,1.36f), Ground(1.68f,1.08f), Ground(2.18f,.65f),
+        Ground(2.86f,2.42f), Ground(3.3f,2.48f), Ground(5.35f,2.59f) // clinic
     };
 
     // Footprints include clearance for a walker. Reserve the standing spaces too.
     static readonly (float x, float z, float radius)[] Obstacles =
     {
         (-7.427f,-3.806f,.91f), (-9.627f,-5.506f,.91f), (-9.5f,-2.95f,.8f),
-        (-6,-1.1f,1.33f), (-5.55f,-6.2f,1.48f), (-2.8f,-3.6f,1.67f),
-        (1,-6.5f,1.4f), (2.7f,-5,1.4f), (6.024f,-.822f,.96f), (8.524f,-.822f,.96f),
+        (-7.1f,-1.1f,1.13f), (-6.4f,-7f,1.24f), (-2.8f,-3.6f,1.54f),
+        (1,-6.5f,1.4f), (2.7f,-5.4f,1.25f), (6.024f,-.822f,.96f), (8.524f,-.822f,.96f),
         (3.38f,.04f,1.04f), (3.36f,1.2f,1), (4.85f,1.33f,.97f),
         (4.8f,4.1f,.92f), (5.35f,4.2f,.92f), (7.38f,3.16f,.78f),
-        (-4.9f,-.05f,1), (-1,-3.45f,1), (1.4f,1.4f,.8f), (8.4f,-3.6f,1),
-        (-3.5f,.2f,1), (-1.4f,.35f,.95f), (.25f,.35f,.95f), (.5f,-1.2f,.95f),
+        // Benches, lockbox, relic plinth, freight pallet, ward and axe post.
+        (1.28f,-2.35f,1.05f),(-.18f,-4.6f,1.09f), (5.16f,-4.24f,.93f), (-5.74f,2.12f,.94f), (1.9f,2.33f,.91f),
+        (-5.8f,-.08f,.93f), (2.1f,-2.6f,1.06f), (-5.61f,-5.51f,.79f),
+        (-5.76f,-1.93f,.75f), (-.66f,-.91f,.67f), (-.7f,2.42f,.84f), (8.66f,-3.55f,.88f),
+        (-3.5f,.2f,1), (-1.4f,.35f,.95f), (.25f,.35f,.95f), (-2.05f,2.41f,.8f),
         (-6.45f,-3.45f,.95f), (5.1f,-1.4f,.98f), (-2.55f,-9.35f,.82f)
     };
 

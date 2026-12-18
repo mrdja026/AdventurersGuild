@@ -3,7 +3,11 @@ using System.Collections.Generic;
 
 namespace Guild.Simulation
 {
-    public enum Activity { Idle, Timber, Shields, Clinic, Restoration, Gate, Hire }
+    public enum Activity
+    {
+        Idle, Timber, Shields, Clinic, Restoration, Gate, Hire,
+        RepairLocks, Lockpicking, Appraisal, Warding, Fletching, Archery, Freight, HeavyAxe
+    }
 
     public sealed partial class Entry
     {
@@ -51,7 +55,7 @@ namespace Guild.Simulation
             public Schedule(Hero hero)
             {
                 Hero = hero;
-                var stat = hero[Focus(hero)];
+                var stat = hero[Prototype.Routine(hero.Role).Focus];
                 OpeningStat = new Stat(stat.Score, stat.Progress);
             }
         }
@@ -123,10 +127,8 @@ namespace Guild.Simulation
         {
             if ((uint)slot >= BlocksPerWeek) throw new ArgumentOutOfRangeException(nameof(slot));
             var schedule = ScheduleFor(heroId);
-            var role = schedule.Hero.Role;
-            bool fighter = role == Role.Fighter && (activity == Activity.Timber || activity == Activity.Shields);
-            bool cleric = role == Role.Cleric && (activity == Activity.Clinic || activity == Activity.Restoration);
-            if (!fighter && !cleric && activity != Activity.Idle)
+            var routine = Prototype.Routine(schedule.Hero.Role);
+            if (activity != routine.Work && activity != routine.Training && activity != Activity.Idle)
                 throw new ArgumentException("Unavailable assignment for this role.", nameof(activity));
             schedule.Plan[slot] = activity;
         }
@@ -179,19 +181,16 @@ namespace Guild.Simulation
             return true;
         }
 
-        private static Ability Focus(Hero hero) =>
-            hero.Role == Role.Fighter ? Ability.Strength : Ability.Wisdom;
-
         private void Resolve(Hero hero, Activity activity, bool missed)
         {
-            var stat = hero[Focus(hero)];
+            var routine = Prototype.Routine(hero.Role);
+            var stat = hero[routine.Focus];
             int before = stat.Score;
             int pay = 0, progress = 0, skill = 0, drills = 0;
             if (!missed)
             {
-                bool training = activity == Activity.Shields || activity == Activity.Restoration;
-                pay = activity == Activity.Timber ? Prototype.TimberPay :
-                    activity == Activity.Clinic ? Prototype.ClinicPay : 0;
+                bool training = activity == routine.Training;
+                pay = activity == routine.Work ? routine.Pay : 0;
                 if (training)
                 {
                     var practice = Prototype.Practice(hero.Id, hero.TrainingSessions++);

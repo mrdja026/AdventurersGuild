@@ -5,7 +5,7 @@ using static UnityEngine.Mathf;
 
 // Sample in character space (+Z forward, metres). No events, accumulated time
 // or simulation writes. A paused frame can be sampled repeatedly without drift.
-sealed class FigureMotion
+sealed partial class FigureMotion
 {
     public float Impact { get; private set; }
     public Vector3 EffectPoint { get; private set; }
@@ -123,10 +123,11 @@ sealed class FigureMotion
         bool cast = task == Activity.Restoration;
         bool guard = task == Activity.Gate;
         axe?.Show(chop);
-        sword.gear?.Show(!chop && !clinic);
-        shield.gear?.Show(!chop && !clinic);
         Impact = 0;
         EffectPoint = root.position;
+        if (CraftPose(task,seconds) || RangePose(task,seconds)) return;
+        sword.gear?.Show(!chop && !clinic);
+        shield.gear?.Show(!chop && !clinic);
 
         float cycle = Repeat(distance / Stride, 1);
         float stride = Cos(2*PI*cycle)*walk;
