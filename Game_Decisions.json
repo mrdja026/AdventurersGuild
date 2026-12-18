@@ -51,7 +51,10 @@
     "demand": "/root/demand — Riverside employment research",
     "hearth": "/root/hearth — effort, morale and mentorship",
     "valor": "/root/valor — autonomous choices and class perks",
-    "illuminator": "/root/illuminator — illustrated personal chronicles and training reports"
+    "illuminator": "/root/illuminator — illustrated personal chronicles and training reports",
+    "goldsmith": "/root/goldsmith — Mira's hands and relics",
+    "milliner": "/root/milliner — Mira's hat",
+    "outfitter": "/root/outfitter — Mira's boots and leatherwork"
   },
   "decisions": [
     {
@@ -418,7 +421,7 @@
       "topic": "First isometric courtyard",
       "decision": "Try a playable world view with a compact HUD, optional management board, selectable miniatures and a training yard. Trial grounded materials and a tabletop silhouette.",
       "rationale": "See daily assignments in context while retaining the existing simulation and full planner.",
-      "status": "proposed",
+      "status": "superseded",
       "proposed_by": ["lead"],
       "decided_by": [],
       "implemented_by": ["lead", "buildings", "figures", "view"],
@@ -2145,6 +2148,93 @@
       "evidence": [
         "The owner adopted Latest, Testing and Stable after reviewing the 21 existing builds and requested cleanup and standing instructions.",
         "AGENTS.md and README.md describe the workflow. Latest and Stable each match all 185 files of the verified Training milestone. The isolated Testing player passed before promotion. See SCRATCHPAD, Three local builds."
+      ]
+    },
+    {
+      "id": "G100",
+      "topic": "Medieval high fantasy art direction",
+      "supersedes": "G17",
+      "decision": "The world is medieval high fantasy. Move beyond the toy-like courtyard trial while preserving the isometric view, daily activities, observer battles and illustrated guild book. Agree on the visual direction with the owner before implementation.",
+      "rationale": "The owner clarified the setting. The old tabletop silhouette was a prototype choice. The degree of realism and the way magic appears in daily life remain open.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's graphics brief and medieval high fantasy clarification in thread 01a28a87-516c-75e1-8117-e26cdc628146. This replaces the visual target in design section 05. G12 remains in force."
+      ]
+    },
+    {
+      "id": "G101",
+      "topic": "Shader sourcing options",
+      "decision": "Consider custom shaders or look for free shaders on Sketchfab as needed. No asset or shader has been selected.",
+      "rationale": "Keep both options available during the visual review.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner offered both options during the G100 interview in thread 01a28a87-516c-75e1-8117-e26cdc628146."
+      ]
+    },
+    {
+      "id": "G102",
+      "topic": "Close-up realism",
+      "decision": "Aim for film realism, weathered gear and natural light when following adventurers up close in the medieval high fantasy world.",
+      "rationale": "The owner chose the middle image in a comparison of three treatments of the same courtyard drill. The frequency of visible magic is a separate choice.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Interview answer B, film realism, weathered gear and natural light, in thread 01a28a87-516c-75e1-8117-e26cdc628146. The comparison depicts a spell meeting a shield. It is a concept, not a game capture."
+      ]
+    },
+    {
+      "id": "G103",
+      "topic": "Visible magic in everyday Riverside",
+      "decision": "On an ordinary morning in Riverside, magic is mostly visible when someone casts a spell.",
+      "rationale": "The owner chose the courtyard with a single active spell. This leaves other locations and exceptional events open.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected A in the elevated courtyard comparison in thread 01a28a87-516c-75e1-8117-e26cdc628146."
+      ]
+    },
+    {
+      "id": "G104",
+      "topic": "First visual benchmark subject",
+      "decision": "Plan a Blender study of Mira practicing a ward by the river. Show her existing model unchanged first. The benchmark itself remains at the planning stage.",
+      "rationale": "One familiar action brings cloth, moving water and spell light together for comparison.",
+      "status": "accepted",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected Mira in the benchmark question, specified Blender and chose to inspect the original first in thread 01a28a87-516c-75e1-8117-e26cdc628146. See SCRATCHPAD, Mira visual review."
+      ]
+    },
+    {
+      "id": "G105",
+      "topic": "Separate realistic Mira study",
+      "decision": "Make a realistic version of Mira in Blender and show it beside the preserved original. Leave the original assets untouched.",
+      "rationale": "The owner requested the new character after inspecting the original. The river scene and any game integration remain separate.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "goldsmith", "milliner", "outfitter"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner request in thread 01a28a87-516c-75e1-8117-e26cdc628146 after the G104 preview.",
+        "Art/Figures/Mira/Mira.blend reopened independently and rendered. Miniatures.blend SHA-256 remained unchanged. See SCRATCHPAD, Mira character study.",
+        "Lead handled the face, hair, clothing and integration. /root/goldsmith built hands and relics, /root/milliner the hat and /root/outfitter the boots and belt kit. Separate runtime IDs unavailable."
       ]
     }
   ]
