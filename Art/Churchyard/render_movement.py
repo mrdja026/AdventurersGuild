@@ -3,7 +3,8 @@ from pathlib import Path
 import bpy, sys
 base=Path(__file__).resolve().parents[2]
 out=base/'Unity/Logs/Churchyard'
-fight=Path(bpy.data.filepath).resolve() in (out/'First-Round.blend',out/'Rehearsal.blend')
+field=Path(bpy.data.filepath).resolve() in (out/'Field/Fit.blend',out/'Field/Crossfire.blend',out/'Field/Final.blend')
+fight=field or Path(bpy.data.filepath).resolve() in (out/'First-Round.blend',out/'Rehearsal.blend')
 assert bpy.app.background and (fight or Path(bpy.data.filepath).resolve() in (out/'Crossfire.blend',out/'Patrol-test.blend'))
 s=bpy.context.scene
 cam,width,samples,*frames=sys.argv[sys.argv.index('--')+1:]
@@ -26,6 +27,20 @@ s.render.resolution_y=int(width)*5//8
 s.render.image_settings.file_format='PNG'
 s.render.image_settings.compression=20
 s.render.filepath=str(out/(('round-' if fight else '')+cam+width)/'turn-')
+if field:
+    folder='Proof' if Path(bpy.data.filepath).stem=='Fit' else 'Film'
+    s.render.filepath=str(out/'Field'/folder/'field-')
+    if 'proxy' in frames:
+        # Thin the two dense scans before deformation in this render process only.
+        frames.remove('proxy')
+        for name,ratio in [('Milos',.22),('Iva',.066)]:
+            ob=s.objects[name]
+            bpy.context.view_layer.objects.active=ob
+            mod=ob.modifiers.new('Movie detail','DECIMATE')
+            mod.ratio=ratio
+            ob.modifiers.move(len(ob.modifiers)-1,0)
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            print(name,len(ob.data.vertices),flush=True)
 for frame in frames:
     start,sep,end=frame.partition('-')
     s.frame_start=int(start)

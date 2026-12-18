@@ -66,7 +66,10 @@
     "blade": "/root/blade — Milos skin and sword cut",
     "vigil": "/root/vigil — Iva skin and blessing",
     "shadow": "/root/shadow — Vuk skin and evasion",
-    "ledger": "/root/ledger — animated guild ledger"
+    "bookbinder": "/root/ledger — animated guild ledger",
+    "gait": "/root/gait — planted steps for the realistic party",
+    "lance": "/root/lance — Mira's combat animation",
+    "clearance": "/root/clearance — battlefield verification"
   },
   "decisions": [
     {
@@ -2413,11 +2416,42 @@
       "status": "implemented",
       "proposed_by": ["lead", "user"],
       "decided_by": ["user"],
-      "implemented_by": ["ledger", "lead"],
+      "implemented_by": ["bookbinder", "lead"],
       "resolve_with": "user",
       "evidence": [
         "Owner supplied gravity-falls-mystery-journal-low-poly and chose the opening ledger in the G115 session. Assigned to /root/ledger.",
         "Art/Ledger adapts fifteen source meshes. Verified six packed page designs and two turns in Guild-Ledger.blend. Appended the separate scene alongside the live party."
+      ]
+    },
+    {
+      "id": "G117",
+      "topic": "Realistic adventurers in Crossfire",
+      "decision": "Animate the complete opening Crossfire round on the battlefield with the four realistic adventurers and show the result in Blender. Work in parallel.",
+      "rationale": "The owner approved the full round after the G115 rig preview. Keep the original game replay and party study intact.",
+      "status": "implemented",
+      "proposed_by": ["lead", "user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "gait", "lance", "clearance"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the realistic party on the battlefield after 288d254 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "Assigned /root/gait, /root/lance and /root/clearance to walking, Mira's performance and scene checks.",
+        "Art/Churchyard/field.py assembled Field/Final.blend. check_field.py passed all 914 frames with intended shield contact on frames 778–783. Live Blender confirmed playback and the revised Milos guard."
+      ]
+    },
+    {
+      "id": "G118",
+      "topic": "Weapons and armor asset needs",
+      "decision": "Record the general need for additional weapon and armor assets from Fab or similar sources.",
+      "rationale": "The owner asked for this need to be documented while the party was being fitted for Crossfire. The current swordsman's blade is part of his hand mesh.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a general weapons and armor asset note during G117.",
+        "docs/planning/EQUIPMENT-ART.md lists candidate coverage and selection checks. Acquisition and individual designs remain open."
       ]
     }
   ]

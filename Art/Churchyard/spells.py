@@ -186,7 +186,7 @@ def ice(release, impact, origin, miss):
             _key(p, 'rotation_euler', rot+spin*t, impact+j)
 
 
-def heal(release, impact, origin, recipient):
+def heal(release, impact, origin, recipient, bend=0.):
     """Iva sends a golden braid to Mira and the light spirals up around her."""
     rng = Random(114)
     gold = _material('Heal | Amber', (1, .32, .022), 5)
@@ -197,7 +197,7 @@ def heal(release, impact, origin, recipient):
     side = (target-origin).cross(UP).normalized()
 
     def arc(t):
-        return origin.lerp(target, t)+UP*(.43*sin(pi*t))
+        return origin.lerp(target, t)+(UP*.43+side*bend)*sin(pi*t)
 
     for i in range(3):
         def braid(t):

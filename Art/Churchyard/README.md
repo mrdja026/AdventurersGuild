@@ -1,5 +1,40 @@
 # The old churchyard · G111
 
+The [weapons and armor request](../../docs/planning/EQUIPMENT-ART.md) covers the whole cast. Milos's sword is fused to his glove. His buckler is a separate prop made for this round.
+
+## The guild takes the field · G117
+
+Open `Unity/Logs/Churchyard/Field/Final.blend`. Press Space for round one. Round camera cuts between the action and wider views. The Crossfire camera shows the full board. The four guild adventurers use the realistic G115 rigs. All five opponents retain their game figures and G113 actions.
+
+| Frame | Beat |
+| --- | --- |
+| 249 | Mira releases Ice Lance from her focus. The lance misses Fizzle. |
+| 380 | Wizbang's arrow hits Mira. She drops to one HP. |
+| 495 | Iva's healing spell restores Mira to eight HP. |
+| 600 | Milos misses Fizzle with a buckler strike. |
+| 708 | Vuk braces beyond the boulder. |
+| 780 | Fizzle lands a critical shield bash. Iva has two HP left. |
+
+The replay uses the same simulation output as G113. Blender adds the gestures, planted steps, new prop, casting effects, impact positions and close shots. It preserves the original timeline and the tactical camera. All character keys are baked. The soundtrack and turn strip are in the MP4 only.
+
+### Build and verify
+
+Run from the guild root with the G113 replay, timing, sound and caption files and the G115 Party.blend in place. Use `test` for Fit.blend during development. The `final` command refuses to overwrite an existing Final.blend. The optional `proxy` argument simplifies Milos and Iva in render memory. Omit it to render the full meshes.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+$yard = 'Unity/Logs/Churchyard'
+dotnet run --project Art/Churchyard/Replay
+& $blender --background --factory-startup --disable-autoexec "$yard/First-Round.blend" --python-exit-code 1 --python Art/Churchyard/field.py -- final
+& $blender --background --factory-startup --disable-autoexec "$yard/Field/Final.blend" --python-exit-code 1 --python Art/Churchyard/check_field.py
+& $blender --background --factory-startup --disable-autoexec "$yard/Field/Final.blend" --python-exit-code 1 --python Art/Churchyard/render_movement.py -- film 1280 8 proxy 1-914
+Push-Location $yard
+ffmpeg.exe -framerate 24 -start_number 1 -i Field/Film/field-%04d.png -i First-Round.wav -vf "pad=1280:896:0:0:color=0x151C21,ass=Round.ass" -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart Field/Crossfire.mp4
+Pop-Location
+```
+
+The saved-scene check compares turn results, route waypoints, projectile endpoints, foot plants, ground clearance and solid mesh contacts. It allows Fizzle's shield to contact Iva during the critical hit. It excludes costume self-intersections, decorative curves, magical particles and incidental gravel.
+
 ## Four in motion · G115
 
 `Unity/Logs/Churchyard/Cast/Party.blend` contains four editable armatures. Use Space to play the five-second loop. Toggle overlays with Shift Alt Z to see the rigs through the character meshes. Select a controls object in the Outliner and enter Pose Mode. Body, arm and leg bones are grouped in Armature Data Properties. Duplicate the action to keep the take before editing it.
