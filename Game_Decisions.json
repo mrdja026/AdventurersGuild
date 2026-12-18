@@ -2236,6 +2236,51 @@
         "Art/Figures/Mira/Mira.blend reopened independently and rendered. Miniatures.blend SHA-256 remained unchanged. See SCRATCHPAD, Mira character study.",
         "Lead handled the face, hair, clothing and integration. /root/goldsmith built hands and relics, /root/milliner the hat and /root/outfitter the boots and belt kit. Separate runtime IDs unavailable."
       ]
+    },
+    {
+      "id": "G106",
+      "topic": "Mira's current appearance",
+      "decision": "Keep the G105 appearance for now and move on from modeling refinements.",
+      "rationale": "The owner is satisfied with the current study at this stage. Final art approval remains open.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "The owner said Mira is fine at the moment and asked about the next step after reviewing a8917aa."
+      ]
+    },
+    {
+      "id": "G107",
+      "topic": "Mira's ward practice movement",
+      "decision": "Make the gesture powerful and physical. Mira plants the staff, braces, then pushes the ward outward.",
+      "rationale": "The owner chose a forceful cast for the first ward study. Timing and effects remain open.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "milliner", "outfitter", "goldsmith"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner selected the powerful and physical movement in the G105 follow-up interview.",
+        "Mira-Ward.blend marks the plant at 30, brace at 47 and thrust at 62. Timing, the eightfold seal treatment and secondary motion are preview choices."
+      ]
+    },
+    {
+      "id": "G108",
+      "topic": "Rig and preview the ward before building the river scene",
+      "decision": "Rig and animate a separate version of Mira for the G107 ward. Show the Blender preview before expanding the environment. Preserve both previous Mira models.",
+      "rationale": "The owner approved the staged plan. Check character movement at close and isometric angles before environment work or Unity integration.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "milliner", "outfitter", "goldsmith"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner approved the plan following G107 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "Art/Figures/Mira/Mira-Ward.blend. Lead built the body rig, animation, camera setup and checks. /root/milliner rigged the fingers, /root/outfitter animated the garments and /root/goldsmith built the ward. Separate runtime IDs unavailable.",
+        "Blender 5.3.1 reopened the scene. check_ward.py verified the original hashes, skin weights, grip, planted feet and staff, garment clearance and matching loop endpoints. See SCRATCHPAD, Mira ward practice."
+      ]
     }
   ]
 }
