@@ -76,13 +76,18 @@ public sealed partial class GuildBoard : MonoBehaviour
         Text(21, 48, 258, 23, $"Week {Game.Block / 28 + 1}   /   {Days[slot / 4]} {Times[slot % 4]}", 17, Sage);
         Text(277, 11, 130, 30, $"{Game.Gold} gold", 23, Gold, true);
         Text(278, 42, 132, 23, $"{Game.Gold - Prototype.StartingGold:+0;-0;0} net", 16, Sage);
-        int x = 420;
+        int x = 386;
         foreach (int rate in Rates)
         {
-            int w = rate == 0 ? 77 : 48;
-            if (Button(new Rect(x, 9, w, 37), rate == 0 ? "Pause" : rate + "×", rate == Game.Speed))
+            int w = rate == 0 ? 66 : 43;
+            if (Button(new Rect(x, 9, w, 37), rate == 0 ? "Pause" : rate + "×", rate == Game.Speed && (rate == 0 || !watch)))
                 ChangeSpeed(rate);
             x += w + 4;
+            if (rate == 0)
+            {
+                if (Button(new Rect(x, 9, 66, 37), "Watch", watch && Game.Speed != 0)) Watch();
+                x += 70;
+            }
         }
         if (Button(new Rect(726, 9, 112, 37), "Next block")) NextBlock();
         if (Button(new Rect(845, 9, 128, 37), "Finish week")) FinishWeek();

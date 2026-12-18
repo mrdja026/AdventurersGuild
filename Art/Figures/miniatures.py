@@ -1,5 +1,6 @@
-"""Generate the courtyard's painted miniatures, each a single mesh with a foot pivot.
+"""Generate articulated painted miniatures. Each named mesh turns about its own joint.
 Run in a fresh, headless Blender from the repository root. All measurements in metres.
+The sibling objects in each FBX share a bind pose. Unity assembles the hierarchy.
 """
 import bpy
 import json
@@ -36,6 +37,14 @@ for key, code in colors.items():
     if key in ('Iron', 'Brass', 'Silver'):
         shader.inputs['Metallic'].default_value = .4
     materials[key] = mat
+
+
+def part(key, pivot):
+    """Author vertices in figure space and subtract the bind pivot at export."""
+    global vertices, faces, indices, slots
+    assert key not in pieces
+    vertices, faces, indices, slots = [], [], [], []
+    pieces[key] = V(pivot), vertices, faces, indices, slots
 
 
 def loft(color, rings):
@@ -143,6 +152,9 @@ def bow(hand):
     for j in range(-6,6):
         rod('Oak' if abs(j) > 1 else 'Brass',point(j/6),point((j+1)/6),.032)
     rod('Linen',point(-1),point(1),.008)
+
+
+def quiver():
     rod('Hide',(-.03,.23,.88),(.37,.24,1.51),.103)
     for j in range(4):
         rod('Oak',(.32+j*.04,.24,1.43),(.46+j*.04,.24,1.7),.013)
@@ -164,6 +176,20 @@ def axe(hand):
                 profile.append([(x+s*r,y+a*depth,z+s*b*r*.83)
                                 for a,b in [(-1,-1),(1,-1),(1,1),(-1,1)]])
             loft(color,profile)
+
+
+def chopping_axe(hand):
+    # Local cutting edge at (0, -.20, .50). Leave room for the off hand.
+    rod('Oak',hand+V((0,0,-.28)),hand+V((0,0,.56)),.034,.04)
+    rod('Hide',hand+V((0,0,-.27)),hand+V((0,0,.063)),.041)
+    for h in (-.28,-.19,-.115,.052,.398):
+        rod('Brass',hand+V((0,0,h)),hand+V((0,0,h+.021)),.044)
+    box('Iron',hand+V((0,.033,.493)),.059,.069,.066)
+    box('Silver',hand+V((0,.099,.493)),.054,.009,.058)
+    def rim(y,w,h):
+        return [hand+V((u*w,y,.5+t*h)) for u,t in [(-1,-1),(1,-1),(1,1),(-1,1)]]
+    loft('Iron',[rim(-.022,.059,.064),rim(-.105,.038,.075),rim(-.168,.018,.122)])
+    loft('Silver',[rim(-.168,.018,.122),rim(-.2,.004,.129)])
 
 
 def head(name, main, trim, hair, skin):
@@ -249,44 +275,60 @@ def figure(name, main, trim, hair, skin, cloak):
     scout = name in ('sena','oleg')
     robes = name in ('mira','iva')
     broad = name == 'bora'
-    spread = .29 if broad else .235 if fighter else .167
+    spread = .17 if broad else .154
     shoulder = .32 if broad else .27 if fighter else .233
     knee = .485
     if cloak:
+        part('Cape',(0,.18,1.445))
         banner(cloak,trim,robes or fighter)
-    for side in [-1,1]:
+    for side, suffix in [(-1,'L'),(1,'R')]:
         x = side*spread
-        y = -side*(.19 if fighter or name=='vuk' else .09)
-        leg = (x*.9,y-.05,knee)
-        rod('Coal',(side*.117,0,.88),leg,.142,.11)
-        rod('Leather',(x,y,.135),leg,.088,.106)
-        rod('Hide',(x*.92,y-.05,.4),leg,.114,.126)
-        shape('Sole',[(x,y-.05,0,.111,.186),(x,y-.05,.05,.111,.186)],8)
-        shape('Hide',[(x,y-.05,.046,.116,.184),(x,y-.06,.106,.107,.175),
-                      (x,y,.191,.09,.117)],8)
+        hip, leg, ankle = (x,0,.88), (x,0,knee), (x,0,.135)
+        part('Thigh'+suffix, hip)
+        rod('Coal',hip,leg,.142,.11)
+        blob('Coal',hip,.125,.125,.106,8)
+        part('Shin'+suffix, leg)
+        blob('Coal',leg,.112,.114,.109,8)
+        rod('Leather',ankle,leg,.088,.106)
+        rod('Hide',(x,0,.4),leg,.114,.126)
         if fighter:
-            rod('Iron',(x,y-.066,.167),leg,.065,.114)
-            blob('Silver',(x*.9,y-.14,knee),.099,.059,.112)
-        rod('Oak',(x,y,.174),(x,y,.208),.098)
-    hem = .22 if robes else .701
+            rod('Iron',(x,-.066,.167),leg,.065,.114)
+            blob('Silver',(x,-.104,knee),.099,.059,.112)
+        rod('Oak',(x,0,.174),(x,0,.208),.098)
+        part('Foot'+suffix,ankle)
+        shape('Sole',[(x,-.05,0,.111,.186),(x,-.05,.05,.111,.186)],8)
+        shape('Hide',[(x,-.05,.046,.116,.184),(x,-.06,.106,.107,.175),
+                      (x,0,.191,.09,.117)],8)
+        blob('Hide',ankle,.093,.094,.083,8)
+    part('Pelvis',(0,0,.88))
+    hem = .39 if robes else .701
     hemx = .36 if robes else .306
-    hemy = .318 if robes else .242
+    hemy = .37 if robes else .242
     shape(main,[(0,.015,hem,hemx,hemy),(0,0,.911,.25,.184),(0,0,1,.21,.155)])
     shape(trim,[(0,.015,hem-.014,hemx+.007,hemy+.007),(0,.015,hem+.029,hemx,hemy)])
     if robes or fighter:
         loft('Linen' if name=='iva' else main, [[(-r,y,z),(r,y,z),(r,y+.03,z),(-r,y+.03,z)]
             for z,y,r in [(hem-.059,-hemy-.009,.114),(.95,-.201,.092)]])
-    shape('Iron' if fighter else skin if broad else main,
-          [(0,0,.933,.201,.159),(0,0,1.13,.221,.177),
-           (0,-.02,1.312,shoulder+.038,.196),(0,0,1.447,shoulder,.147)])
-    rod(skin,(0,0,1.387),(0,0,1.588),.108)
-    rod('Leather',(-.22,-.095,1.405),(.197,-.143,.993),.06)
     shape('Hide',[(0,0,.924,.256,.194),(0,0,1.024,.242,.192)])
     box('Brass',(0,-.196,.974),.066,.017,.054)
     box('Hide',(0,-.22,.974),.039,.009,.032)
     box('Leather',(-.213,-.123,.899),.071,.061,.08)
     box('Oak',(-.213,-.153,.933),.075,.049,.039)
     blob('Brass',(-.213,-.207,.917),.016,.015,.016)
+    part('Chest',(0,0,.96))
+    shape('Iron' if fighter else skin if broad else main,
+          [(0,0,.933,.201,.159),(0,0,1.13,.221,.177),
+           (0,-.02,1.312,shoulder+.038,.196),(0,0,1.447,shoulder,.147)])
+    rod(skin,(0,0,1.387),(0,0,1.588),.108)
+    rod('Leather',(-.22,-.095,1.405),(.197,-.143,.993),.06)
+    if name=='tara':
+        quiver()
+    if scout:
+        box('Leather',(0,.257,1.219),.221,.119,.245)
+        box('Oak',(0,.287,1.335),.235,.117,.102)
+        rod('Linen',(-.314,.252,1.526),(.314,.252,1.526),.1)
+        for x in [-.155,.155]:
+            rod('Hide',(x,.252,1.526),(x+.041,.252,1.526),.109)
     if broad:
         for j in range(14):
             a = j*tau/14
@@ -296,6 +338,7 @@ def figure(name, main, trim, hair, skin, cloak):
                                (0,0,1.505,.189,.162)])
         blob('Brass',(0,-.225,1.391),.062,.036,.062)
         blob(trim,(0,-.259,1.391),.029,.01,.029)
+    part('Head',(0,0,1.47))
     head(name,main,trim,hair,skin)
     hands = {
         'milos': [(-.45,-.4,.959),(.321,-.492,1.127)],
@@ -310,44 +353,56 @@ def figure(name, main, trim, hair, skin, cloak):
         'oleg': [(-.463,-.193,1.179),(.146,-.339,1.082)]
     }
     left,right = map(V,hands[name])
-    for s,hand in [(-1,left),(1,right)]:
+    for s,hand,suffix in [(-1,left,'L'),(1,right,'R')]:
         start = V((s*shoulder,-.008,1.373))
         elbow = V((s*(shoulder+.132),-.062,1.042))
+        part('Arm'+suffix,start)
+        blob(skin if broad else main,start,.134,.136,.119,8)
         rod(skin if broad else main,start,elbow,.13,.089)
-        blob('Hide',elbow,.1,.1,.1)
-        rod(skin if broad else main,elbow,hand,.079,.068)
-        rod('Iron' if fighter else 'Leather',elbow.lerp(hand,.194),elbow.lerp(hand,.894),.098,.077)
-        rod(trim,elbow.lerp(hand,.751),elbow.lerp(hand,.877),.086,.082)
-        blob('Hide' if fighter else skin,hand,.083,.092,.097)
         if fighter:
             x = s*(shoulder+.036)
             shape('Silver',[(x,0,1.268,.166,.188),(x,0,1.408,.154,.177),(x,0,1.495,.079,.088)])
             shape(trim,[(x,0,1.269,.172,.191),(x,0,1.302,.169,.193)])
+        part('Forearm'+suffix,elbow)
+        blob('Hide',elbow,.1,.1,.1)
+        rod(skin if broad else main,elbow,hand,.079,.068)
+        rod('Iron' if fighter else 'Leather',elbow.lerp(hand,.194),elbow.lerp(hand,.894),.098,.077)
+        rod(trim,elbow.lerp(hand,.751),elbow.lerp(hand,.877),.086,.082)
+        part('Hand'+suffix,hand)
+        blob('Hide' if fighter else skin,hand,.083,.092,.097)
     if fighter:
+        part('GearR',right)
         shield(right,main,'Brass' if name!='rada' else 'Silver')
+        part('GearL',left)
         direction = (-.367,-.551,.91) if name!='milos' else (-.321,-.761,-.509)
         sword(left,direction,.831)
+        part('ChopAxe',left)
+        chopping_axe(left)
     if name=='vuk':
+        part('GearL',left)
         sword(left,(-.83,-.49,-.391),.482)
+        part('GearR',right)
         sword(right,(.46,-.72,.418),.526)
     if name=='bora':
+        part('GearL',left)
         axe(left)
     if name=='iva':
+        part('GearR',right)
         staff(right,True)
+        part('GearL',left)
         box('Wine',left+V((0,-.087,.08)),.153,.045,.191)
         box('Sun',left+V((0,-.137,.08)),.028,.007,.126)
         box('Sun',left+V((0,-.137,.12)),.084,.007,.026)
     if name=='mira':
+        part('GearL',left)
         staff(left,False)
+        part('GearR',right)
         blob('Jade',right+V((0,0,.189)),.118,.118,.122,8)
     if name=='tara':
+        part('GearR',right)
         bow(right)
     if scout:
-        box('Leather',(0,.257,1.219),.221,.119,.245)
-        box('Oak',(0,.287,1.335),.235,.117,.102)
-        rod('Linen',(-.314,.252,1.526),(.314,.252,1.526),.1)
-        for x in [-.155,.155]:
-            rod('Hide',(x,.252,1.526),(x+.041,.252,1.526),.109)
+        part('GearL',left)
         if name=='sena':
             box('Linen',(-.103,-.398,1.182),.282,.013,.173)
             for hand in (left,right):
@@ -359,28 +414,41 @@ def figure(name, main, trim, hair, skin, cloak):
 
 
 for index, (name, clothing) in enumerate(people.items()):
-    vertices, faces, indices, slots = [], [], [], []
+    pieces = {}
     figure(name, *clothing)
-    mesh = bpy.data.meshes.new(name)
-    mesh.from_pydata(vertices, [], faces)
-    for key in slots:
-        mesh.materials.append(materials[key])
-    mesh.polygons.foreach_set('material_index', indices)
-    mesh.update()
-    assert not mesh.validate(verbose=True)
-    model = bpy.data.objects.new(name, mesh)
-    bpy.context.collection.objects.link(model)
-    bpy.context.view_layer.objects.active = model
-    model.select_set(True)
+    group = bpy.data.collections.new(name)
+    bpy.context.scene.collection.children.link(group)
+    for key, (pivot, points, polygons, paints, swatches) in pieces.items():
+        label = name + '_' + key
+        mesh = bpy.data.meshes.new(label)
+        mesh.from_pydata([V(p)-pivot for p in points], [], polygons)
+        for swatch in swatches:
+            mesh.materials.append(materials[swatch])
+        mesh.polygons.foreach_set('material_index', paints)
+        mesh.update()
+        assert not mesh.validate(verbose=True)
+        obj = bpy.data.objects.new(label, mesh)
+        group.objects.link(obj)
+        obj.location = pivot
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
     bpy.context.view_layer.update()
-    assert min(v.co.z for v in mesh.vertices)==0
-    print(name, 'dimensions', tuple(round(v,3) for v in model.dimensions), 'triangles',len(mesh.loop_triangles))
+    heights = [v.co.z+obj.location.z for obj in group.objects for v in obj.data.vertices]
+    assert abs(min(heights)) < .0001 and 1.9 < max(heights) < 2.25
+    print(name, 'height', round(max(heights),3), 'parts',len(pieces))
     bpy.ops.export_scene.fbx(
         filepath=str(UNITY/(name+'.fbx')), use_selection=True, object_types={'MESH'},
         axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_UNITS',
         bake_space_transform=True, bake_anim=False, use_triangles=True)
-    model.select_set(False)
-    model.location = ((index%5-2)*1.87, (index//5-.5)*2.6, 0)
+    for obj in group.objects:
+        obj.select_set(False)
+        obj.location += V(((index%5-2)*1.87, (index//5-.5)*2.6, 0))
+        if obj.name.endswith('_ChopAxe'):
+            # Optional swap, visible in the exported FBX for runtime equipment changes.
+            obj.hide_set(True)
+            obj.hide_render = True
 
-(OUT/'palette.json').write_text(json.dumps(palette, indent=2)+'\n', encoding='utf8')
+palette_path = OUT / 'palette.json'
+if not palette_path.exists() or json.loads(palette_path.read_text(encoding='utf8')) != palette:
+    palette_path.write_text(json.dumps(palette, indent=2)+'\n', encoding='utf8')
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Miniatures.blend'), compress=True)

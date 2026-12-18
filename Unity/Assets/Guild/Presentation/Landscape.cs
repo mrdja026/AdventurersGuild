@@ -54,11 +54,11 @@ sealed partial class CourtyardWorld
         {
             float x=Range(-20,20),z=Range(-15,15);
             if (Trail(x,z)>.16f || Mathf.Abs(z-Shore(x))<2) continue;
-            if (x>-13 && x<12 && z>-5.5f && z<9.5f) continue;
+            if (x>-13 && x<12 && z>-7 && z<9.5f) continue;
             Place(i%2==0?"Bush":"Rock",x,z,Range(0,360),Range(.5f,1.55f),-.2f);
         }
         foreach (var p in new[]{(-6.1f,-1.1f),(1.45f,4.4f),(2.35f,4.55f),(4.45f,5f),
-            (10.85f,3.7f),(-8f,-6.8f),(-5.4f,-5f),(1f,-6.5f),(2.6f,-5f),(12.4f,-.7f)})
+            (10.85f,3.7f),(-8f,-6.8f),(-5.85f,-6.35f),(1f,-6.5f),(2.6f,-5f),(12.4f,-.7f)})
         {
             Place("Rock",p.Item1,p.Item2,Range(0,360),.71f,-.23f);
             Place("Bush",p.Item1+.52f,p.Item2+.28f,Range(0,360),.92f);

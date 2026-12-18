@@ -34,7 +34,9 @@ public sealed partial class GuildBoard
 
     void LateUpdate()
     {
-        world.Tick(Game, selected);
+        float preview = Mathf.Min(stepPreview, FrameSeconds);
+        stepPreview -= preview;
+        world.Tick(Game, selected, MotionDelta + preview, FrameSeconds);
         if (!lens) lens = Camera.main;
         if (!lens || Screen.height == 0 || Screen.width == 0) return;
         hovered = -1;
@@ -68,7 +70,11 @@ public sealed partial class GuildBoard
         Vector2 pan = Vector2.zero;
         if (keys != null)
         {
-            if (keys.spaceKey.wasPressedThisFrame) ChangeSpeed(Game.Speed == 0 ? lastSpeed : 0);
+            if (keys.spaceKey.wasPressedThisFrame)
+            {
+                if (Game.Speed == 0 && watch) Watch();
+                else ChangeSpeed(Game.Speed == 0 ? lastSpeed : 0);
+            }
             if (keys.fKey.wasPressedThisFrame) following = !following;
             if (keys.homeKey.wasPressedThisFrame)
             {
@@ -126,7 +132,7 @@ public sealed partial class GuildBoard
     static (Rect day, Rect clock, Rect hero, Rect actions, Rect hints) HudPanels()
     {
         float w = Screen.width / HudScale, h = Screen.height / HudScale;
-        return (new Rect(16, 16, 324, 55), new Rect(w - 405, 16, 389, 55),
+        return (new Rect(16, 16, 324, 55), new Rect(w - 485, 16, 469, 55),
             new Rect(16, h - 84, 308, 68), new Rect(w - 310, h - 76, 294, 60),
             new Rect(w / 2 - 210, h - 51, 420, 35));
     }
@@ -187,9 +193,14 @@ public sealed partial class GuildBoard
         {
             float width = rate == 0 ? 75 : 45;
             if (HudButton(new Rect(x, clock.y + 9, width, 35),
-                rate == 0 ? Game.Speed == 0 ? "Paused" : "Pause" : rate + "×", Game.Speed == rate))
+                rate == 0 ? Game.Speed == 0 ? "Paused" : "Pause" : rate + "×", Game.Speed == rate && (rate == 0 || !watch)))
                 ChangeSpeed(rate);
             x += width + 4;
+            if (rate == 0)
+            {
+                if (HudButton(new Rect(x, clock.y + 9, 76, 35), "Watch", watch && Game.Speed > 0)) Watch();
+                x += 80;
+            }
         }
         if (HudButton(new Rect(x, clock.y + 9, 96, 35), "Next block")) NextBlock();
         Fill(new Rect(clock.x + 9, clock.y + 46, (clock.width - 18) * Game.ElapsedMs / Prototype.BlockMs, 2), Gold);
@@ -197,7 +208,9 @@ public sealed partial class GuildBoard
         Frame(hero);
         var member = Game.Heroes[selected];
         Text(hero.x + 16, hero.y + 7, 189, 28, $"{member.Name}   ·   {member.Role}", 19, Paper, true);
-        Text(hero.x + 16, hero.y + 33, 189, 25, $"{Prototype.Label(Game.Current(member.Id))}   /   {member.Earned} gold earned", 15, Gold);
+        string duty = Prototype.Label(Game.Current(member.Id));
+        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {member.Earned} gold earned";
+        Text(hero.x + 16, hero.y + 33, 189, 25, detail, 15, Gold);
         if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
             following = !following;
         Frame(actions);

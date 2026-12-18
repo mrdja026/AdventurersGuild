@@ -17,8 +17,9 @@ sealed partial class CourtyardWorld
     readonly Dictionary<string,Material> paints = new Dictionary<string,Material>();
     readonly Dictionary<string,GameObject> models = new Dictionary<string,GameObject>();
     readonly Material paint = Resources.Load<Material>(Folder+"Paint");
-    readonly Dictionary<string,Transform> actors = new Dictionary<string,Transform>();
-    readonly List<Transform> roster = new List<Transform>();
+    readonly Dictionary<string,Walker> actors = new Dictionary<string,Walker>(System.StringComparer.OrdinalIgnoreCase);
+    readonly List<Walker> roster = new List<Walker>();
+    GuildWeek displayed;
     readonly Transform ring;
 
     public CourtyardWorld(Transform parent)
@@ -51,9 +52,9 @@ sealed partial class CourtyardWorld
         Place("crate",-6.9f,2.3f,171);
         Place("Barrel",-6.6f,1.5f,185);
         Place("Barrel",4.8f,4.1f,176);
-        Place("crate",5.6f,4.1f,220);
-        Place("Barrel",-8.3f,-3.25f,164);
-        Place("Axe",-7.6f,-3.1f,176,1.1f);
+        Place("crate",5.35f,4.2f,220);
+        Place("Barrel",-8.65f,-2.85f,164);
+        Place("Axe",-9.5f,-2.95f,176,1.1f);
         Place("crate",-9.25f,-3.55f,136);
         for (int i=0; i<2; i++) Place("Palisade",8.75f+2.03f*i,1.78f,180,.82f);
         Place("swordWall",3.6f,1.36f,-7);
@@ -61,8 +62,9 @@ sealed partial class CourtyardWorld
         Place("spearRack",9.8f,1.08f,180);
         Place("ArcheryTarget",10.25f,-1.05f,198,1.1f);
         Place("ArcheryTarget",11.85f,-2.6f,203);
-        Place("Dummy",5.1f,-.23f,182,1.12f);
-        Place("Dummy",7.6f,-.33f,192,1.12f);
+        dummies[0] = Place("Dummy",6.024f,-.822f,238,1.12f);
+        dummies[1] = Place("Dummy",8.524f,-.822f,238,1.12f);
+        Workstations();
         Place("Barrel",3.05f,.78f,175);
         Place("crate",3.38f,.04f,192);
         ring = MakeRing();
@@ -136,56 +138,69 @@ sealed partial class CourtyardWorld
     static readonly Vector3[] Resting =
     {
         new Vector3(-3.5f,0,.2f),new Vector3(2.25f,0,3.35f),new Vector3(-1,0,-3.45f),
-        new Vector3(1.4f,0,1.4f),new Vector3(8.4f,0,-3.6f),new Vector3(-4.7f,0,-2.6f),
+        new Vector3(1.4f,0,1.4f),new Vector3(8.4f,0,-3.6f),new Vector3(-4.9f,0,-.05f),
         new Vector3(.5f,0,-1.2f)
     };
 
-    public void Tick(GuildWeek game,int selected)
+    public void Tick(GuildWeek game,int selected,float elapsed,float realSeconds)
     {
-        if (roster.Count > game.Heroes.Count + game.Recruiters)
+        bool reset = displayed != game;
+        if (reset)
         {
-            foreach (var actor in actors.Values) actor.gameObject.SetActive(false);
+            displayed = game;
+            foreach (var actor in actors.Values) actor.Root.gameObject.SetActive(false);
         }
         roster.Clear();
+        ResetEffects();
         for (int i=0;i<game.Heroes.Count;i++)
         {
             var hero=game.Heroes[i];
             bool hire=hero.Id==game.HiredId;
             var pos=Resting[i];
             float angle= i==4 ? 42 : 132 + i*12;
-            switch(game.Current(hero.Id))
+            var task = game.Current(hero.Id);
+            switch(task)
             {
-                case Activity.Timber: pos=new Vector3(hire ? -8.65f : -6.45f,0,hire ? -5.15f : -3.45f); angle=126; break;
-                case Activity.Clinic: pos=new Vector3(6.62f,0,2.85f); angle=190; break;
-                case Activity.Restoration: pos=new Vector3(6,0,2.4f); angle=145; break;
-                case Activity.Shields: pos=new Vector3(hire ? 7.6f : 5.1f,0,-2.05f); angle=0; break;
-                case Activity.Gate: pos=new Vector3(-3,0,-11.5f); angle=180; break;
+                case Activity.Timber: pos=Woodcutters[hire ? 1 : 0]; angle=-110; break;
+                case Activity.Clinic: pos=new Vector3(6.62f,0,2.85f); angle=68; break;
+                case Activity.Restoration: pos=new Vector3(6.1f,0,1.48f); angle=145; break;
+                case Activity.Shields: pos=new Vector3(hire ? 7.6f : 5.1f,0,-1.4f); angle=58; break;
+                case Activity.Gate: pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; break;
             }
-            Actor(hero.Id,pos,angle);
+            var actor = Actor(hero.Id);
+            actor.Move(pos,angle,task,elapsed,realSeconds);
+            if (!actor.Walking) Effects(actor,task,hire ? 1 : 0);
         }
         for(int i=0;i<game.Recruiters;i++)
         {
             string scout=Prototype.RecruiterNames[i];
             bool away=game.Scout==scout && game.BlocksUntilReturn>0 && game.BlocksUntilReturn<=Prototype.TripBlocks;
-            var pos=away ? new Vector3(-3,0,-9.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
-            Actor(scout.ToLowerInvariant(),pos,away ? 180 : 130+i*86);
+            var pos=away ? new Vector3(-2.55f,.02f,-9.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
+            Actor(scout).Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }
         ring.position=Position(selected)+Vector3.up*.045f;
     }
 
-    void Actor(string id,Vector3 point,float yaw)
+    Walker Actor(string id)
     {
         if (!actors.TryGetValue(id,out var actor))
         {
-            actor=Place(id,point.x,point.z,yaw);
+            var pivot = new GameObject(id).transform;
+            pivot.SetParent(root,false);
+            string model = id.ToLowerInvariant();
+            Place(model,0,0,0).SetParent(pivot,false);
+            actor = new Walker(pivot,model,roster.Count);
             actors.Add(id,actor);
         }
-        actor.gameObject.SetActive(true);
-        actor.SetPositionAndRotation(point,Quaternion.Euler(0,yaw,0));
         roster.Add(actor);
+        return actor;
     }
 
-    public Vector3 Position(int index) => roster[index].position;
+    public Vector3 Position(int index) => roster[index].Root.position;
+    public bool Walking(int index) => roster[index].Walking;
+#if UNITY_STANDALONE && !UNITY_EDITOR
+    public Vector3 Joint(int index,string name) => roster[index].Root.Find(name).position;
+#endif
 
     public int Pick(Ray ray)
     {

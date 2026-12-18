@@ -1,0 +1,80 @@
+using Guild.Simulation;
+using UnityEngine;
+
+// Animation distances are in metres. A dated assignment owns a destination,
+// never a reward. If the player skips ahead, start the new leg where we stand.
+sealed class Walker
+{
+    public readonly Transform Root;
+    public readonly FigureMotion Motion;
+    public bool Walking => route != null;
+    public float Seconds { get; private set; }
+    readonly float idleOffset;
+    Vector3 goal;
+    YardRoute route;
+    float along, stride, speed;
+    Activity task;
+
+    public Walker(Transform root,string id,int order)
+    {
+        Root = root;
+        Motion = new FigureMotion(root,id);
+        idleOffset = order * .49f;
+        Root.gameObject.SetActive(false);
+    }
+
+    public void Move(Vector3 destination,float yaw,Activity next,float delta,float realSeconds)
+    {
+        var facing = Quaternion.Euler(0,yaw,0);
+        if (!Root.gameObject.activeSelf)
+        {
+            Root.gameObject.SetActive(true);
+            Root.SetPositionAndRotation(destination,facing);
+            goal = destination;
+            task = next;
+            route = null;
+            stride = Seconds = 0;
+        }
+        if (destination != goal || task != next)
+        {
+            goal = destination;
+            task = next;
+            route = new YardRoute(Root.position,goal);
+            along = Seconds = 0;
+            // At Watch speed this gives a 1.85 m/s walk. Leave room for
+            // at least one work cycle even on a long trip from the bridge.
+            speed = Mathf.Max(5.55f,route.Length / 2.56f);
+        }
+        float poseDelta = Mathf.Min(delta*3, Mathf.Max(realSeconds,delta));
+        if (Walking)
+        {
+            float remaining = route.Length - along;
+            float step = Mathf.Min(remaining,delta*speed);
+            along += step;
+            stride += step;
+            var point = route.At(along);
+            var tangent = route.At(along+.3f) - route.At(along-.22f);
+            tangent.y = 0;
+            if (tangent.sqrMagnitude > .00001f)
+            {
+                var turn = Quaternion.Slerp(Quaternion.LookRotation(tangent), facing,
+                    Mathf.SmoothStep(0,1,1-(remaining-step)/.55f));
+                Root.rotation = Quaternion.RotateTowards(Root.rotation,turn,delta*1550);
+            }
+            Root.position = point;
+            if (step < remaining)
+            {
+                Seconds += poseDelta;
+                float weight = Mathf.Clamp01(Mathf.Min(along,remaining-step)*3.2f);
+                Motion.Pose(Activity.Idle,Seconds,stride,weight);
+                return;
+            }
+            route = null;
+            Root.SetPositionAndRotation(goal,facing);
+            Seconds = 0;
+            if (delta > 0) poseDelta *= 1 - step / (delta*speed);
+        }
+        Seconds += poseDelta;
+        Motion.Pose(task,Seconds+(task == Activity.Idle ? idleOffset : 0),stride,0);
+    }
+}

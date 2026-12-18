@@ -1,0 +1,136 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Small, authored network for CourtyardWorld. Build once on a destination change,
+// including when the start is partway along an old route. Sampling is allocation free.
+sealed class YardRoute
+{
+    static Vector3 Ground(float x, float z) => new Vector3(x, 0, z);
+    static readonly Vector3[] Waypoints =
+    {
+        Ground(-6.97f,-4.95f), Ground(-5.1f,-4.18f), Ground(-4.52f,-2.85f), // timber
+        Ground(-4.1f,-1.42f), Ground(-2.12f,-1.25f), Ground(-.68f,-1.7f), // above well
+        Ground(-.67f,-.93f), Ground(.24f,-2.4f), Ground(1.62f,-.65f), // square
+        Ground(1.8f,-2.15f), Ground(4.28f,-2.65f), Ground(6.56f,-2.6f), // practice
+        Ground(.28f,-3.7f), Ground(-1.3f,-5.35f), Ground(-3.25f,-5.72f), // bank
+        Ground(-3.45f,-6.45f), Ground(-2.55f,-6.45f), // bridge approach
+        new Vector3(-3.45f,.02f,-10.2f),
+        Ground(1.17f,2.59f), Ground(2.18f,.85f), Ground(2.36f,1.66f),
+        Ground(3.3f,2.48f), Ground(5.35f,2.59f) // clinic
+    };
+
+    // Footprints include clearance for a walker. Reserve the standing spaces too.
+    static readonly (float x, float z, float radius)[] Obstacles =
+    {
+        (-7.427f,-3.806f,.91f), (-9.627f,-5.506f,.91f), (-9.5f,-2.95f,.8f),
+        (-6,-1.1f,1.33f), (-5.55f,-6.2f,1.48f), (-2.8f,-3.6f,1.67f),
+        (1,-6.5f,1.4f), (2.7f,-5,1.4f), (6.024f,-.822f,.96f), (8.524f,-.822f,.96f),
+        (3.38f,.04f,1.04f), (3.36f,1.2f,1), (4.85f,1.33f,.97f),
+        (4.8f,4.1f,.92f), (5.35f,4.2f,.92f), (7.38f,3.16f,.78f),
+        (-4.9f,-.05f,1), (-1,-3.45f,1), (1.4f,1.4f,.8f), (8.4f,-3.6f,1),
+        (-3.5f,.2f,1), (-1.4f,.35f,.95f), (.25f,.35f,.95f), (.5f,-1.2f,.95f),
+        (-6.45f,-3.45f,.95f), (5.1f,-1.4f,.98f), (-2.55f,-9.35f,.82f)
+    };
+
+    readonly List<(Vector3 p, float metres)> points = new List<(Vector3, float)>();
+    public float Length => points[points.Count-1].metres;
+
+    public YardRoute(Vector3 start, Vector3 goal)
+    {
+        points.Add((start,0));
+        if (!Clear(start,goal))
+        {
+            var turns = FindTurns(start,goal);
+            for (int i = 1; i < turns.Count-1; i++)
+            {
+                // Quadratic fillets prevent the sudden heading changes of a polyline.
+                Vector3 corner = turns[i];
+                var a = Vector3.MoveTowards(corner, Vector3.Lerp(corner,turns[i-1],.4f), .8f);
+                var b = Vector3.MoveTowards(corner, Vector3.Lerp(corner,turns[i+1],.4f), .8f);
+                // Tighten the curve if rounding this corner would cut through a prop.
+                for (int retry=0; retry<3 && !Clear(a,b); retry++)
+                {
+                    a = Vector3.Lerp(a,corner,.5f);
+                    b = Vector3.Lerp(b,corner,.5f);
+                }
+                for (int j=0; j<=8; j++)
+                {
+                    float t = j / 8f;
+                    Add(Vector3.Lerp(Vector3.Lerp(a,corner,t), Vector3.Lerp(corner,b,t), t));
+                }
+            }
+        }
+        Add(goal);
+    }
+
+    void Add(Vector3 p)
+    {
+        var last = points[points.Count-1];
+        points.Add((p,last.metres+Vector3.Distance(last.p,p)));
+    }
+
+    public Vector3 At(float metres)
+    {
+        if (metres <= 0) return points[0].p;
+        if (metres >= Length) return points[points.Count-1].p;
+        for (int i=1; i<points.Count; i++)
+        {
+            var b = points[i];
+            if (metres > b.metres) continue;
+            var a = points[i-1];
+            return Vector3.Lerp(a.p,b.p,Mathf.InverseLerp(a.metres,b.metres,metres));
+        }
+        return points[points.Count-1].p;
+    }
+
+    static bool Clear(Vector3 a, Vector3 b)
+    {
+        // Only enter the bridge along a lane between the rails.
+        if (Mathf.Min(a.z,b.z)<-6.6f && Mathf.Max(a.z,b.z)>-6.45f) return false;
+        Vector3 delta = b-a;
+        float length2 = delta.sqrMagnitude;
+        if (length2 < .000001f) return true;
+        foreach (var (x,z,radius) in Obstacles)
+        {
+            var p = Ground(x,z);
+            float r2 = radius*radius;
+            // Allow a character to leave or enter their own reserved space.
+            if ((a-p).sqrMagnitude < r2 || (b-p).sqrMagnitude < r2) continue;
+            float t = Mathf.Clamp01(Vector3.Dot(p-a,delta)/length2);
+            if ((a+t*delta-p).sqrMagnitude < r2) return false;
+        }
+        return true;
+    }
+
+    static List<Vector3> FindTurns(Vector3 start, Vector3 goal)
+    {
+        // Dijkstra on the visible segments. Both ends join the graph where they stand.
+        int last = Waypoints.Length+1;
+        Vector3 Node(int i) => i==0 ? start : i==last ? goal : Waypoints[i-1];
+        var seen = new bool[last+1];
+        var from = new int[last+1];
+        var distance = new float[last+1];
+        for (int i=1; i<=last; i++) distance[i] = float.PositiveInfinity;
+        while (true)
+        {
+            int next = last;
+            for (int i=0; i<last; i++)
+                if (!seen[i] && distance[i]<distance[next]) next = i;
+            if (next==last) break;
+            seen[next] = true;
+            for (int i=1; i<=last; i++)
+            {
+                if (seen[i]) continue;
+                float cost = distance[next]+Vector3.Distance(Node(next),Node(i));
+                if (cost>=distance[i] || !Clear(Node(next),Node(i))) continue;
+                distance[i] = cost;
+                from[i] = next;
+            }
+        }
+        var turns = new List<Vector3>();
+        for (int i=last; i!=0; i=from[i]) turns.Add(Node(i));
+        turns.Add(start);
+        turns.Reverse();
+        return turns;
+    }
+}

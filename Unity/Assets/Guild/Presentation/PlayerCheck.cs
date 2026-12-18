@@ -53,6 +53,51 @@ public sealed partial class GuildBoard
             yield return null;
             credits = false;
         }
+        if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFilm") >= 0)
+            yield return Film();
+
+        // Sample the actual presentation clock separately from settlement.
+        Vector3 startPoint = world.Position(0);
+        Vector3 Joint(string name) => world.Joint(0,name);
+        Vector3 axe = Joint("milos_ChopAxe");
+        world.Tick(Game,0,.82f,.82f);
+        if (Vector3.Distance(axe,Joint("milos_ChopAxe")) < .15f || Game.Gold != Prototype.StartingGold)
+        {
+            Debug.LogError("FAIL woodcutting motion");
+            Application.Quit(1);
+            yield break;
+        }
+        NextBlock();
+        ChangeSpeed(0);
+        world.Tick(Game,0,.53f,1.59f);
+        Vector3 midway = world.Position(0);
+        Vector3 boot = Joint("milos_FootL");
+        world.Tick(Game,0,0,1);
+        if (!world.Walking(0) || !CanPick(0) || Vector3.Distance(startPoint,midway)<1 ||
+            world.Position(0)!=midway || boot!=Joint("milos_FootL"))
+        {
+            Debug.LogError("FAIL route or pause");
+            Application.Quit(1);
+            yield break;
+        }
+        world.Tick(Game,0,.06f,.18f);
+        if (Vector3.Distance(boot-midway,Joint("milos_FootL")-world.Position(0))<.05f)
+        {
+            Debug.LogError("FAIL stationary legs");
+            Application.Quit(1);
+            yield break;
+        }
+        for (int i=0;i<20;i++) world.Tick(Game,0,.1f,.3f);
+        if (world.Walking(0) || Vector3.Distance(world.Position(0),new Vector3(5.1f,0,-1.4f))>.01f ||
+            Game.Block!=1 || Game.Gold!=50 || !CanPick(0))
+        {
+            Debug.LogError("FAIL training arrival or settlement");
+            Application.Quit(1);
+            yield break;
+        }
+        Debug.Log("PASS articulated work, travel, pause and arrival");
+        Restart();
+        yield return null;
         ShowCourtyard(false);
         if (capture) ScreenCapture.CaptureScreenshot("Planner.png");
         for (int i = 0; i < 2; i++)
@@ -80,6 +125,8 @@ public sealed partial class GuildBoard
                 ShowCourtyard(true);
                 viewSize = 5;
                 focus = new Vector3(6,1,-1);
+                ChangeSpeed(0);
+                world.Tick(Game,0,3,3);
                 if (capture) ScreenCapture.CaptureScreenshot("Training.png");
                 yield return null;
                 if (!CanPick(0) || !CanPick(1))
@@ -131,6 +178,35 @@ public sealed partial class GuildBoard
         }
         Debug.LogError("FAIL Guild recruitment player check");
         Application.Quit(1);
+    }
+
+    IEnumerator Film()
+    {
+        const int fps = 24;
+        Time.captureFramerate = fps;
+        var end = new WaitForEndOfFrame();
+        var directory = System.IO.Path.Combine(Application.dataPath,"Walkthrough");
+        System.IO.Directory.CreateDirectory(directory);
+        Watch();
+        following = true;
+        viewSize = 4;
+        for (int frame=0;frame<fps*24;frame++)
+        {
+            if (frame==fps*4) SelectHero(1);
+            if (frame==fps*8) SelectHero(0);
+            if (frame==fps*22) SelectHero(1);
+            yield return end;
+            var shot = ScreenCapture.CaptureScreenshotAsTexture();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,$"frame{frame:D4}.jpg"), shot.EncodeToJPG(95));
+            Destroy(shot);
+        }
+        Time.captureFramerate = 0;
+        viewSize = DefaultSize;
+        following = false;
+        focus = Vector3.up;
+        Restart();
+        yield return null;
+        yield return null;
     }
 }
 #endif

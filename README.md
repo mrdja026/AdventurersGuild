@@ -1,10 +1,12 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Courtyard/GuildWeek.exe` with its supporting files in place. Earlier local builds remain in `Unity/Builds/Recruitment` and `Unity/Builds/Windows`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Motion/GuildWeek.exe` with its supporting files in place. The 24-second preview `CourtyardInMotion.mp4` is beside the executable. Earlier local builds remain in `Unity/Builds/Courtyard`, `Unity/Builds/Recruitment` and `Unity/Builds/Windows`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
-Milos starts by the timber shed. Choose **Follow**, then **Next block**. He appears in front of the practice dummy for Monday afternoon. The gold ring marks your selection. Characters change places when the schedule changes. Walking and training animations are deferred.
+Milos starts by the timber shed. Choose **Follow**, scroll closer and click **Watch**. He chops wood, walks across the courtyard at noon and practises shield strikes. Select Iva to see her prepare remedies in the morning or practise healing in the afternoon. The gold ring follows the selected adventurer.
+
+**Watch** gives each block 12 seconds. **Next block** advances once and previews the transition while the clock stays paused. Use **Paused** to stop that preview. Faster speeds shorten the walk. Gold and skill gains follow the schedule even if you skip an animation.
 
 | Control | Action |
 | --- | --- |
@@ -16,7 +18,7 @@ Milos starts by the timber shed. Choose **Follow**, then **Next block**. He appe
 
 Select **Weekly plan** for assignments, the ledger, **Finish week** and **Replay plan**. **Recruit** opens scouting. Return to the courtyard during a trip to see the scout on the bridge. **View shortlist** lights up on their return.
 
-Editable Blender files and generation scripts live in [Art](Art). The player uses static FBX exports, a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
+Editable Blender files and generation scripts live in [Art](Art). The player animates jointed FBX parts in C# and uses a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
 
 ### Try both hires
 

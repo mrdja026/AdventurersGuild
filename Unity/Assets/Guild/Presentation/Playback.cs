@@ -5,6 +5,14 @@ public sealed partial class GuildBoard
 {
     public GuildWeek Game { get; private set; } = new GuildWeek();
     private double fractionMs;
+    // Watch is a slower feed into the same clock. Neither the path nor the
+    // completion of a pose can advance, delay or settle a shift.
+    const int WatchDivisor = 3;
+    bool watch;
+    float stepPreview;
+    float TravelRate => watch ? 1f / WatchDivisor : Game.Speed;
+    float FrameSeconds => Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
+    float MotionDelta => Game.Speed == 0 ? 0 : FrameSeconds * TravelRate;
     private string summary, comparison;
     private (int gold, int strength, int shields, string hire, int wages, int drills, int skill)? previous, openingWeek;
 
@@ -12,7 +20,7 @@ public sealed partial class GuildBoard
     {
         if (Game.Speed == 0) return;
         // Carry fractional milliseconds so high refresh rates don't lose time.
-        fractionMs += Time.unscaledDeltaTime * 1000.0;
+        fractionMs += FrameSeconds * 1000.0 / (watch ? WatchDivisor : 1);
         int ms = (int)fractionMs;
         fractionMs -= ms;
         // Stop at the report when watching the trip. Leave the arrival block editable.
@@ -26,7 +34,18 @@ public sealed partial class GuildBoard
         ReviewWeek();
     }
 
-    public void ChangeSpeed(int speed) => Game.Speed = speed;
+    public void ChangeSpeed(int speed)
+    {
+        Game.Speed = speed;
+        if (speed > 0) watch = false;
+        stepPreview = 0;
+    }
+
+    void Watch()
+    {
+        ChangeSpeed(1);
+        watch = true;
+    }
 
     public bool SendScout(string recruiterName)
     {
@@ -50,6 +69,7 @@ public sealed partial class GuildBoard
         fractionMs = 0;
         Game.Step();
         ReviewWeek();
+        stepPreview = 4.25f;
     }
 
     public void FinishWeek()
@@ -68,6 +88,8 @@ public sealed partial class GuildBoard
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
                 fresh.Assign(hero.Id, slot, Game.Plan(hero.Id, slot));
         Game = fresh;
+        watch = false;
+        stepPreview = 0;
         SelectHero(0);
         recruiter = null;
         history = Vector2.zero;

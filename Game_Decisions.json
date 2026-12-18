@@ -16,7 +16,10 @@
     "checks": "/root/checks — recruitment acceptance tests",
     "buildings": "/root/buildings — courtyard architecture",
     "figures": "/root/figures — guild miniatures",
-    "view": "/root/view — camera and management access"
+    "view": "/root/view — camera and management access",
+    "rig": "/root/rig — articulated Blender miniatures",
+    "motion": "/root/motion — gait and activity poses",
+    "routes": "/root/routes — courtyard walking paths"
   },
   "decisions": [
     {
@@ -391,6 +394,25 @@
         "Art, Unity/Assets/Guild/Resources/Courtyard and Unity/Assets/Guild/Presentation. Verified the Windows player with both hires. See docs/planning/SCRATCHPAD.md."
       ],
       "limitations": ["Static miniatures relocate by block. No walk cycles, pathfinding or building interactions. The new art direction awaits an owner playtest."]
+    },
+    {
+      "id": "G18",
+      "topic": "Walking and activity animation",
+      "decision": "Show adventurers walking between locations and performing assigned tasks in the courtyard. Keep outcomes independent of animation.",
+      "rationale": "The player should be able to follow a character through the working day.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "rig", "motion", "routes"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner confirmed the courtyard works and requested walking, assigned tasks, agents and a search for free shaders. GDD 05, 09 and 15.",
+        "/root/rig articulated ten Blender miniatures. /root/motion authored FigureMotion.cs. /root/routes authored YardRoute.cs. Runtime agent IDs unavailable.",
+        "Lead integrated Walker, workstations, effects, camera, time controls and player checks. Verified on the Windows player, including a recorded Monday. See docs/planning/SCRATCHPAD.md."
+      ],
+      "limitations": [
+        "Watch speed, routes, poses and shader choices are provisional. Paid work and practice remain limited to Fighters and the Cleric. Moving characters can cross paths. Travel has no effect on settlement."
+      ]
     }
   ]
 }
