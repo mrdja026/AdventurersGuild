@@ -62,7 +62,11 @@
     "pathfinder": "/root/pathfinder — Crossfire simulation paths for Blender",
     "icework": "/root/icework — Crossfire ice and healing effects",
     "fletcher": "/root/fletcher — Crossfire archery and shield impact effects",
-    "portraitist": "/root/portraitist — separate realistic cast lineup"
+    "portraitist": "/root/portraitist — separate realistic cast lineup",
+    "blade": "/root/blade — Milos skin and sword cut",
+    "vigil": "/root/vigil — Iva skin and blessing",
+    "shadow": "/root/shadow — Vuk skin and evasion",
+    "ledger": "/root/ledger — animated guild ledger"
   },
   "decisions": [
     {
@@ -2383,6 +2387,37 @@
       "evidence": [
         "Owner supplied three local model folders and selected a separate cast preview during G113.",
         "/root/portraitist built Art/Churchyard/cast.py and the local Cast/Company.blend with all six images packed. No separate numeric ID available. Lead reviewed the portrait and appended the scene in Blender."
+      ]
+    },
+    {
+      "id": "G115",
+      "topic": "Realistic party rigs",
+      "decision": "Rig all four realistic adventurers in parallel and show the owner the moving party in Blender.",
+      "rationale": "The owner expanded the proposed single fighter test to the full lineup. Preserve the static portrait and reuse Mira's existing ward performance.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "blade", "vigil", "shadow"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested all four rigs and parallel work following d062c70 in thread 01a28a87-516c-75e1-8117-e26cdc628146.",
+        "Character passes by /root/blade, /root/vigil and /root/shadow. Separate numeric IDs unavailable.",
+        "Art/Churchyard/rig_party.py builds the four rigs in Party.blend. check_party.py verified the saved file through frame 121. Blender MCP confirmed playback. Party.mp4 and Joints.mp4 show the animated lineup."
+      ]
+    },
+    {
+      "id": "G116",
+      "topic": "Guild ledger in Blender",
+      "decision": "Adapt the supplied journal into an opening guild ledger with aged leather, a guild crest and turning pages.",
+      "rationale": "The owner requested a separate agent and selected the ledger treatment. Keep the supplied source intact.",
+      "status": "implemented",
+      "proposed_by": ["lead", "user"],
+      "decided_by": ["user"],
+      "implemented_by": ["ledger", "lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied gravity-falls-mystery-journal-low-poly and chose the opening ledger in the G115 session. Assigned to /root/ledger.",
+        "Art/Ledger adapts fifteen source meshes. Verified six packed page designs and two turns in Guild-Ledger.blend. Appended the separate scene alongside the live party."
       ]
     }
   ]

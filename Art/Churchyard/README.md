@@ -1,5 +1,26 @@
 # The old churchyard · G111
 
+## Four in motion · G115
+
+`Unity/Logs/Churchyard/Cast/Party.blend` contains four editable armatures. Use Space to play the five-second loop. Toggle overlays with Shift Alt Z to see the rigs through the character meshes. Select a controls object in the Outliner and enter Pose Mode. Body, arm and leg bones are grouped in Armature Data Properties. Duplicate the action to keep the take before editing it.
+
+Milos raises his sword at frame 32 and cuts across his body. His glove and sword move as one. Iva raises both hands for a blessing, with separate cape and hem bones. Vuk evades with planted feet. His low-resolution cloak is welded to the calves and shares some leg weights. These three rigs pose the hands as units. Mira retains her full G108 rig including fingers, staff, cloth and timed ward effects. The illustrative actions are independent of the battle simulation.
+
+The builder requires the packed G114 portrait and the G108 ward file. It writes Fit.blend for tests or Party.blend once with `final`. The checks reopen the saved file and inspect skin weights, the movement of each hand pair, planted feet, sword tip, lateral clearance and loop closure. They do not check self-intersections. The second movie overlays the main joints projected through the render camera. Gold indicates the character's right and mint indicates the left.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+$cast = 'Unity/Logs/Churchyard/Cast'
+& $blender --background --factory-startup --disable-autoexec "$cast/Company.blend" --python-exit-code 1 --python Art/Churchyard/rig_party.py -- final
+& $blender --background --factory-startup --disable-autoexec "$cast/Party.blend" --python-exit-code 1 --python Art/Churchyard/check_party.py
+& $blender --background --factory-startup --disable-autoexec "$cast/Party.blend" --python-exit-code 1 --python Art/Churchyard/render_party.py -- Motion 1920 16 1-120
+& $blender --background --factory-startup --disable-autoexec "$cast/Party.blend" --python-exit-code 1 --python Art/Churchyard/show_joints.py
+Push-Location $cast
+ffmpeg.exe -framerate 24 -i Motion/cast-%04d.png -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart Party.mp4
+ffmpeg.exe -framerate 24 -i Motion/cast-%04d.png -vf "eq=brightness=-0.10:saturation=0.48,ass=Joints.ass" -c:v libx264 -crf 15 -pix_fmt yuv420p -movflags +faststart Joints.mp4
+Pop-Location
+```
+
 ## Clash at dusk and the realistic lineup · G113–G114
 
 The private previews are in `Unity/Logs/Churchyard`. **First-Round.blend** contains the nine-unit performance on frames 1–914 at 24 fps. Round camera follows the exchanges. Crossfire keeps the whole board visible. **First-Round.mp4** adds a turn strip and an original effects track. The default solid viewport shows animation and simplified colors. Render with Cycles for shadows, light spill, ice and healing effects.
