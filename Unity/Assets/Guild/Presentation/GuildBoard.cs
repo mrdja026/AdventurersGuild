@@ -18,7 +18,7 @@ public sealed partial class GuildBoard : MonoBehaviour
     static readonly Color Practice = new Color32(161, 209, 189, 255);
 
     // Physical order, from the first tab to the appendices.
-    enum Chapter { Heroes, Roster, Week, Training, Work, Map, Quests, Ledger, Recruit, Market, Orders }
+    enum Chapter { Heroes, Roster, Week, Training, Work, Map, Quests, Ledger, Recruit, Market, Orders, Skills }
     Chapter chapter = Chapter.Roster, marketReturn;
     int selected, bookSlot;
     bool confirmReplay, journal;
@@ -26,7 +26,7 @@ public sealed partial class GuildBoard : MonoBehaviour
     Vector2 history;
     GUIStyle type;
 
-    bool Editing => !InCourtyard && (chapter==Chapter.Quests && (Game.Phase==TripPhase.Ready || Game.Phase==TripPhase.Home) ||
+    bool Editing => !InCourtyard && ((chapter==Chapter.Quests || chapter==Chapter.Skills && skillFromQuest) && (Game.Phase==TripPhase.Ready || Game.Phase==TripPhase.Home) ||
         chapter == Chapter.Week ||
         chapter == Chapter.Market && marketReturn == Chapter.Week);
 
@@ -40,9 +40,12 @@ public sealed partial class GuildBoard : MonoBehaviour
         selected = index;
     }
 
+    bool skillFromQuest;
+
     void Go(Chapter next)
     {
         if (next == Chapter.Market && chapter != Chapter.Market) marketReturn = chapter;
+        skillFromQuest = next==Chapter.Skills && chapter==Chapter.Quests;
         chapter = next;
         confirmReplay = false;
         if (!Editing) ResetDraft();
@@ -63,9 +66,10 @@ public sealed partial class GuildBoard : MonoBehaviour
 
     bool WatchingBattle { get; set; }
 
-    bool DispatchQuest(string[] ids, Priority[] priorities, Stance stance, Retreat retreat)
+    bool DispatchQuest(string[] ids, Priority[] priorities, Stance stance, Retreat retreat,
+        Posting mission=Posting.BrokenWall, Formation formation=Formation.ProtectCasters)
     {
-        if (!Game.Dispatch(ids,priorities,stance,retreat)) return false;
+        if (!Game.Dispatch(ids,priorities,stance,retreat,mission,formation)) return false;
         forecastSource=null;
         PlayBook(pressVoice, Sound.Stamp1+(stampTake++ % 2), .8f, .12f, BookMotion ? SealContact : 0);
         ChangeSpeed(1);
@@ -124,6 +128,7 @@ public sealed partial class GuildBoard : MonoBehaviour
             case Chapter.Training: Catalogue(true); break;
             case Chapter.Work: Catalogue(false); break;
             case Chapter.Quests: QuestSpread(); break;
+            case Chapter.Skills: SkillSpread(); break;
             case Chapter.Map: AtlasSpread(); break;
             case Chapter.Ledger: Accounts(); break;
             case Chapter.Market: MarketPage(Game.Heroes[selected]); break;

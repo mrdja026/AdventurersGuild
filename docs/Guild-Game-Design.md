@@ -135,7 +135,7 @@ Keep ambience at natural pitch across game speeds. Limit repeated footsteps, axe
 
 ## 06. Autonomous encounters and d20 rolls
 
-**Next design · G59–G66.** Keep the 3D clearing. Show subtle hexes for movement, cover and spell areas. The guild picks a formation at home. Heroes place themselves and choose from their full level-appropriate repertoires. Basic attacks and cantrips are unlimited. Camp restores limited spells and martial powers. At zero HP, a teammate can attempt healing or first aid. Human mercenaries use the same class rules at equal level. Aim for about 75% wins for rested starters on Balanced through visible enemy composition, levels and positioning. Flag dangerous postings. See [the encounter study](planning/HEX-ENCOUNTERS.md) for options and measurements. These mechanics await implementation.
+**Playable hex encounters · G59–G67.** Keep the 3D clearing. Show subtle hexes for movement, cover and spell areas. The guild picks a formation at home. Heroes place themselves and choose from their full level-appropriate repertoires. Basic attacks and cantrips are unlimited. Camp restores limited spells and martial powers. At zero HP, a teammate can attempt healing or first aid. Human mercenaries use the same class rules at equal level. Aim for about 75% wins for rested starters on Balanced through visible enemy composition, levels and positioning. Flag dangerous postings. See [the encounter study](planning/HEX-ENCOUNTERS.md) for measurements across Broken Wall, Split Patrol and Crossfire.
 
 **Confirmed design · G46–G53.** The player manages the guild. On expedition the player is strictly an observer. A posting starts with the four active heroes. At the guild, swap reserves, set a stance, individual priorities and a retreat policy. Remember those preferences between quests. Heroes at home follow their schedules.
 
@@ -171,6 +171,8 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 ## 07. Growth, defeat and recovery
 
 **Confirmed.** Adventurers keep traditional classes. Adventuring earns experience. At each level the player chooses one of three class perks. Training improves skills and relevant attributes. Meaningful expedition attempts also develop attributes, even on failure. Paid jobs give a smaller gain. Ambitions influence training, morale grants bonuses and potential shapes how someone develops.
+
+**Playable progression · G67.** The current trial covers levels 1–3. Every returning party member earns XP. Class powers unlock automatically. Perk choices at home remain a separate future feature.
 
 ### Example Fighter level-up
 

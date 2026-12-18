@@ -15,6 +15,79 @@ public static class BattleChecks
         RollMath();
         Orders();
         Mercenaries();
+        HexEncounters();
+    }
+
+    static void HexEncounters()
+    {
+        var roster=new GuildWeek().Heroes;
+        bool aid=false, magic=false, burst=false, covered=false, moved=false;
+        foreach (Posting mission in Enum.GetValues(typeof(Posting)))
+        foreach (Formation formation in Enum.GetValues(typeof(Formation)))
+        for (int seed=0; seed<12; seed++)
+        {
+            var party=Enumerable.Range(0,4).Select(i=>roster[(i+seed)%6]).ToArray();
+            var b=Battle.Resolve(party,new Priority[4],Stance.Balanced,Retreat.LastStanding,seed,mission,formation);
+            var preview=Battle.Mercenaries(seed,mission);
+            Require(b.IsHex && b.Mission==mission && b.Units.Count==7+(int)mission &&
+                b.Units.Skip(4).Select(u=>(u.Name,u.Level,u.Role)).SequenceEqual(preview.Select(h=>(h.Name,h.Level,h.Role))),
+                "The signed notice must fix the opposing band");
+            var cells=Enumerable.Range(0,b.Units.Count).Select(i=>b.Position(i,0)).ToArray();
+            var saved=new bool[cells.Length];
+            Require(cells.Distinct().Count()==cells.Length,"Deployment overlap");
+            for (int n=0; n<b.Turns.Count; n++)
+            {
+                var t=b.Turns[n];
+                int actor=t.Actor, target=t.Target;
+                var unit=b.Units[actor];
+                var destination=t.Path.Last();
+                Require(t.Path.First()==cells[actor] && destination==b.Position(actor,n+1) &&
+                    t.Path.Count<=(unit.Role==Role.Rogue ? 4 : 3),"Illegal move length");
+                for (int k=0;k<t.Path.Count;k++)
+                {
+                    var tile=t.Path[k];
+                    Require(Math.Abs(tile.R)<=3 && Math.Abs(tile.Q*2+tile.R)<=10 &&
+                        !b.Cover.Contains(tile) && !b.Rocks.Contains(tile) &&
+                        (k==0 || t.Path[k-1].Distance(tile)==1 && !cells.Contains(tile)),"Blocked or non-adjacent path");
+                }
+                moved|=destination!=cells[actor];
+                cells[actor]=destination;
+                Require(t.Reason.Length>0 && t.Reason.Length<=52 && t.Breakdown.Length<=87,"Journal row");
+                Require(b.Charges(actor,n+1)>=0 && b.Charges(actor,n)-b.Charges(actor,n+1)==t.Cost,
+                    "Resource charged twice or overspent");
+                if (t.MovementOnly) continue;
+                Require(Battle.Skills(unit.Role).Any(s=>s.Name==t.Action && s.Level<=unit.Level && s.Cost==t.Cost),
+                    "Unlearned action or wrong resource cost");
+                int reach=t.Action=="First aid" ? 1 : unit.Role switch
+                {
+                    Role.Wizard or Role.Cleric=>4, Role.Ranger=>5, _=>1
+                };
+                int d=destination.Distance(cells[target]);
+                Require(d<=reach && b.Hp(actor,n)>0,"Illegal target range or actor");
+                foreach (var rock in b.Rocks)
+                for (int step=1;step<d;step++)
+                {
+                    // A center-line shot must never pass through a rock.
+                    Require(destination.Q*(d-step)+cells[target].Q*step!=rock.Q*d ||
+                        destination.R*(d-step)+cells[target].R*step!=rock.R*d,"Solid rock ignored");
+                }
+                Require(t.Area.All(tile=>tile.Distance(cells[target])<=1 || tile.Distance(destination)<=1),
+                    "Spell area missed its anchor");
+                burst|=t.Area.Count>0;
+                if (d>1 && !t.Healing && b.Cover.Any(tile=>tile.Distance(cells[target])==1))
+                {
+                    Require(t.Armor>b.Units[target].Armor,"Cover did not protect target");
+                    covered=true;
+                }
+                if (!t.Rescue) { Require(b.Hp(target,n)>0,"Target out of fight"); continue; }
+                Require(!saved[target] && b.Downed(target,n) && t.Healing && b.Hp(target,n)==0 &&
+                    b.Hp(target,n+1)>0 && !b.Downed(target,n+1),"Missed rescue window or repeated rescue");
+                saved[target]=true;
+                aid|=t.Action=="First aid";
+                magic|=t.Cost>0;
+            }
+        }
+        Require(aid && magic && burst && covered && moved,"Insufficient hex encounter coverage");
     }
 
     static void Initiative()

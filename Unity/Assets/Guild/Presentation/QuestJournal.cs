@@ -21,8 +21,13 @@ public sealed partial class GuildBoard
             Text(79,350,155,35,result,17,Paper,true);
             Text(213,350,296,35,QuestDate(Game.HomeBlock),15,Paper,true,TextAnchor.MiddleRight);
             MenuLabel(68,389,453,24,notice,16,Ink);
+            int rescues = 0;
+            foreach (var t in fight.Turns)
+                if (t.Rescue && t.Actor < Game.Party.Count) rescues++;
+            string saved = rescues > 0 ? $"   ·   {rescues} rescued" : "";
+            string xp = Game.LegacyTrip ? "" : $"   ·   +{Game.QuestXp(Game.Party[0])} XP each";
             MenuLabel(68,416,453,22,
-                $"{Coins.Signed(Game.QuestIncome)} to the guild    ·    {Game.MissedShifts} missed orders",15,Fern);
+                $"{Coins.Signed(Game.QuestIncome)}   ·   {Game.MissedShifts} missed orders{xp}{saved}",15,Fern);
             Rule(68,444,453);
             for (int i = 0; i < Game.Party.Count; i++)
             {
@@ -30,17 +35,21 @@ public sealed partial class GuildBoard
                 int x = 80+214*(i%2), y = 451+23*(i/2);
                 string earned = "No growth";
                 foreach (var turn in fight.Turns)
-                    if (turn.Actor == i)
+                    if (turn.Actor == i && !turn.MovementOnly)
                     {
                         earned = $"+{Game.QuestGrowth(id)} {Prototype.StatLabel(turn.Ability)} progress";
                         break;
                     }
-                Text(x,y,211,22,Member(id).Name+"   "+earned,14,Ink,true);
+                var hero = Member(id);
+                bool advanced = !Game.LegacyTrip && hero.Level > fight.Units[i].Level;
+                if (advanced) earned = "Reached level "+hero.Level;
+                Text(x,y,211,22,hero.Name+"   "+earned,14,advanced ? Malachite : Ink,true);
             }
             bool recovering = Game.Injured(Game.Party[0]);
             MenuLabel(68,501,453,22,recovering ? "The party needs a day at home to recover." :
                 "Your party is back on the weekly plan.",14,recovering ? Oxblood : Malachite);
-            if (LedgerButton(532,fight.Victory ? "Next posting" : "Prepare another attempt",true,true,88,414))
+            if (BookButton(new Rect(71,532,158,45),"Skills & spells")) OpenCompanySkills();
+            if (LedgerButton(532,fight.Victory ? "Next posting" : "Prepare retry",true,true,238,280))
             {
                 nextNotice = true;
                 TouchBookmark();
@@ -75,7 +84,11 @@ public sealed partial class GuildBoard
             Text(155,446,353,63,note,16,Ink,false,TextAnchor.MiddleLeft,true);
             if (pending)
                 MenuLabel(68,534,453,36,"Choose To dawn above to skip ahead to departure.",15,Malachite);
-            else if (LedgerButton(532,"Watch party",true,true,89,412)) WatchBattle();
+            else
+            {
+                if (BookButton(new Rect(71,532,158,45),"Skills & spells")) OpenCompanySkills();
+                if (LedgerButton(532,"Watch party",true,true,238,280)) WatchBattle();
+            }
         }
 
         if (pending || phase == TripPhase.Outbound) SignedOrders();
@@ -130,22 +143,37 @@ public sealed partial class GuildBoard
             MenuLabel(599,287,453,58,"Initiative rolled. Waiting for the first action.",16,Ink);
             return;
         }
-        const int page = 4;
+        const int page = 3;
         int end = logEnd == 0 ? count : Mathf.Min(logEnd,count);
         int first = Mathf.Max(0,end-page);
         for (int i = first; i < end; i++)
         {
-            int y = 241+(i-first)*71;
+            int y = 240+(i-first)*96;
             var t = fight.Turns[i];
             Color ink = t.Actor < Game.Party.Count ? Malachite : Oxblood;
-            Fill(new Rect(599,y+2,3,61),ink);
-            string action = $"R{t.Round}   {fight.Units[t.Actor].Name}   ·   {t.Action}   ›   {fight.Units[t.Target].Name}";
-            Text(610,y,323,23,action,15,ink,true);
-            string result = t.Healing ? $"+{t.Amount} HP" : !t.Hit ? "Miss" :
+            Fill(new Rect(599,y+2,3,84),ink);
+            string target = t.MovementOnly ? "" : "   ›   "+fight.Units[t.Target].Name;
+            string action = $"R{t.Round}   {fight.Units[t.Actor].Name}   ·   {t.Action}{target}";
+            Text(610,y,318,23,action,15,ink,true);
+            string result = t.Rescue ? $"Saved  +{t.Amount} HP" :
+                t.MovementOnly ? "Brace" : t.Healing ? $"+{t.Amount} HP" : !t.Hit ? "Miss" :
                 (t.Critical ? "Crit  " : "")+$"−{t.Amount} HP";
-            Text(933,y,116,23,result,15,ink,true,TextAnchor.MiddleRight);
-            Text(610,y+23,440,39,t.Breakdown,14,Ink,false,TextAnchor.UpperLeft,true);
-            Fill(new Rect(599,y+66,453,1),OrderLine);
+            Text(929,y,120,23,result,14,t.Rescue ? Oxblood : ink,true,TextAnchor.MiddleRight);
+            if (fight.IsHex)
+            {
+                string moved = t.Path.Count == 2 ? "1 step" : (t.Path.Count-1)+" steps";
+                string line = t.Path.Count > 1 ? moved+"   ·   "+t.Reason : t.Reason;
+                int uses = fight.Charges(t.Actor,i+1);
+                string state = t.Cost > 0 ? (uses == 1 ? "1 charge left" : $"{uses} charges left") :
+                    t.Area.Count > 0 ? $"{t.Area.Count} hexes" : "";
+                if (t.Hit && t.Remaining == 0 && !t.MovementOnly)
+                    state = fight.Downed(t.Target,i+1) ? "Can rescue" : "Out";
+                Text(610,y+23,329,20,line,14,Sepia);
+                Text(940,y+23,109,20,state,13,Fern,true,TextAnchor.MiddleRight);
+                Text(610,y+47,439,40,t.Breakdown,14,Ink,false,TextAnchor.UpperLeft,true);
+            }
+            else Text(610,y+25,440,46,t.Breakdown,14,Ink,false,TextAnchor.UpperLeft,true);
+            Fill(new Rect(599,y+91,453,1),OrderLine);
         }
         if (first > 0 && BookButton(new Rect(599,536,108,37),"‹   Older"))
         {
@@ -172,7 +200,8 @@ public sealed partial class GuildBoard
     {
         Text(606,240,163,24,"COMBATANT",12,Sepia,true);
         Text(782,240,121,24,"D20 + DEX",12,Sepia,true);
-        Text(931,240,118,24,"HP",12,Sepia,true,TextAnchor.MiddleRight);
+        if (fight.IsHex) MenuLabel(877,240,80,24,"CHARGES",12,Sepia);
+        Text(953,240,96,24,"HP",12,Sepia,true,TextAnchor.MiddleRight);
         int done = Game.CompletedTurns;
         for (int row = 0; row < fight.Units.Count; row++)
         {
@@ -184,13 +213,16 @@ public sealed partial class GuildBoard
                 Fill(new Rect(599,y,453,31),Wash);
             Fill(new Rect(599,y,453,1),OrderLine);
             Fill(new Rect(599,y+4,3,23),ink);
-            Text(610,y,168,31,unit.Name+"  ·  "+unit.Role,14,ink,true);
+            string rank = fight.IsHex ? " "+unit.Level : "";
+            Text(610,y,169,31,unit.Name+" · "+unit.Role+rank,14,ink,true);
             int dex = unit.Initiative-unit.InitiativeDie;
             Text(782,y,126,31,$"{unit.InitiativeDie} {dex:+0;-0;+0} = {unit.Initiative}",15,Ink);
             int hp = fight.Hp(i,done);
-            Fill(new Rect(900,y+13,70,6),Wash);
-            Fill(new Rect(900,y+13,70f*hp/unit.MaxHp,6),ink);
-            Text(978,y,71,31,$"{hp} / {unit.MaxHp}",14,Ink,true,TextAnchor.MiddleRight);
+            if (fight.IsHex) MenuLabel(887,y,60,31,fight.Charges(i,done).ToString(),15,ink);
+            if (hp > 0)
+                Text(950,y,99,31,$"{hp} / {unit.MaxHp}",14,Ink,true,TextAnchor.MiddleRight);
+            else
+                Text(950,y,99,31,fight.IsHex && fight.Downed(i,done) ? "Can rescue" : "Out",14,Oxblood,true,TextAnchor.MiddleRight);
         }
         MenuLabel(599,549,453,29,"Guild in green    ·    Mercenaries in red",14,Sepia);
     }

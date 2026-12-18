@@ -8,6 +8,12 @@ if (args.Length == 1 && args[0] == "balance")
     return;
 }
 
+if (args.Length == 1 && args[0] == "encounters")
+{
+    EncounterTrials.Print();
+    return;
+}
+
 if (args.Length == 1 && args[0] == "test")
 {
     Checks.Run();

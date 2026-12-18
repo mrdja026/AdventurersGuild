@@ -34,6 +34,7 @@ sealed partial class CourtyardWorld
                 }
             }
             match=fight;
+            PlaceCover();
             pawns=new Pawn[match.Units.Count];
             int friends=0, foes=0;
             // Closest two slots go to melee specialists. Keep a distinct lane
@@ -109,6 +110,46 @@ sealed partial class CourtyardWorld
         static float Ease(float from,float to,float t) => SmoothStep(0,1,InverseLerp(from,to,t));
         public Vector3 Position(int index) => pawns[index].Body.position;
 
+        static Vector3 Walk(BattleTurn move,float distance)
+        {
+            int end=move.Path.Count-1;
+            if (distance<=0) return Ground(move.Path[0]);
+            if (distance>=end) return Ground(move.Path[end]);
+            int tile=FloorToInt(distance);
+            return Vector3.Lerp(Ground(move.Path[tile]),Ground(move.Path[tile+1]),distance-tile);
+        }
+
+        // Reconstruct headings from the last committed action. Joining mid-turn
+        // and reloading sample the same bases as watching the whole journey.
+        Vector3 Facing(int i,int step)
+        {
+            var at=pawns[i].Post;
+            Vector3 initial=new Vector3(i<4 ? 1 : -1,0,-at.z*.13f).normalized;
+            if (!match.IsHex) return initial;
+            for (int j=step-1;j>=0;j--)
+            {
+                var seen=match.Turns[j];
+                if (seen.Actor!=i && (seen.Target!=i || seen.Healing)) continue;
+                int other=seen.Actor==i ? seen.Target:seen.Actor;
+                if (other==i)
+                {
+                    int end=seen.Path.Count-1;
+                    if (end>0) return (Ground(seen.Path[end])-Ground(seen.Path[end-1])).normalized;
+                    continue;
+                }
+                var direction=Ground(match.Position(other,j+1))-at;
+                if (direction.sqrMagnitude>.001f) return direction.normalized;
+            }
+            return initial;
+        }
+
+        static Vector3 Face(Vector3 direction,Vector3 aim,float fade)
+        {
+            if (aim.sqrMagnitude<.0001f) return direction;
+            // Keep a 180 degree turn upright, even when the target is behind.
+            return Quaternion.Slerp(Quaternion.LookRotation(direction),Quaternion.LookRotation(aim),fade)*Vector3.forward;
+        }
+
         public void Sample(GuildWeek game, Quaternion view)
         {
             if (!glade.gameObject.activeSelf) glade.gameObject.SetActive(true);
@@ -119,7 +160,12 @@ sealed partial class CourtyardWorld
             var turn=game.Phase==TripPhase.Fighting ? match.Turns[step] : null;
             int actor=turn?.Actor ?? -1, target=turn?.Target ?? -1;
             float t=game.TurnProgress;
-            float clock=entering ? (road-1)*4 : (step+t)*Prototype.TurnMs*.001f+(exiting ? road*4 : 0);
+            int steps=match.IsHex && turn!=null ? turn.Path.Count-1:0;
+            float moveUntil=steps<=0 ? 0 : Min(.38f,.16f+.074f*steps);
+            float clock=(game.Block-game.DepartureBlock)*Prototype.BlockMs*.001f+game.ElapsedMs*.001f;
+            if (match.IsHex)
+                for (int i=0; i<pawns.Length; i++)
+                    pawns[i].Post=Ground(match.Position(i,Max(0,step)));
             float impact=Ease(.54f,.63f,t)*(1-Ease(.65f,.96f,t));
             for (int i=0; i<pawns.Length; i++)
             {
@@ -127,7 +173,7 @@ sealed partial class CourtyardWorld
                 var unit=match.Units[i];
                 var home=p.Post;
                 var at=home;
-                Vector3 facing=new Vector3(-Sign(home.x),0,-home.z*.17f);
+                Vector3 facing=Facing(i,step);
                 float gait=0, stride=0, strike=0, stagger=0;
                 float down=match.Hp(i,game.CompletedTurns)==0 ? 1 : 0;
                 if (entering && i<4)
@@ -142,13 +188,34 @@ sealed partial class CourtyardWorld
                     // Downed party members regain their feet to withdraw. The
                     // combat sheet retains the final HP until the report.
                     down*=1-Ease(.03f,.28f,road);
-                    facing=Quaternion.Euler(0,-180*Ease(.14f,.31f,road),0)*facing;
+                    facing=Face(facing,Vector3.left,Ease(.14f,.31f,road));
                     float retreat=Clamp01((road-.26f)/.74f);
-                    stride=retreat*9;
+                    stride=retreat*(home.x+10);
                     at.x-=stride;
                     gait=Clamp01(retreat*15);
                 }
-                if (i==actor)
+                bool brace=i==actor && actor==target && !turn.Healing;
+                bool aid=i==actor && turn.Action=="First aid";
+                if (i==actor && match.IsHex)
+                {
+                    if (steps>0)
+                    {
+                        float along=Clamp01(t/moveUntil);
+                        float traversed=steps*along;
+                        at=Walk(turn,traversed);
+                        stride=traversed*Spacing;
+                        gait=Ease(0,.15f,along)*(1-Ease(.84f,1,along));
+                        var direction=Walk(turn,traversed+.19f)-Walk(turn,traversed-.19f);
+                        facing=Face(facing,direction,Ease(0,.18f,along));
+                    }
+                    var aim=actor==target ? Vector3.zero : pawns[target].Post-at;
+                    facing=Face(facing,aim,Ease(moveUntil*.76f,moveUntil+.081f,t));
+                    if (brace) facing=Face(facing,Facing(i,step+1),Ease(moveUntil,.53f,t));
+                    if (!brace && Melee(unit.Role) && !aid)
+                        at+=aim.normalized*(unit.Role==Role.Rogue ? .29f : .095f)*Ease(.41f,.55f,t)*(1-Ease(.58f,.82f,t));
+                    strike=t<.55f ? .55f*InverseLerp(moveUntil*.74f,.55f,t):t;
+                }
+                else if (i==actor)
                 {
                     strike=t;
                     var toward=pawns[target].Post-home;
@@ -175,10 +242,11 @@ sealed partial class CourtyardWorld
                         stride=advance*amount;
                     }
                 }
-                if (i==target && !turn.Healing)
+                if (i==target && i!=actor && !turn.Healing)
                 {
-                    var away=(home-pawns[actor].Post).normalized;
-                    facing=Vector3.Slerp(facing,-away,Ease(.1f,.42f,t)*(1-Ease(.79f,.99f,t)));
+                    var attackFrom=match.IsHex ? Ground(match.Position(actor,step+1)) : pawns[actor].Post;
+                    var away=(home-attackFrom).normalized;
+                    facing=Face(facing,-away,Ease(.1f,.42f,t)*(match.IsHex ? 1 : (1-Ease(.79f,.99f,t))));
                     if (turn.Hit)
                     {
                         at+=away*(turn.Critical ? .45f : .21f)*impact;
@@ -187,9 +255,13 @@ sealed partial class CourtyardWorld
                     }
                     else at+=Vector3.Cross(away,Vector3.up)*(.52f*Ease(.32f,.54f,t)*(1-Ease(.58f,.91f,t)));
                 }
+                if (target==i && turn.Rescue) down=1-Ease(.55f,.94f,t);
                 p.Body.SetLocalPositionAndRotation(at,Quaternion.LookRotation(facing));
-                p.Pose.Duel(unit.Role,clock+i*.136f,stride,gait,strike,stagger,down);
+                p.Pose.Duel(unit.Role,clock+i*.136f,stride,gait,strike,stagger,down,brace,aid);
             }
+            // Follow the caster to the end of a move before drawing a self-heal.
+            // Post otherwise still holds the previous committed position.
+            if (actor>=0 && actor==target) pawns[actor].Post=pawns[actor].Body.localPosition;
             float lift=exiting && match.Victory ? Ease(.01f,.27f,road):0;
             Vector3 carried=pawns[bearer].Body.localPosition+new Vector3(0,1.56f,-.53f);
             lantern.localPosition=Vector3.Lerp(Shrine,carried,lift)+Vector3.up*(Sin(lift*PI)*.85f);
@@ -202,20 +274,27 @@ sealed partial class CourtyardWorld
             flash.intensity=0;
             foreach (var spark in sparks) spark.gameObject.SetActive(false);
             circle.gameObject.SetActive(turn!=null);
-            if (turn==null) return;
-            circle.localPosition=pawns[actor].Body.localPosition+Vector3.up*.028f;
-            Effects(turn,t,view);
+            if (turn!=null)
+            {
+                circle.localPosition=pawns[actor].Body.localPosition+Vector3.up*.028f;
+                Trace(turn,t,moveUntil);
+                Flourish(turn,t);
+                Effects(turn,t,view);
+            }
+            DisplayInk();
         }
 
         void Effects(BattleTurn turn,float t,Quaternion view)
         {
             var role=match.Units[turn.Actor].Role;
+            if (turn.Actor==turn.Target && !turn.Healing) return;
             bool shot=role==Role.Ranger;
             var tone=turn.Healing ? balm : role==Role.Wizard ? frost : dawn;
             var start=pawns[turn.Actor].Pose.EffectPoint;
-            var end=Centre+pawns[turn.Target].Post+Vector3.up*1.18f;
-            bool flight=t>=.29f && t<.55f && !Melee(role);
-            float f=Clamp01((t-.29f)/.26f);
+            var end=Centre+pawns[turn.Target].Post+Vector3.up*(turn.Rescue ? .78f : 1.18f);
+            float release=match.IsHex && turn.Path.Count>1 ? .396f:.29f;
+            bool flight=t>=release && t<.55f && !Melee(role) && turn.Action!="First aid";
+            float f=InverseLerp(release,.55f,t);
             var point=Vector3.Lerp(start,end,f)+Vector3.up*(Sin(PI*f)*.31f);
             if (flight && shot)
             {

@@ -35,6 +35,8 @@ namespace Guild.Simulation
         public int Armor { get; }
         public int Initiative { get; }
         public int InitiativeDie { get; }
+        public int Level { get; }
+        public int Charges { get; }
 
         internal readonly int Modifier, AttackShift, Morale, Fatigue;
         internal static int Health(Hero hero) =>
@@ -47,6 +49,8 @@ namespace Guild.Simulation
             Id = hero.Id;
             Name = hero.Name;
             Role = hero.Role;
+            Level = hero.Level;
+            Charges = hero.Charges;
             AttackShift = stance == Stance.Bold ? Prototype.StanceShift :
                 stance == Stance.Cautious ? -Prototype.StanceShift : 0;
             MaxHp = Health(hero);
@@ -64,7 +68,7 @@ namespace Guild.Simulation
         internal bool Mental => Role == Role.Wizard || Role == Role.Cleric;
     }
 
-    public sealed class BattleTurn
+    public sealed partial class BattleTurn
     {
         public int Actor { get; }
         public int Target { get; }
@@ -89,7 +93,8 @@ namespace Guild.Simulation
         static string Sign(int n) => n >= 0 ? "+" + n : n.ToString();
 
         internal BattleTurn(int round, int actor, int target, Combatant[] units, int hp,
-            bool healing, bool rallied, int advantage, bool guarded, BattleDice dice)
+            bool healing, bool rallied, int advantage, bool guarded, BattleDice dice,
+            int defenseBonus = 0, int power = 0, bool firstAid = false, bool brace = false)
         {
             Actor = actor;
             Target = target;
@@ -99,6 +104,14 @@ namespace Guild.Simulation
             Action = healing ? "Heal" : kit.Action;
             Ability = kit.Ability;
             Healing = healing;
+            if (brace || firstAid)
+            {
+                Hit = true;
+                Amount = firstAid ? Math.Min(units[target].MaxHp, Prototype.FirstAidHp) : 0;
+                Remaining = hp + Amount;
+                Breakdown = firstAid ? $"First aid  +{Amount} HP" : $"Brace  +{Prototype.BraceAc} AC until next turn";
+                return;
+            }
             Modifier = source.Modifier;
             Fatigue = source.Fatigue;
             string fatigue = Fatigue == 0 ? "" : Fatigue + (source.Mental ? " Mind" : " Body");
@@ -108,14 +121,15 @@ namespace Guild.Simulation
                 // Divine healing is a limited resource and does not roll against armor.
                 int roll = dice.Roll(Prototype.HealingDie);
                 Hit = true;
-                Total = Math.Max(1, roll + Modifier + Fatigue);
+                Total = Math.Max(1, roll + Modifier + Fatigue + power);
                 Amount = Math.Min(units[target].MaxHp - hp, Total);
                 Remaining = hp + Amount;
-                Breakdown = $"d{Prototype.HealingDie}({roll}){stat}{fatigue} = {Total}  ·  +{Amount} HP";
+                string bonus = power > 0 ? Sign(power) : "";
+                Breakdown = $"d{Prototype.HealingDie}({roll}){stat}{fatigue}{bonus} = {Total}  ·  +{Amount} HP";
                 return;
             }
 
-            Armor = units[target].Armor;
+            Armor = units[target].Armor + defenseBonus;
             Proficiency = Prototype.Proficiency;
             Morale = rallied ? source.Morale : 0;
             StanceBonus = source.AttackShift;
@@ -139,9 +153,9 @@ namespace Guild.Simulation
             {
                 int damage = dice.Roll(kit.Die);
                 int extra = Critical ? dice.Roll(kit.Die) : 0;
-                Amount = Math.Min(hp, Math.Max(1, damage + extra + Modifier));
+                Amount = Math.Min(hp, Math.Max(1, damage + extra + Modifier + power));
                 string damageDice = Critical ? $"2d{kit.Die}({damage},{extra})" : $"d{kit.Die}({damage})";
-                Breakdown += $"  {damageDice}{Sign(Modifier)}";
+                Breakdown += $"  {damageDice}{Sign(Modifier)}" + (power > 0 ? Sign(power) : "");
             }
             Remaining = hp - Amount;
         }
@@ -149,7 +163,7 @@ namespace Guild.Simulation
 
     // Resolve once from a departure snapshot. Reading a turn or looking up a
     // past hit point value does not consume any dice or change the party.
-    public sealed class Battle
+    public sealed partial class Battle
     {
         public IReadOnlyList<Combatant> Units { get; }
         public IReadOnlyList<BattleTurn> Turns { get; }

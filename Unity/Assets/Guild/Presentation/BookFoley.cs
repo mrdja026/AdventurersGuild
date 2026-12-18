@@ -99,7 +99,7 @@ public sealed partial class GuildBoard
         if (heardBattle==Game.Encounter && heardTurn==Game.TurnIndex) return;
         heardBattle=Game.Encounter;
         heardTurn=Game.TurnIndex;
-        if (Game.Speed==0 || Game.Speed>2 || Game.Encounter.Turns[heardTurn].Healing || Game.TurnProgress>.48f) return;
+        if (Game.Speed==0 || Game.Speed>2 || Game.Encounter.Turns[heardTurn].Die==0 || Game.TurnProgress>.48f) return;
         PlayBook(tapVoice,heardTurn%2==0 ? Sound.Die1 : Sound.Die2,.42f);
     }
 

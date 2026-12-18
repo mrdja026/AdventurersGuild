@@ -70,6 +70,7 @@ public sealed partial class GuildBoard
         if (keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             if (credits) credits = false;
+            else if (!InCourtyard && chapter == Chapter.Skills) CloseSkillBook();
             else if (!InCourtyard && chapter == Chapter.Market) Go(marketReturn);
             else if (!InCourtyard && chapter == Chapter.Week && OrderDraftPending) CancelOrder();
             else if (!InCourtyard) ShowCourtyard(true);

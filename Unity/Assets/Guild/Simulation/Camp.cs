@@ -84,7 +84,7 @@ namespace Guild.Simulation
             {
                 var scores = new int[6];
                 for (int i = 0; i < scores.Length; i++) scores[i] = hero[(Ability)i].Score;
-                var h = new Hero(hero.Id, hero.Name, hero.Role, scores) { Fatigue = hero.Fatigue };
+                var h = new Hero(hero.Id, hero.Name, hero.Role, scores) { Fatigue = hero.Fatigue, Level=hero.Level, Charges=hero.Charges, Experience=hero.Experience };
                 for (int i = 0; i < scores.Length; i++) h[(Ability)i].Gain(hero[(Ability)i].Progress);
                 foreach (var subject in Prototype.Trainings)
                     h.RestorePractice(subject, hero.SkillFor(subject), hero.SessionsFor(subject));

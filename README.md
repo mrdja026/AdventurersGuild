@@ -1,15 +1,17 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Quest/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Sound`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Hex/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Quest`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Send the first expedition
 
 1. Click the wooden notice board beside the bridge, **Quest board** in the courtyard or **Quests** in the book. The Silent Watch pays for the return of a lantern held by human mercenaries.
-2. Review the posted company and **Missed shifts**. Click a hero to swap in a reserve. Choose their target preferences, party stance and retreat policy. **Seal for dawn** commits the party. **To dawn** advances the guild to departure.
+2. Start with **Broken Wall**, **Balanced** and **Protect Casters**. **Split Patrol** is hard and **Crossfire** is dangerous. Review the posted company and **Missed shifts**. Click a hero to swap in a reserve. Choose their target preferences, party stance and retreat policy. **Seal for dawn** commits the party. **To dawn** advances the guild to departure.
 3. Choose **Watch party**. Use **Track action** to follow the current turn or **Slow** to study the rolls. The heroes decide how to fight and when to withdraw. **Esc** or **Quest board** returns to the journal. Visit the courtyard or manage the guild while the fight continues.
-4. Check the return report for earnings, missed orders and attribute gains. After a loss the party needs four blocks of recovery at home. Advance those blocks from the report or leave the book and let time run. Try again with different standing orders.
+4. Check the return report for earnings, missed orders, XP and attribute gains. After a loss the party needs four blocks of recovery at home. Advance those blocks from the report or leave the book and let time run. Try again with different standing orders.
 
-This build has one repeatable objective. Each new notice rolls a fresh company of three to five mercenaries. They use the same starting class profiles and combat rules as the guild. The local [expedition preview](Unity/Builds/Quest/TheSilentWatch.mp4) follows a sample party from signing to its return.
+Open **Skills & spells** from the quest board or **Abilities** from a hero sheet. All six classes have a basic attack or cantrip, first aid and three powers unlocked through level 3. A full night of rest at home restores charges. Enemies use the same abilities at the same level. A downed hero can be rescued once per fight.
+
+The [local preview](Unity/Builds/Hex/HexBattles.mp4) shows a complete Broken Wall trip and excerpts from the two harder variants. Hexes show the actual path and cover. Colored spell areas show which cells a power can affect. See [encounter results](docs/planning/HEX-ENCOUNTERS.md) for the measured odds with the starting party.
 
 ### Try the courtyard
 
@@ -60,7 +62,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 - Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- The Quest build reads versions 1 and 2. It writes version 3, including the posting, party, orders, injuries and departure snapshot. Older players cannot read the new format.
+- The Hex build reads versions 1–3 and writes version 4. A trip sealed in version 3 keeps its old combat rules through the return report. The next trip uses hexes. Older builds cannot read version 4. Keep a copy if you plan to switch back.
 
 ### Try both hires
 
@@ -85,6 +87,7 @@ From the repository root with the .NET 10 SDK, run the demo and then the checks.
 dotnet run --project Week
 dotnet run --project Week -- test
 dotnet run --project Week -- balance
+dotnet run --project Week -- encounters
 ~~~
 
 The `balance` command compares opening recruitment and week-one results across ten schedules. See the [balance notes](docs/planning/BALANCE.md) for week-one costs and policy comparisons.

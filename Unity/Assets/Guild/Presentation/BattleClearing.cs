@@ -14,7 +14,7 @@ sealed partial class CourtyardWorld
         readonly Transform lantern, halo;
         readonly Material dawn, frost, balm;
         readonly Light lanternLight;
-        static readonly Vector3 Shrine = new Vector3(0, 1.06f, 4.52f);
+        static readonly Vector3 Shrine = new Vector3(0, 1.06f, 5.49f);
         public Vector3 Centre => glade.position;
 
         public Clearing(CourtyardWorld world)
@@ -48,6 +48,7 @@ sealed partial class CourtyardWorld
             Lamp(glade,new Vector3(-2,3.6f,-2.5f),new Color(1,.89f,.62f),9,13);
             Lamp(glade,new Vector3(3.3f,3.2f,-1.1f),new Color(.65f,.83f,1),8,12);
             MakeEffects();
+            MakeFieldInk();
         }
 
         Material Glow(Color color)
@@ -77,7 +78,7 @@ sealed partial class CourtyardWorld
         {
             var stake = new GameObject("Company standard").transform;
             stake.SetParent(glade,false);
-            stake.localPosition = new Vector3(x,0,3.78f);
+            stake.localPosition = new Vector3(x,0,4.99f);
             stake.localRotation = Quaternion.Euler(0,Sign(x)*21,0);
             Post(stake,"YardWalnut",new Vector3(0,1.64f,0),new Vector3(.11f,3.28f,.11f));
             Post(stake,"FigBrass",new Vector3(0,2.83f,0),new Vector3(1.51f,.075f,.08f));
@@ -105,9 +106,9 @@ sealed partial class CourtyardWorld
                 float x = (i-n/2)*.48f, z = (j-n/2)*.36f;
                 float noise = PerlinNoise(x*.45f+2,z*.45f+5);
                 float radius = Sqrt(x*x*.41f+z*z)+noise;
-                float path = Min(radius-4.1f,Abs(z-.52f*Sin(x*.7f))-1.1f);
+                float path = Min(radius-5.18f,Abs(z-.52f*Sin(x*.7f))-1.1f);
                 int k=j*(n+1)+i;
-                vertices[k] = new Vector3(x,Clamp01((radius-5)*.3f)*noise*1.2f,z);
+                vertices[k] = new Vector3(x,Clamp01((radius-8.65f)*.3f)*noise*1.2f,z);
                 colors[k] = new Color(Clamp01(.22f-.57f*path+.46f*noise),noise,0);
                 if (j==n || i==n) continue;
                 int b=k+n+1;
@@ -136,19 +137,19 @@ sealed partial class CourtyardWorld
             for (int i=0; i<125; i++)
             {
                 float x=Pick(-13,13), z=Pick(-9,9);
-                if (Abs(z)<4.35f || (z>0 && Abs(x)<1.3f)) continue;
+                if (Abs(z)<5.1f || (z>0 && Abs(x)<1.3f)) continue;
                 Set(i%3==1 ? "Rock" : "Bush",x,z,Pick(0,360),Pick(.4f,1.25f),-.13f);
             }
             for (int i=-1; i<=1; i+=2)
             {
-                Set("GoldOak",8.1f*i,4.7f,26*i,1.18f);
-                Set("Fir",9.2f*i,1.25f,108*i,1.2f);
-                Set("Palisade",3.5f*i,5.6f,180+16*i,.86f);
-                Set("Barrel",4.7f*i,4.76f,7*i,.84f);
-                Set("crate",1.87f*i,5.07f,6*i,.85f);
-                Set("Bush",6.9f*i,2.41f,18,.92f);
-                Set("Rock",6.74f*i,-3.2f,63,1.04f,-.16f);
-                Standard(5.56f*i,i>0 ? "FigWine":"YardSea");
+                Set("GoldOak",9.9f*i,5.7f,26*i,1.18f);
+                Set("Fir",10.74f*i,1.25f,108*i,1.2f);
+                Set("Palisade",3.5f*i,6.35f,180+16*i,.86f);
+                Set("Barrel",4.7f*i,5.55f,7*i,.84f);
+                Set("crate",1.87f*i,5.92f,6*i,.85f);
+                Set("Bush",9.1f*i,2.41f,18,.92f);
+                Set("Rock",9.15f*i,-3.2f,63,1.04f,-.16f);
+                Standard(6.35f*i,i>0 ? "FigWine":"YardSea");
             }
             Post(glade,"YardFlint",new Vector3(0,.13f,Shrine.z),new Vector3(1.43f,.26f,1.42f));
             Post(glade,"YardStone",new Vector3(0,.56f,Shrine.z),new Vector3(.92f,.69f,.87f));

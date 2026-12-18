@@ -62,9 +62,10 @@ public sealed partial class GuildBoard
         Rule(78, 154, 103);
         ScriptTitle(181, 131, 227, 44, hero.Name, 36);
         Rule(408, 154, 103);
-        string subtitle = $"{hero.Role}    ·    {rank}" + (showDrill ? $"    ·    {Prototype.Label(drill)} preview" : "");
+        string subtitle = $"Lv {hero.Level}   {hero.Role}    ·    {rank}" + (showDrill ? $"    ·    {Prototype.Label(drill)} preview" : "");
         Text(68, 174, 453, 24, subtitle, 17, Sepia, true, TextAnchor.MiddleCenter);
         DrawPortrait(new Rect(139, 197, 310, 310), hero, showDrill ? drill : Activity.Idle);
+        if (BookButton(new Rect(68, 424, 110, 34), "Abilities", true)) OpenSkillBook(selected);
         if (BookButton(new Rect(68, 466, 110, 32), "Follow")) FollowMember();
         if (BookButton(new Rect(411, 466, 110, 32), showDrill ? "Stand" : "Show drill")) showDrill = !showDrill;
 

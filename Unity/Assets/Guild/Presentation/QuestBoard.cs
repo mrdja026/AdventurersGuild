@@ -11,6 +11,8 @@ public sealed partial class GuildBoard
     int questTrip = -1, swapSlot = -1;
     readonly string[] questIds = new string[4];
     readonly Dictionary<string, Priority> priorities = new Dictionary<string, Priority>();
+    Posting questPosting;
+    Formation questFormation;
     Stance questStance;
     Retreat questRetreat;
     bool nextNotice, showCosts;
@@ -24,6 +26,8 @@ public sealed partial class GuildBoard
             questSource = Game;
             questTrip = Game.TripNumber;
             for (int i = 0; i < questIds.Length; i++) questIds[i] = Game.Party[i];
+            questPosting = Game.Mission;
+            questFormation = Game.Formation;
             questStance = Game.PartyStance;
             questRetreat = Game.PartyRetreat;
             priorities.Clear();
@@ -34,7 +38,8 @@ public sealed partial class GuildBoard
 
         bool planning = Game.Phase == TripPhase.Ready || Game.Phase == TripPhase.Home && nextNotice;
         string caption = planning ? "NOTICE FROM THE RIVERSIDE WATCH" :
-            Game.Phase == TripPhase.Home ? "FILED AT THE GUILDHALL" : "SEALED BY THE GUILD";
+            Game.LegacyTrip ? "RIVERSIDE WATCH" :
+            PostingName(Game.Mission).ToUpperInvariant()+"    /    "+FormationName(Game.Formation).ToUpperInvariant();
         BookHeading(68, caption, "The Silent Watch");
         if (Event.current.type == EventType.Repaint)
         {
@@ -63,36 +68,54 @@ public sealed partial class GuildBoard
         throw new ArgumentException("Unknown party member", nameof(id));
     }
 
+    static string PostingName(Posting notice) => notice == Posting.BrokenWall ? "Broken Wall" :
+        notice == Posting.SplitPatrol ? "Split Patrol" : "Crossfire";
+
+    static string FormationName(Formation pattern) => pattern == Formation.ProtectCasters ? "Protect Casters" :
+        pattern == Formation.ShieldWall ? "Shield Wall" : "Spread";
+
     void QuestNotice()
     {
-        MenuLabel(68,349,453,44,
-            "Drive the mercenaries from the forest clearing.\nBring the watchman’s lantern back to Riverside.",
-            16,Ink);
-        var enemy = Game.Mercenaries;
-        int healers = 0;
-        string roles = "";
+        MenuLabel(68,345,453,28,"Clear the camp and return the watchman’s lantern.",16,Ink);
+        for (int i = 0; i < 3; i++)
+        {
+            var option = (Posting)i;
+            int x = 68 + i*153;
+            bool active = option == questPosting;
+            bool dangerous = option == Posting.Crossfire;
+            var bounds = new Rect(x,375,147,47);
+            if (Hit(bounds,active ? dangerous ? Oxblood : Malachite : Wash) && !active)
+            {
+                questPosting = option;
+                TouchBookmark();
+            }
+            Border(bounds,active ? Ink : PageTrim);
+            if (active) Border(new Rect(x+3,378,141,41),Gilt);
+            OrderLabel(new Rect(x,378,147,22),PostingName(option),active ? Paper : Ink,true);
+            string danger = i == 0 ? "Standard" : i == 1 ? "Hard" : "Dangerous";
+            Text(x,398,147,20,danger,13,active ? Gold : dangerous ? Oxblood : Sepia,true,TextAnchor.MiddleCenter);
+        }
+        var enemy = Game.Company(questPosting);
+        string terrain = questPosting == Posting.BrokenWall ? "Stone cover on the approach" :
+            questPosting == Posting.SplitPatrol ? "Two patrols close in" : "Two firing lanes";
+        Text(68,424,453,22,$"{enemy.Count} mercenaries   ·   {terrain}",15,Ink,true,TextAnchor.MiddleCenter);
         for (int i = 0; i < enemy.Count; i++)
         {
-            if (enemy[i].Role == Role.Cleric) healers++;
-            roles += (i == 0 ? "" : "   ·   ") + enemy[i].Role;
+            var foe = enemy[i];
+            float width = 453f/enemy.Count;
+            MenuLabel(68+width*i,445,width,22,$"{foe.Role} {foe.Level}",14,Sepia);
+            if (i > 0) Diamond(68+width*i,456,4,PageTrim);
         }
-        string risk = enemy.Count > 4 || healers > 1 ? "High" :
-            enemy.Count < 4 && healers == 0 ? "Lower" : "Moderate";
-        Fill(new Rect(68,401,453,29),Calfskin);
-        Text(78,401,210,29,$"{enemy.Count} human mercenaries",15,Paper,true);
-        string support = healers == 1 ? "1 healer" : $"{healers} healers";
-        Text(284,401,226,29,$"{risk} risk  ·  {support}",14,Gold,true,TextAnchor.MiddleRight);
-        MenuLabel(68,432,453,27,roles,15,Ink);
-        Rule(68,465,453);
+        Rule(68,471,453);
 
         int leave = Game.NextDepartureBlock;
         Text(82,472,228,24,"DEPART AT DAWN",12,Sepia,true);
         Text(322,472,188,24,"ESTIMATED RETURN",12,Sepia,true,TextAnchor.MiddleRight);
         Text(82,494,231,24,QuestDate(leave),16,Ink,true);
-        Text(296,494,214,24,QuestDate(leave+Prototype.QuestBlocks),16,Ink,true,TextAnchor.MiddleRight);
+        Text(296,494,214,24,QuestDate(leave+Game.Estimate(questPosting)),16,Ink,true,TextAnchor.MiddleRight);
         WaxSeal(102,555,21,"R");
         Text(132,532,92,18,"BOUNTY",12,Sepia,true);
-        Text(132,550,92,25,Coins.Format(Prototype.QuestReward),19,Malachite,true);
+        Text(132,550,92,25,Coins.Format(Game.Bounty(questPosting)),19,Malachite,true);
         bool previous = Game.Phase == TripPhase.Home;
         if (previous && BookButton(new Rect(223,537,128,38),"Last report"))
         {
@@ -112,7 +135,7 @@ public sealed partial class GuildBoard
     // on merchant demand and readiness and the encounter can end early or late.
     void MissedOrders()
     {
-        int start = Game.NextDepartureBlock, count = Prototype.QuestBlocks;
+        int start = Game.NextDepartureBlock, count = Game.Estimate(questPosting);
         BookHeading(599,"BEFORE YOU SIGN","Orders at risk");
         MenuLabel(599,197,453,46,$"These plans overlap the estimated {count} blocks away.\nThe weekly orders stay on the books.",15,Ink);
         int total = 0;
@@ -151,7 +174,7 @@ public sealed partial class GuildBoard
     {
         RosterFigure(new Rect(599,y+1,48,48),h);
         OrderLabel(new Rect(648,y+2,97,23),h.Name,Ink);
-        Text(648,y+23,96,20,h.Role.ToString(),13,Sepia);
+        Text(648,y+23,96,20,$"{h.Role}  ·  L{h.Level}",13,Sepia);
         int rest = Game.RecoveryBlocks(h.Id);
         if (rest > 0)
         {
@@ -161,7 +184,7 @@ public sealed partial class GuildBoard
         var f = h.Fatigue;
         MenuLabel(759,y+2,142,22,$"Body {f.Body}   Mind {f.Mind}",14,
             f.NeedsRest ? Oxblood : Ink);
-        MenuLabel(759,y+23,142,21,$"Morale {Battle.Morale(h):+0;-0;0}",14,Malachite);
+        MenuLabel(757,y+23,148,21,$"Morale {Battle.Morale(h):+0;-0;0}  ·  {h.Charges}/{h.MaxCharges} charges",13,h.Charges == 0 ? Oxblood : Malachite);
     }
 
     void Reserves()
@@ -229,34 +252,56 @@ public sealed partial class GuildBoard
             Fill(new Rect(599,y+49,453,1),OrderLine);
         }
 
-        MenuLabel(599,420,221,23,"PARTY STANCE",12,Sepia);
-        MenuLabel(829,420,223,23,"RETREAT",12,Sepia);
-        if (BookButton(new Rect(599,445,221,34),questStance+"   ›"))
+        MenuLabel(599,420,123,23,"STANCE",12,Sepia);
+        MenuLabel(729,420,193,23,"FORMATION",12,Sepia);
+        MenuLabel(929,420,123,23,"RETREAT",12,Sepia);
+        var stanceBox = new Rect(599,445,123,37);
+        if (BookButton(stanceBox,questStance+"  ›"))
         {
             questStance = questStance == Stance.Balanced ? Stance.Bold :
                 questStance == Stance.Bold ? Stance.Cautious : Stance.Balanced;
             PenQuest();
         }
+        if (BookButton(new Rect(729,445,193,37),FormationName(questFormation)+"   ›"))
+        {
+            questFormation = questFormation == Formation.ProtectCasters ? Formation.ShieldWall :
+                questFormation == Formation.ShieldWall ? Formation.Spread : Formation.ProtectCasters;
+            PenQuest();
+        }
         string retreat = questRetreat == Retreat.HalfDown ? "Two down" :
             questRetreat == Retreat.LastStanding ? "One left" : "Never";
-        if (BookButton(new Rect(829,445,223,34),retreat+"   ›"))
+        if (BookButton(new Rect(929,445,123,37),retreat+"  ›"))
         {
             questRetreat = questRetreat == Retreat.HalfDown ? Retreat.LastStanding :
                 questRetreat == Retreat.LastStanding ? Retreat.Never : Retreat.HalfDown;
             PenQuest();
         }
         string issue = Game.DispatchIssue(questIds);
-        string hint = questStance == Stance.Bold ? "Favor attack over armor." :
-            questStance == Stance.Cautious ? "Favor armor over attack." : "The party will act on its own.";
-        MenuLabel(599,482,453,46,issue.Length == 0 ? hint + "  Orders lock at sealing." : issue,
-            15,issue.Length == 0 ? Fern : Oxblood,true);
-        if (LedgerButton(533,"Seal for dawn",issue.Length == 0,issue.Length == 0,613,424))
+        string hint = questFormation == Formation.ProtectCasters ? "A defender screens the back rank." :
+            questFormation == Formation.ShieldWall ? "A tight front line risks area spells." :
+            "Wider gaps slow rescues but limit blast damage.";
+        if (stanceBox.Contains(Event.current.mousePosition))
+            hint = questStance == Stance.Bold ? "Favor attack over armor." :
+                questStance == Stance.Cautious ? "Favor armor over attack." : "No change to attack or armor.";
+        MenuLabel(599,484,453,44,issue.Length == 0 ? hint : issue,15,issue.Length == 0 ? Fern : Oxblood,true);
+        if (BookButton(new Rect(600,533,162,46),"Skills & spells")) OpenCompanySkills();
+        if (LedgerButton(533,"Seal for dawn",issue.Length == 0,issue.Length == 0,772,279))
             SealQuest();
+    }
+
+    void OpenCompanySkills()
+    {
+        for (int i = 0; i < Game.Heroes.Count; i++)
+            if (Game.Heroes[i].Id == questIds[0])
+            {
+                OpenSkillBook(i);
+                break;
+            }
     }
 
     bool SealQuest()
     {
-        if (!DispatchQuest(questIds,Array.ConvertAll(questIds,QuestPriority),questStance,questRetreat))
+        if (!DispatchQuest(questIds,Array.ConvertAll(questIds,QuestPriority),questStance,questRetreat,questPosting,questFormation))
             return false;
         signedAt = BookTime;
         nextNotice = false;

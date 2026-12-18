@@ -214,7 +214,10 @@ namespace Guild.Simulation
                     else ledger.Add(new Entry(Block,hero,shift.Actual,false,0,0,0,0,0)
                         { Reason=shift.Reason, Request=Activity.Idle });
                     if (shift.Reason==Change.Recovery)
+                    {
                         hero.Fatigue=hero.Fatigue.After(Activity.Idle,Block%4==3,hero[Ability.Constitution].Modifier);
+                        if (Block%4==3) hero.Charges=hero.MaxCharges;
+                    }
                     continue;
                 }
                 if (shift.Reason == Change.Away)
@@ -224,6 +227,7 @@ namespace Guild.Simulation
                 }
                 if (shift.Actual != Activity.Idle || shift.Reason != Change.None)
                     Resolve(hero, shift.Actual, false, shift);
+                if (Block%4==3 && shift.Actual==Activity.Idle) hero.Charges=hero.MaxCharges;
                 hero.Fatigue = hero.Fatigue.After(shift.Actual, Block % 4 == 3, hero[Ability.Constitution].Modifier);
             }
             if (Block+1==arrival) ReturnHome();

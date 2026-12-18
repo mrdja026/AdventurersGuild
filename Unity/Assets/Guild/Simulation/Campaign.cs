@@ -8,7 +8,7 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 3;
+        const int SaveVersion = 4;
 
         public byte[] Save()
         {
@@ -193,7 +193,7 @@ namespace Guild.Simulation
             game.Camping = version >= 2 && r.ReadBoolean();
             Check(!game.Camping || game.Block % 4 == 3);
             game.ReadUpkeep(r);
-            if (version>=3) game.ReadTrip(r,Check);
+            if (version>=3) game.ReadTrip(r,Check,version);
             Check(stream.Position == size);
             return game; // Resume paused, including when the clock was running at save time.
         }
@@ -205,6 +205,9 @@ namespace Guild.Simulation
             w.Write(noticeSeed);
             w.Write(TripNumber);
             if (TripNumber==0) return;
+            w.Write(LegacyTrip);
+            w.Write((int)Mission);
+            w.Write((int)Formation);
             w.Write(expeditionSeed);
             w.Write(departure);
             w.Write((int)PartyStance);
@@ -216,23 +219,37 @@ namespace Guild.Simulation
                 w.Write((int)Policy(h.Id));
                 w.Write(RecoveryBlocks(h.Id));
                 w.Write(QuestGrowth(h.Id));
+                w.Write(h.Experience);
+                w.Write(h.Charges);
+                w.Write(QuestXp(h.Id));
             }
             foreach (string id in party) w.Write(id);
             if (snapshot==null) return;
             foreach (var h in snapshot)
             {
+                w.Write(h.Level);
+                w.Write(h.Charges);
                 for (int i=0;i<6;i++) w.Write(h[(Ability)i].Score);
                 w.Write(h.Fatigue.Body);
                 w.Write(h.Fatigue.Mind);
             }
         }
 
-        void ReadTrip(BinaryReader r,Action<bool> check)
+        void ReadTrip(BinaryReader r,Action<bool> check,int version)
         {
             noticeSeed=r.ReadInt32();
             TripNumber=r.ReadInt32();
             check(TripNumber>=0);
             if (TripNumber==0) return;
+            // A sealed version 3 expedition keeps its original opponents, dice
+            // and duration. The next signed posting uses the hex rules.
+            LegacyTrip=version==3 || r.ReadBoolean();
+            if (version>=4)
+            {
+                Mission=(Posting)r.ReadInt32();
+                Formation=(Formation)r.ReadInt32();
+                check(Enum.IsDefined(typeof(Posting),Mission) && Enum.IsDefined(typeof(Formation),Formation));
+            }
             expeditionSeed=r.ReadInt32();
             departure=r.ReadInt32();
             check(departure>0 && departure%4==0 && departure<=NextDepartureBlock);
@@ -249,6 +266,15 @@ namespace Guild.Simulation
                 policies[hero.Id]=p;
                 if (recovery>0) healBy[hero.Id]=Block+recovery;
                 growth[hero.Id]=r.ReadInt32();
+                if (version>=4)
+                {
+                    int experience=r.ReadInt32();
+                    check(experience>=0);
+                    hero.GainExperience(experience);
+                    hero.Charges=r.ReadInt32();
+                    earnedXp[hero.Id]=r.ReadInt32();
+                    check((uint)hero.Charges<=hero.MaxCharges && (uint)earnedXp[hero.Id]<=experience);
+                }
             }
             for (int i=0;i<party.Length;i++)
             {
@@ -259,9 +285,12 @@ namespace Guild.Simulation
             snapshot=Array.ConvertAll(party,id=>
             {
                 var h=ScheduleFor(id).Hero;
+                int level=version>=4 ? r.ReadInt32() : 1;
+                int charges=version>=4 ? r.ReadInt32() : Prototype.StartingCharges;
+                check(level>=1 && level<=Prototype.MaxLevel && (uint)charges<=Prototype.StartingCharges+level-1);
                 var scores=new int[6];
                 for (int i=0;i<6;i++) scores[i]=r.ReadInt32();
-                return new Hero(id,h.Name,h.Role,scores){ Fatigue=new Fatigue(r.ReadInt32(),r.ReadInt32()) };
+                return new Hero(id,h.Name,h.Role,scores){ Level=level, Charges=charges, Fatigue=new Fatigue(r.ReadInt32(),r.ReadInt32()) };
             });
             ResolveJourney();
         }

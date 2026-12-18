@@ -605,96 +605,122 @@ public sealed partial class GuildBoard
         Time.captureFramerate=fps;
         var original=Game;
         bool valid=world.PointsAtBoard(lens.ScreenPointToRay(lens.WorldToScreenPoint(world.NoticeTop-Vector3.up)));
-        foreach (int seed in new[]{39,13})
+        int movieFrame=0;
+        System.IO.BinaryWriter mix=null;
+        if (film)
         {
-            System.IO.BinaryWriter mix=null;
-            if (film && seed==39)
+            recordingBook=AudioRenderer.Start();
+            valid &= recordingBook;
+            if (recordingBook) mix=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(folder,"mix.f32")));
+            Debug.Log($"Quest audio {AudioSettings.outputSampleRate} Hz {AudioSettings.speakerMode}");
+        }
+        for (int variant=0;variant<3;variant++)
+        {
+            var mission=(Posting)variant;
+            var formation=(Formation)variant;
+            var game=new GuildWeek(new[]{1,8,13}[variant]);
+            // Gain levels through the real trip and camp rules for the veteran preview.
+            if (variant==2)
             {
-                recordingBook=AudioRenderer.Start();
-                valid &= recordingBook;
-                if (recordingBook) mix=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(folder,"mix.f32")));
-                Debug.Log($"Quest audio {AudioSettings.outputSampleRate} Hz {AudioSettings.speakerMode}");
+                while (game.Heroes[0].Level<3)
+                {
+                    var ids=new string[4];
+                    for (int i=0;i<4;i++) ids[i]=game.Party[i];
+                    if (!game.Dispatch(ids,new Priority[4],Stance.Balanced,Retreat.LastStanding))
+                        throw new InvalidOperationException("Could not dispatch practice party");
+                    game.EndDay();
+                    while (game.OnQuest || game.Injured(ids[0])) game.Step();
+                    game.EndDay();
+                }
             }
-            SetCampaign(new GuildWeek(seed));
+            SetCampaign(game);
             OpenQuests();
             int homeFrame=-1;
-            for (int f=0;f<70*fps;f++)
+            int acted=0;
+            for (int f=0;f<240*fps;f++)
             {
-                if (f==48) swapSlot=0;
-                if (f==80) { swapSlot=-1; showCosts=true; }
-                if (f==110) showCosts=false;
-                if (f==132) valid &= SealQuest() && Game.Phase==TripPhase.Pending;
-                if (f==176)
+                if (f==2) { nextNotice=true; questPosting=mission; questFormation=formation; }
+                if (f==50) OpenSkillBook(3);
+                if (f==108) CloseSkillBook();
+                if (f==130) showCosts=true;
+                if (f==161) showCosts=false;
+                if (f==183) valid &= SealQuest() && Game.Phase==TripPhase.Pending;
+                if (f==220)
                 {
                     AdvanceToDeparture();
-                    valid &= Game.Phase==TripPhase.Outbound;
+                    valid &= Game.Phase==TripPhase.Outbound && Game.Mission==mission && Game.Formation==formation;
+                    if (!Game.OnQuest) break;
                     WatchBattle();
                 }
-                if (seed==13 && f==295)
+                if (f==396 && Game.Phase==TripPhase.Fighting && variant==0)
                 {
-                    ExitBattle();
-                    ShowCourtyard(true);
-                }
-                if (seed==13 && f==318) WatchBattle();
-                if (f==345)
-                {
-                    valid &= Game.Phase==TripPhase.Fighting && clearing!=null && Game.CompletedTurns>0;
+                    valid &= clearing!=null && Game.CompletedTurns>0;
                     ExitBattle();
                     showInitiative=true;
                 }
-                if (f==389) showInitiative=false;
-                if (f==429)
+                if (f==432) showInitiative=false;
+                if (f==472 && Game.OnQuest)
                 {
-                    var state=Game.Save();
-                    var saved=GuildWeek.Load(state);
-                    valid &= Game.CompletedTurns==saved.CompletedTurns && Game.TurnIndex==saved.TurnIndex;
-                    WatchBattle();
+                    var saved=GuildWeek.Load(Game.Save());
+                    valid &= saved.Mission==mission && Game.CompletedTurns==saved.CompletedTurns && Game.TurnIndex==saved.TurnIndex;
+                    if (!WatchingBattle) WatchBattle();
                     trackAction=true;
                 }
-                if (f==575) trackAction=false;
+                if (f==659) trackAction=false;
+                if (f==689 && variant!=0 && Game.OnQuest) ChangeSpeed(10);
+                if (!film && f==800 && Game.OnQuest) ChangeSpeed(10);
                 yield return end;
-                if (Game.Phase==TripPhase.Home && homeFrame<0)
+                if (f>=220 && Game.Phase==TripPhase.Home && homeFrame<0)
                 {
                     homeFrame=f;
-                    valid &= !WatchingBattle && chapter==Chapter.Quests && Game.Encounter.Victory==(seed==39)
-                        && Game.Injured(Game.Party[0])==(seed==13);
-                    Debug.Log($"Quest {seed} returned block {Game.Block}, turns {Game.CompletedTurns}, copper {Game.QuestIncome}, misses {Game.MissedShifts}");
+                    valid &= !WatchingBattle && chapter==Chapter.Quests && Game.Encounter.IsHex &&
+                        Game.Injured(Game.Party[0])!=Game.Encounter.Victory;
+                    Debug.Log($"Quest {mission}, formation {Game.Formation}, level {Game.Heroes[0].Level}, turns {Game.CompletedTurns}, copper {Game.QuestIncome}, misses {Game.MissedShifts}");
                 }
-                if ((film && seed==39) || f==24 || f==65 || f==95 || f==153 || f==235 || f==289 || f==311 || f==336 ||
-                    f==367 || f==411 || f==472 || f==509 || f==630 || f==680 || homeFrame>=0 && f==homeFrame+30)
+                bool moment=Game.Phase==TripPhase.Fighting && Game.CompletedTurns>acted;
+                if (moment) acted=Game.CompletedTurns;
+                bool record=film && (variant==0 || f>=15 && f<103 || f>=285 && f<680);
+                bool sample=f==28 || f==88 || f==152 || f==200 || f==299 || f==415 || f==460 ||
+                    Game.Phase==TripPhase.Fighting && Game.TurnIndex<8 && Game.TurnProgress>=.19f && Game.TurnProgress<.217f ||
+                    moment && acted<=12 || homeFrame>=0 && f==homeFrame+30;
+                if (record || sample)
                 {
                     var shot=ScreenCapture.CaptureScreenshotAsTexture();
-                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"q{seed}_{f:D4}.jpg"),shot.EncodeToJPG(96));
+                    var bytes=shot.EncodeToJPG(95);
+                    if (sample) System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"v{variant}_{f:D4}.jpg"),bytes);
+                    if (record) System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"film{movieFrame++:D4}.jpg"),bytes);
                     Destroy(shot);
                 }
                 if (mix!=null)
                 {
-                    float peak=CaptureStereo(mix);
-                    valid &= peak>=0 && peak<1;
+                    if (record)
+                    {
+                        float peak=CaptureStereo(mix);
+                        valid &= peak>=0 && peak<1;
+                    }
+                    else
+                    {
+                        using var scratch=new Unity.Collections.NativeArray<float>(
+                            AudioRenderer.GetSampleCountForCaptureFrame()*2,Unity.Collections.Allocator.Temp);
+                        valid &= AudioRenderer.Render(scratch);
+                    }
                 }
                 if (homeFrame>=0 && f==homeFrame+60) break;
             }
-            if (mix!=null)
-            {
-                mix.Dispose();
-                HushBook();
-                recordingBook=false;
-                AudioRenderer.Stop();
-            }
-            valid &= homeFrame>=0;
-            if (seed==13 && homeFrame>=0)
-            {
-                nextNotice=true;
-                yield return end;
-                for (int i=0;i<4;i++) NextBlock();
-                yield return end;
-                valid &= !Game.Injured(Game.Party[0]) && SealQuest();
-            }
+            valid &= homeFrame>=220 && acted>0 && Game.Mission==mission && Game.Formation==formation;
+            trackAction=false;
+        }
+        if (mix!=null)
+        {
+            mix.Dispose();
+            HushBook();
+            recordingBook=false;
+            AudioRenderer.Stop();
         }
         Time.captureFramerate=0;
         SetCampaign(original);
         if (!valid) { Debug.LogError("FAIL guild expedition"); Application.Quit(1); yield break; }
-        Debug.Log("PASS quest board, departure, battle, journal, return, defeat and injury");
+        Debug.Log($"PASS three postings, formation, abilities, combat, journal and return. Frames {movieFrame}");
         yield return null;
     }
 

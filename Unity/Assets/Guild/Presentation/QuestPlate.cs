@@ -8,6 +8,8 @@ public sealed partial class GuildBoard
     void ReleaseQuest()
     {
         if (questPlate) Destroy(questPlate);
+        if (skillCompass) Destroy(skillCompass);
+        foreach (var plate in skillPlates) if (plate) Destroy(plate);
     }
 
     // Printed once on transparent vellum. The image belongs to the posting,

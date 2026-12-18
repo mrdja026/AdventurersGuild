@@ -6,7 +6,7 @@ sealed partial class FigureMotion
 {
     // The same two-bone solve as the training yard, sampled directly from the
     // simulated turn. The blade reaches the opponent at 55% of a turn.
-    internal void Duel(Role role,float clock,float step,float running,float strike,float recoil,float fallen)
+    internal void Duel(Role role,float clock,float step,float running,float strike,float recoil,float fallen,bool brace,bool aid)
     {
         bool archer = role==Role.Ranger;
         bool spell = role==Role.Wizard || role==Role.Cleric;
@@ -19,8 +19,12 @@ sealed partial class FigureMotion
         float gait = Cos(2*PI*step/Stride)*running;
         float advance = spell || archer ? cast*.04f : lunge*.21f-.08f*windup;
         float crouch = .075f+.024f*sway+.073f*lunge+.12f*recoil+.032f*gait*gait;
-        var shift = new Vector3(.034f*gait, -Lerp(crouch,.52f,fallen),advance-.065f*recoil);
-        float lean = Lerp(8+3*sway+8*running-17*windup+14*lunge-23*recoil,44,fallen);
+        float help=aid ? Smooth(.06f,.48f,strike)*(1-Smooth(.58f,.9f,strike)) : 0;
+        float defend=brace ? Smooth(.06f,.4f,strike)*(1-Smooth(.72f,1,strike)) : 0;
+        if (brace || aid) lunge=windup=cast=0;
+        crouch+=.34f*help+.09f*defend;
+        var shift = new Vector3(.034f*gait, -Lerp(crouch,.52f,fallen),advance-.065f*recoil+.13f*help);
+        float lean = Lerp(8+3*sway+8*running+29*help+9*defend-17*windup+14*lunge-23*recoil,44,fallen);
         float twist = side*(4*sway+8*gait+(archer ? 28+cast*21 : 16*windup-24*lunge));
         var spine = Quaternion.Euler(lean,twist,3*gait);
         var middle = pelvis.origin+shift+spine*(chest.origin-pelvis.origin);
@@ -45,8 +49,8 @@ sealed partial class FigureMotion
         Foot(legR,-1);
 
         axe?.Show(false);
-        shield.gear?.Show(fallen<.75f);
-        sword.gear?.Show(fallen<.75f);
+        shield.gear?.Show(fallen<.75f && help<.24f);
+        sword.gear?.Show(fallen<.75f && help<.24f);
         Vector3 a,b;
         Quaternion left=Quaternion.identity,right=Quaternion.identity;
         if (spell)
@@ -81,6 +85,13 @@ sealed partial class FigureMotion
                 .72f-.84f*windup+.51f*lunge);
             left=Quaternion.FromToRotation(blade,aim);
             right=Quaternion.Euler(4,side*13,0);
+        }
+        a=Vector3.Lerp(a,new Vector3(.22f*side,.59f,.97f),help);
+        b=Vector3.Lerp(b,new Vector3(-.22f*side,.65f,.87f),help);
+        if (!spell)
+        {
+            b=Vector3.Lerp(b,new Vector3(-.18f*side,1.27f,.66f),defend);
+            a=Vector3.Lerp(a,new Vector3(.31f*side,1.15f,.55f),defend);
         }
         a=Vector3.Lerp(a,new Vector3(.38f*side,.36f,.52f),fallen);
         b=Vector3.Lerp(b,new Vector3(-.36f*side,.21f,.69f),fallen);

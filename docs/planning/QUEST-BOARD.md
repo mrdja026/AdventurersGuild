@@ -1,6 +1,6 @@
 # The Riverside quest board
 
-**First playable expedition · G54–G58.** The Quest build implements one repeatable posting, The Silent Watch. The further story, rescue and cinematic score remain planned.
+**Playable expedition · G54–G67.** The Hex build offers three variants of The Silent Watch. The further story, rescue and cinematic score remain planned.
 
 ## What the owner chose
 
@@ -12,17 +12,17 @@
 
 Morale bonuses and relevant fatigue penalties appear in the d20 breakdown. Private determination shapes effort. The battle view has camera controls, a read-only journal and a way back to the guild. It has no command bar, target selection, retreat button or reaction prompts.
 
-## What ships in the first playtest
+## What ships in the hex playtest
 
-The watch pays the guild to recover a lantern from a clearing held by human mercenaries. An individual notice keeps its random group through reopening and reload. Each subsequent posting, including a retry, draws a fresh group. The board estimates risk from numbers and healers. At the next dawn the party takes its current scores and fatigue into battle. The heroes at home continue their schedules.
+The watch pays the guild to recover a lantern from a clearing held by human mercenaries. An individual notice keeps its random group through reopening and reload. Each subsequent posting, including a retry, draws a fresh group. The board lists the danger, terrain, enemy classes and levels. At the next dawn the party takes its current scores and fatigue into battle. The heroes at home continue their schedules.
 
-Each side uses the same class equipment, six ability scores, armor, hit points, initiative and combat rules. The mercenaries draw from starting profiles. A party can have repeated classes. The generator favors four opponents with smaller and larger companies possible. It samples groups to approach the power of the starting guild party, with no hidden stat scaling. The result can still be uneven.
+Each side uses the same class equipment, six ability scores, armor, hit points, initiative and combat rules. The mercenaries draw from starting profiles. A party can have repeated classes. Broken Wall fields three opponents, Split Patrol four and Crossfire five. One mercenary starts at level 2. The others start at level 1.
 
-The player can switch between the battlefield, the guild and the battle journal. The journal shows initiative in turn order, current hit points and completed rolls. On an attack a natural 1 misses and a natural 20 rolls double damage dice. A tie meets armor. Fighters can shield an injured ally. Clerics heal. Rogues exploit wounded opponents, frost can hinder the next attack and a wounded Barbarian can gain advantage. Morale and relevant Body or Mind penalties appear in the arithmetic. The camera and dice effects only observe the shared guild clock.
+The player can switch between the battlefield, the guild and the battle journal. The journal shows initiative in turn order, current hit points and completed rolls. On an attack a natural 1 misses and a natural 20 rolls double damage dice. A tie meets armor. Formation shapes the opening. Heroes find their own paths, use cover, budget powers and attempt rescues. Morale and relevant Body or Mind penalties appear in the arithmetic. The camera and dice effects only observe the shared guild clock.
 
 Victory secures the watch’s lantern and pays the shared treasury once. Defeat or withdrawal leaves the lantern in the clearing and requires four recovery blocks at home. The current trial treats these as forced rest. No equipment changes hands. Meaningful attempts grant attribute progress even after a loss. The next posting remembers the lineup and policies. The journal shows the latest trip and the ledger keeps earlier receipts.
 
-**Provisional tuning.** See the [class kits](../../Unity/Assets/Guild/Simulation/Prototype.cs) and [trip constants](../../Unity/Assets/Guild/Simulation/Expedition.cs) in the same Prototype fixture. The current reward is 95 copper. The board uses a nine-block estimate. Travel takes a block outbound, each turn takes 1.25 simulated seconds and the return rounds up to the next full block after the homeward walk. The default retreat triggers at one standing ally. Charisma supplies the trial morale bonus while a majority is standing. Victory and defeat both add strain. Campaign balance and the save format remain provisional.
+**Provisional tuning.** See the [class kits](../../Unity/Assets/Guild/Simulation/Prototype.cs) and [trip constants](../../Unity/Assets/Guild/Simulation/Expedition.cs) in the same Prototype fixture. Rewards are 95, 145 and 195 copper. The board estimates 15, 18 and 19 blocks away respectively. Travel takes a block outbound, each turn takes 1.55 simulated seconds and the return rounds up to the next full block after the homeward walk. The default retreat triggers at one standing ally after rescue windows close. Charisma supplies the trial morale bonus while a majority is standing. Victory and defeat both add strain. Campaign balance and the save format remain provisional.
 
 ## A first campaign to try
 
@@ -88,7 +88,7 @@ The [week simulation](../../Unity/Assets/Guild/Simulation/GuildWeek.cs) drives t
 
 ## Still open
 
-See the [hex combat study](HEX-ENCOUNTERS.md) for the owner’s opening difficulty target, level-based repertoire and rescue decisions, the current build’s measured outcomes and three proposals for autonomous movement.
+See the [hex combat study](HEX-ENCOUNTERS.md) for the owner’s opening difficulty target, level-based repertoire and rescue decisions, the current build’s measured outcomes and the three playable setups.
 
 - **Pace.** Tune trip length, camera pacing and fast-forward readability. Smaller guild parties and simultaneous parties remain open.
 - **Combat.** Tune the current kits, attack timing, morale, fatigue and resource limits.

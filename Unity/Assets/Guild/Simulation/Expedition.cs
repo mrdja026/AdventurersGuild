@@ -8,7 +8,7 @@ namespace Guild.Simulation
     public static partial class Prototype
     {
         // G54 playtest. The board quotes an estimate, never the outcome of unseen dice.
-        public const int QuestReward = 95, QuestBlocks = 9, TurnMs = 1250;
+        public const int QuestReward = 95, QuestBlocks = 15, TurnMs = 1550, LegacyTurnMs = 1250;
         public const int QuestGain = 6, QuestStrain = 5, RoadMs = BlockMs;
         public const int RecoveryDay = 4;
     }
@@ -19,13 +19,23 @@ namespace Guild.Simulation
         bool projectedTrip;
         string[] party;
         Hero[] snapshot;
-        IReadOnlyList<Hero> opponents;
+        readonly IReadOnlyList<Hero>[] opponents=new IReadOnlyList<Hero>[3];
+        readonly Dictionary<string, int> earnedXp=new Dictionary<string,int>();
+        public bool LegacyTrip { get; private set; }
+        public Posting Mission { get; private set; }
+        public Formation Formation { get; private set; }
+        public int QuestXp(string id) => earnedXp.TryGetValue(id,out var xp) ? xp : 0;
+        public int Bounty(Posting mission) => Prototype.RewardFor(mission);
+        public int Estimate(Posting mission) => Prototype.ExpectedBlocks(mission);
+        public IReadOnlyList<Hero> Company(Posting mission) =>
+            opponents[(int)mission] ??= Array.AsReadOnly(Battle.Mercenaries(noticeSeed,mission));
         readonly Dictionary<string, Priority> policies = new Dictionary<string, Priority>();
         readonly Dictionary<string, int> healBy = new Dictionary<string, int>();
         readonly Dictionary<string, int> growth = new Dictionary<string, int>();
 
         public IReadOnlyList<string> Party { get; private set; }
-        public IReadOnlyList<Hero> Mercenaries => opponents ??= Array.AsReadOnly(Battle.Mercenaries(noticeSeed));
+        public IReadOnlyList<Hero> Mercenaries => LegacyTrip && Phase!=TripPhase.Home ?
+            Array.AsReadOnly(Battle.Mercenaries(noticeSeed)) : Company(Mission);
         public Stance PartyStance { get; private set; }
         public Retreat PartyRetreat { get; private set; } = Retreat.LastStanding;
         public Priority Policy(string id) => policies.TryGetValue(id, out var p) ? p : Priority.Class;
@@ -43,13 +53,14 @@ namespace Guild.Simulation
         public bool Travelling(string id) => OnQuest && Array.IndexOf(party,id)>=0;
         int SinceDawn => (Block-departure)*Prototype.BlockMs + ElapsedMs;
         int CombatMs => SinceDawn - Prototype.RoadMs;
-        int Duration => Encounter.Turns.Count*Prototype.TurnMs;
+        int ActionMs => LegacyTrip ? Prototype.LegacyTurnMs : Prototype.TurnMs;
+        int Duration => Encounter.Turns.Count*ActionMs;
         public TripPhase Phase => TripNumber==0 ? TripPhase.Ready :
             Block<departure ? TripPhase.Pending : Block>=arrival ? TripPhase.Home :
             projectedTrip || CombatMs<0 ? TripPhase.Outbound : CombatMs<Duration ? TripPhase.Fighting : TripPhase.Returning;
         public int TurnIndex => projectedTrip ? -1 : !OnQuest ? Encounter?.Turns.Count ?? -1 :
-            CombatMs<0 ? -1 : Math.Min(Encounter.Turns.Count, CombatMs/Prototype.TurnMs);
-        public float TurnProgress => Phase==TripPhase.Fighting ? (CombatMs%Prototype.TurnMs)/(float)Prototype.TurnMs : 0;
+            CombatMs<0 ? -1 : Math.Min(Encounter.Turns.Count, CombatMs/ActionMs);
+        public float TurnProgress => Phase==TripPhase.Fighting ? (CombatMs%ActionMs)/(float)ActionMs : 0;
         public int CompletedTurns => Math.Max(0,TurnIndex) + (TurnProgress>=.55f ? 1 : 0);
         public float JourneyProgress => Phase==TripPhase.Outbound ? SinceDawn/(float)Prototype.RoadMs :
             Phase==TripPhase.Returning ? (CombatMs-Duration)/(float)((arrival-departure)*Prototype.BlockMs-Prototype.RoadMs-Duration) : 0;
@@ -73,13 +84,19 @@ namespace Guild.Simulation
             return "";
         }
 
-        public bool Dispatch(string[] ids,Priority[] priorities,Stance stance,Retreat retreat)
+        public bool Dispatch(string[] ids,Priority[] priorities,Stance stance,Retreat retreat,
+            Posting mission=Posting.BrokenWall,Formation formation=Formation.ProtectCasters)
         {
             if (DispatchIssue(ids)!="" || priorities==null || priorities.Length!=ActiveSlots ||
+                !Enum.IsDefined(typeof(Posting),mission) || !Enum.IsDefined(typeof(Formation),formation) ||
                 !Enum.IsDefined(typeof(Stance),stance) || !Enum.IsDefined(typeof(Retreat),retreat) ||
                 Array.Exists(priorities,p=>!Enum.IsDefined(typeof(Priority),p))) return false;
             SetLineup((string[])ids.Clone());
             for (int i=0;i<party.Length;i++) policies[party[i]]=priorities[i];
+            LegacyTrip=false;
+            Mission=mission;
+            Formation=formation;
+            earnedXp.Clear();
             PartyStance=stance;
             PartyRetreat=retreat;
             TripNumber++;
@@ -103,14 +120,16 @@ namespace Guild.Simulation
                 var h=ScheduleFor(id).Hero;
                 var scores=new int[6];
                 for (int i=0;i<scores.Length;i++) scores[i]=h[(Ability)i].Score;
-                return new Hero(id,h.Name,h.Role,scores) { Fatigue=h.Fatigue };
+                return new Hero(id,h.Name,h.Role,scores) { Fatigue=h.Fatigue, Level=h.Level, Charges=h.Charges };
             });
             ResolveJourney();
         }
 
         void ResolveJourney()
         {
-            Encounter=Battle.Resolve(snapshot, Array.ConvertAll(party,Policy), PartyStance, PartyRetreat, expeditionSeed);
+            var orders=Array.ConvertAll(party,Policy);
+            Encounter=LegacyTrip ? Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed) :
+                Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed,Mission,Formation);
             // Finish the walk home on a shift boundary. Settlement precedes the new shifts.
             arrival=departure+(2*Prototype.RoadMs+Duration+Prototype.BlockMs-1)/Prototype.BlockMs;
         }
@@ -118,7 +137,7 @@ namespace Guild.Simulation
         void ReturnHome()
         {
             if (projectedTrip) return;
-            QuestIncome=Encounter.Victory ? Prototype.QuestReward : 0;
+            QuestIncome=Encounter.Victory ? Bounty(Mission) : 0;
             Copper+=QuestIncome;
             ledger.Add(new Entry(Block,null,Activity.Expedition,false,QuestIncome,0,0,0,0));
             for (int i=0;i<party.Length;i++)
@@ -127,9 +146,16 @@ namespace Guild.Simulation
                 var hero=ScheduleFor(id).Hero;
                 if (!Encounter.Victory) healBy[id]=arrival+Prototype.RecoveryDay;
                 hero.Fatigue=new Fatigue(hero.Fatigue.Body+Prototype.QuestStrain,hero.Fatigue.Mind+Prototype.QuestStrain);
+                if (!LegacyTrip)
+                {
+                    hero.Charges=Encounter.Charges(i,Encounter.Turns.Count);
+                    int award=Prototype.ExperienceFor(Mission,Encounter.Victory);
+                    hero.GainExperience(award);
+                    earnedXp[id]=award;
+                }
                 // A meaningful attempt earns development once even on a loss.
                 foreach (var turn in Encounter.Turns)
-                    if (turn.Actor==i)
+                    if (turn.Actor==i && !turn.MovementOnly)
                     {
                         var stat=hero[turn.Ability];
                         int before=stat.Score;
@@ -141,7 +167,7 @@ namespace Guild.Simulation
                     }
             }
             noticeSeed=unchecked(expeditionSeed*1664525+1013904223);
-            opponents=null;
+            Array.Clear(opponents,0,opponents.Length);
         }
 
         // A forecast must not leak a future defeat via recovery blocks or roll
@@ -151,6 +177,9 @@ namespace Guild.Simulation
         {
             copy.SetLineup((string[])party.Clone());
             copy.TripNumber=TripNumber;
+            copy.LegacyTrip=LegacyTrip;
+            copy.Formation=Formation;
+            copy.Mission=Mission;
             copy.PartyStance=PartyStance;
             copy.PartyRetreat=PartyRetreat;
             copy.departure=departure;
@@ -160,7 +189,7 @@ namespace Guild.Simulation
             if (Phase==TripPhase.Pending || Phase==TripPhase.Outbound || Phase==TripPhase.Fighting)
             {
                 copy.projectedTrip=true;
-                copy.arrival=Math.Max(Block+1,departure+Prototype.QuestBlocks);
+                copy.arrival=Math.Max(Block+1,departure+Estimate(Mission));
             }
             else copy.Encounter=Encounter;
             foreach (var p in policies) copy.policies.Add(p.Key,p.Value);

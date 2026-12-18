@@ -15,7 +15,7 @@ static partial class Checks
             CoinDisplay, HireTiming, DailyWork, LockedWages, FullWeek,
             NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity,
             Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison,
-            BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes
+            BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes, FormationContinuity, CampResources
         })
         {
             try { test(); }

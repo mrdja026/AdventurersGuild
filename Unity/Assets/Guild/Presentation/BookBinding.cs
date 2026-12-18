@@ -76,7 +76,7 @@ public sealed partial class GuildBoard
         }
         else if (Editing)
         {
-            Text(475,7,510,33,chapter==Chapter.Quests ? "Time held    ·    Leave Quests to resume" :
+            Text(475,7,510,33,chapter==Chapter.Quests || chapter==Chapter.Skills ? "Time held    ·    Leave quest planning to resume" :
                 chapter==Chapter.Market ? "Time held    ·    Return to Week to finish your order" :
                 OrderDraftPending ? "Time held    ·    Leaving discards unsealed edits" :
                 "Time held    ·    Leave Week to resume",15,Gold,true,TextAnchor.MiddleCenter);
