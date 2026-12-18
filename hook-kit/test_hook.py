@@ -27,8 +27,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert command==cfg["SubagentStop"][0]["hooks"][0]["command"]
     script=command if os.name=="nt" else shlex.split(command)
     cli=py+[str(root/"tools/post_compact.py")]
-    (root/"Game_Decisions.json").write_bytes((src.parent/"Game_Decisions.json").read_bytes())
-    assert call(cli+["--check"])["count"]==13
+    register = (src.parent/"Game_Decisions.json").read_bytes()
+    (root/"Game_Decisions.json").write_bytes(register)
+    assert call(cli+["--check"])["count"] == len(json.loads(register)["decisions"])
     e=dict(cwd=str(root),hook_event_name="PostCompact",trigger="manual",session_id="abc",turn_id="T1")
     def run(**changes):
         return call(script,json.dumps(dict(e,**changes)).encode())
