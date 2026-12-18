@@ -23,18 +23,20 @@ public sealed partial class GuildBoard
     public void ShowCourtyard(bool show)
     {
         InCourtyard = show;
-        SetPage(0);
-        dragging = credits = recruiting = false;
+        dragging = credits = false;
+        bookSlot = Game.Block % GuildWeek.BlocksPerWeek;
+        Go(Chapter.Roster);
     }
 
     void OpenRecruitment()
     {
         ShowCourtyard(false);
-        recruiting = true;
+        Go(Chapter.Recruit);
     }
 
     void LateUpdate()
     {
+        TickPortrait();
         if (MenuCaptured) return;
         float preview = Mathf.Min(stepPreview, FrameSeconds);
         stepPreview -= preview;
@@ -57,7 +59,8 @@ public sealed partial class GuildBoard
         if (keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             if (credits) credits = false;
-            else if (pickerSlot >= 0) pickerSlot = -1;
+            else if (!InCourtyard && chapter == Chapter.Market) Go(marketReturn);
+            else if (!InCourtyard && chapter == Chapter.Week && OrderDraftPending) CancelOrder();
             else if (!InCourtyard) ShowCourtyard(true);
             else following = false;
             return;
@@ -68,7 +71,14 @@ public sealed partial class GuildBoard
             ShowCourtyard(!InCourtyard);
             return;
         }
-        if (!InCourtyard) return;
+        if (!InCourtyard)
+        {
+            if (keys == null) return;
+            if (keys.enterKey.wasPressedThisFrame && chapter == Chapter.Week) SealOrder();
+            for (int i = 0; i < Game.Heroes.Count; i++)
+                if (keys[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) PickMember(i);
+            return;
+        }
         if (Game.Speed > 0) lastSpeed = Game.Speed;
         Vector2 pan = Vector2.zero;
         if (keys != null)
@@ -82,7 +92,7 @@ public sealed partial class GuildBoard
             for (int i=0;i<Game.Heroes.Count;i++)
                 if (keys[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)
                 {
-                    SelectHero(i);
+                    PickMember(i);
                     following=true;
                     viewSize=4;
                 }
@@ -120,7 +130,15 @@ public sealed partial class GuildBoard
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
                     int index = hovered;
-                    if (index >= 0 && index < Game.Heroes.Count) SelectHero(index);
+                    if (index >= 0 && index < Game.Heroes.Count)
+                    {
+                        PickMember(index);
+                        if (mouse.clickCount.ReadValue() >= 2)
+                        {
+                            ShowCourtyard(false);
+                            Go(Chapter.Heroes);
+                        }
+                    }
                     else if (index >= Game.Heroes.Count && index < Game.Heroes.Count + Game.Recruiters)
                     {
                         recruiter = Prototype.RecruiterNames[index - Game.Heroes.Count];
@@ -143,7 +161,7 @@ public sealed partial class GuildBoard
     {
         float w = Screen.width / HudScale, h = Screen.height / HudScale;
         return (new Rect(16, 16, 410, 55), new Rect(w - 583, 16, 567, 55),
-            new Rect(16, h - 106, 308, 90), new Rect(w - 310, h - 76, 294, 60),
+            new Rect(16, h - 106, 308, 90), new Rect(w - 342, h - 76, 326, 60),
             new Rect(w / 2 - 210, h - 51, 420, 35));
     }
 
@@ -239,12 +257,23 @@ public sealed partial class GuildBoard
         Text(hero.x+16,hero.y+33,191,25,detail,detail.Length>23 ? 12 : 15,Gold);
         if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
             following = !following;
+        if (GUI.Button(new Rect(hero.x+8, hero.y+6, 194, 47), GUIContent.none, GUIStyle.none))
+        {
+            ShowCourtyard(false);
+            Go(Chapter.Heroes);
+        }
+        Diamond(hero.x+193,hero.y+21,6,Gold);
         Frame(actions);
-        if (HudButton(new Rect(actions.x + 9, actions.y + 9, 133, 42), "Weekly plan")) ShowCourtyard(false);
+        if (HudButton(new Rect(actions.x + 9, actions.y + 9, 108, 42), "Guild book")) ShowCourtyard(false);
+        if (HudButton(new Rect(actions.x + 121, actions.y + 9, 61, 42), "Map"))
+        {
+            ShowCourtyard(false);
+            Go(Chapter.Map);
+        }
         bool ready = Game.Shortlist.Count > 0 && Game.HiredId == null;
         string label = ready ? "View shortlist" : Game.HiredId != null ? "Scout report" :
             Game.Scout != null ? $"Scout · {Remaining()}" : "Recruit";
-        if (HudButton(new Rect(actions.x + 146, actions.y + 9, 139, 42), label, ready)) OpenRecruitment();
+        if (HudButton(new Rect(actions.x + 186, actions.y + 9, 131, 42), label, ready)) OpenRecruitment();
 
         Fill(hints, Umber);
         Text(hints.x + 10, hints.y, 348, hints.height, $"1–{Game.Heroes.Count} Follow    WASD Pan    Wheel Zoom    Home Reset", 13, Linen);

@@ -12,13 +12,13 @@ public sealed partial class GuildBoard
     float stepPreview;
     float TravelRate => watch ? 1f / WatchDivisor : Game.Speed;
     float FrameSeconds => Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
-    float MotionDelta => Game.Speed == 0 ? 0 : FrameSeconds * TravelRate;
+    float MotionDelta => Game.Speed == 0 || Editing ? 0 : FrameSeconds * TravelRate;
     private string summary, comparison;
     private (int copper, int progress, int skills, string hire, int wages, int drills, int hireSkill)? previous, openingWeek;
 
     private void Update()
     {
-        if (MenuInput() || Game.Speed == 0) return;
+        if (MenuInput() || Editing || Game.Speed == 0) return;
         // Carry fractional milliseconds so high refresh rates don't lose time.
         fractionMs += FrameSeconds * 1000.0 / (watch ? WatchDivisor : 1);
         int ms = (int)fractionMs;
@@ -29,7 +29,7 @@ public sealed partial class GuildBoard
             return;
         }
         // Stop at the report when watching the trip. Leave the arrival block editable.
-        if (!Game.Camping && recruiting && Game.BlocksUntilReturn > 0 &&
+        if (!Game.Camping && !InCourtyard && chapter == Chapter.Recruit && Game.BlocksUntilReturn > 0 &&
             Game.ElapsedMs + (long)ms * Game.Speed >= Game.BlocksUntilReturn * Prototype.BlockMs)
         {
             while (Game.BlocksUntilReturn > 0) NextBlock();
@@ -57,8 +57,7 @@ public sealed partial class GuildBoard
     public bool SendScout(string recruiterName)
     {
         if (!Game.SendScout(recruiterName)) return false;
-        pickerSlot = -1;
-        recruiting = true;
+        Go(Chapter.Recruit);
         Autosave();
         return true;
     }
@@ -67,7 +66,9 @@ public sealed partial class GuildBoard
     {
         if (!Game.Hire(candidateId)) return false;
         ChangeSpeed(0);
-        SelectHero(Game.Heroes.Count - 1);
+        PickMember(Game.Heroes.Count - 1);
+        bookSlot = Game.Block % GuildWeek.BlocksPerWeek;
+        Go(Chapter.Heroes);
         Autosave();
         history = Vector2.zero;
         return true;
@@ -112,7 +113,9 @@ public sealed partial class GuildBoard
         Autosave();
         watch = false;
         stepPreview = 0;
-        SelectHero(0);
+        PickMember(0);
+        bookSlot = 0;
+        Go(Chapter.Roster);
         recruiter = null;
         history = Vector2.zero;
         fractionMs = 0;

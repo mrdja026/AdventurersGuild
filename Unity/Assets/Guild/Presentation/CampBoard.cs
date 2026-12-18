@@ -6,32 +6,32 @@ public sealed partial class GuildBoard
     void OrdersPage()
     {
         int week=Game.Block/28;
-        PaperPage(new Rect(292,92,808,548));
-        ScriptTitle(310,102,540,44,"Riverside orders",29);
-        if (Button(new Rect(909,110,170,34),"Weekly plan",true)) SetPage(0);
-        Text(312,152,765,26,"Daily openings shared by all four blocks. Earlier shifts first, then specialists.",16,Fern);
-        Fill(new Rect(311,188,770,32),Pine);
-        Text(324,188,360,32,$"WEEK {week+1}      /      SPONSOR                   PAY",14,Gold,true);
-        for (int d=0;d<7;d++) Text(651+d*61,188,60,32,Days[d],14,Paper,true,TextAnchor.MiddleCenter);
-        int y=220;
+        ScriptTitle(75,131,970,38,$"Riverside openings    ·    Week {week+1}",26);
+        MenuLabel(68,169,984,24,"Daily openings cover all four blocks. Earlier shifts take priority, then specialists. Choose a job to see details.",15,Fern);
+        Fill(new Rect(68,201,984,31),Malachite);
+        Text(83,201,202,31,"WORK",14,Paper,true);
+        Text(290,201,118,31,"SPONSOR",14,Paper,true);
+        Text(408,201,73,31,"PAY",14,Paper,true,TextAnchor.MiddleRight);
+        for (int d=0;d<7;d++) Text(511+d*77,201,77,31,Days[d],14,Paper,true,TextAnchor.MiddleCenter);
+        int y=233;
         foreach (var job in Prototype.Works)
         {
-            if ((y-220)%56==0) Fill(new Rect(311,y,770,28),Rest);
-            Text(324,y,145,28,Prototype.Label(job),15,Ink,true);
-            Text(473,y,100,28,Prototype.Sponsor(job),15,Fern);
-            Text(562,y,76,28,Coins.Format(Prototype.Pay(job)),15,Ink,true,TextAnchor.MiddleRight);
+            if (Hit(new Rect(68,y,984,25),y%2==0 ? Wash : OrderPaper(Activity.Idle))) BrowseSubject(job);
+            Text(83,y,202,25,Prototype.Label(job),15,Ink,true);
+            Text(290,y,118,25,Prototype.Sponsor(job),15,Fern);
+            Text(408,y,73,25,Coins.Format(Prototype.Pay(job)),15,Ink,true,TextAnchor.MiddleRight);
             for (int d=0;d<7;d++)
             {
                 int n=Prototype.Openings(job,week*7+d);
-                if (d==Game.Block/4%7) Fill(new Rect(651+d*61,y,60,28),Gold);
-                Text(651+d*61,y,60,28,n==0 ? "—" : n.ToString(),15,Ink,n>0,TextAnchor.MiddleCenter);
+                if (d==Game.Block/4%7) Fill(new Rect(511+d*77,y,77,25),Gold);
+                Text(511+d*77,y,77,25,n==0 ? "—" : n.ToString(),15,Ink,n>0,TextAnchor.MiddleCenter);
             }
-            y+=28;
+            y+=25;
         }
-        Rule(313,564,765);
-        Text(318,574,757,24,"Next week   /   Scroll copying moves from " +
+        Rule(68,539,984);
+        Text(72,549,763,33,"Next week   /   Scroll copying moves from " +
             (week%2==0 ? "Thursday to Friday. The barge is late." : "Friday back to Thursday."),16,Ink,true);
-        Text(318,600,757,22,"Select a shift in the weekly plan to check priority or set a fallback.",15,Fern);
+        if (BookButton(new Rect(853,548,199,35),"Riverside map",true)) Go(Chapter.Map);
     }
 
     void StartCamp()
@@ -90,45 +90,8 @@ public sealed partial class GuildBoard
         MenuLabel(608,332,379,26,$"{Count(unavailable,"unavailable job")}    ·    {Count(forced,"forced rest")}",15,Sepia);
         MenuLabel(608,366,379,28,nights==0 ? "Everyone rested at camp." : $"{nights} worked or trained through the night.",16,Ink);
         if (LedgerButton(414,"Return",true)) ResumeGame();
-        if (LedgerButton(468,"Review weekly plan")) { ResumeGame(); ShowCourtyard(false); }
+        if (LedgerButton(468,"Review daily roster")) { ResumeGame(); ShowCourtyard(false); }
         if (saveFailed) MenuLabel(608,520,379,24,"Save failed. Retry from Menu.",14,Oxblood);
-    }
-
-    // Cache only until a boundary, edit or roster change. Forecast the next
-    // editable occurrence of each slot, including the next week after a late edit.
-    GuildWeek forecastSource;
-    int forecastStart, forecastHero, forecastCount, forecastPicker;
-    readonly Shift[] projected = new Shift[GuildWeek.BlocksPerWeek];
-    readonly Fatigue[] beforeShift = new Fatigue[GuildWeek.BlocksPerWeek];
-    readonly Shift[] options = new Shift[(int)Activity.Purchase + 1];
-    readonly int[] dates = new int[GuildWeek.BlocksPerWeek];
-
-    void Forecast(Hero hero)
-    {
-        int start = Game.Block + (Game.ElapsedMs>0 ? 1 : 0);
-        if (forecastSource == Game && forecastStart == start && forecastHero == selected &&
-            forecastCount == Game.Heroes.Count && forecastPicker == pickerSlot) return;
-        forecastSource = Game;
-        forecastStart = start;
-        forecastHero = selected;
-        forecastCount = Game.Heroes.Count;
-        forecastPicker = pickerSlot;
-        var trial = Game.Forecast();
-        if (trial.ElapsedMs>0) trial.Step();
-        for (int i=0;i<GuildWeek.BlocksPerWeek;i++)
-        {
-            int slot=trial.Block%GuildWeek.BlocksPerWeek;
-            dates[slot]=trial.Block;
-            beforeShift[slot]=trial.Heroes[selected].Fatigue;
-            projected[slot]=trial.CurrentShift(hero.Id);
-            if (slot==pickerSlot)
-            {
-                foreach (var task in Prototype.Works) options[(int)task]=trial.PreviewChoice(hero.Id,task);
-                foreach (var task in Prototype.Trainings) options[(int)task]=trial.PreviewChoice(hero.Id,task);
-                options[0]=trial.PreviewChoice(hero.Id,Activity.Idle);
-            }
-            trial.Step();
-        }
     }
 
     static string Outcome(Shift s, int slot)

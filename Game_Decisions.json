@@ -31,6 +31,9 @@
     "ledger": "/root/ledger — illustrated menus and settings",
     "upkeep": "/root/upkeep — payroll and operating costs",
     "village": "/root/village — settlement research",
+    "book_orders": "/root/book_orders — assignment and company pages",
+    "effigy": "/root/effigy — animated hero folio",
+    "cartographer": "/root/cartographer — illustrated Riverside map",
     "recovery": "/root/recovery — fatigue and camp research",
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
@@ -859,39 +862,51 @@
     {
       "id": "G39",
       "topic": "Planning and training",
-      "decision": "Review the weekly assignment workflow with dedicated work and training pages.",
+      "decision": "Give Training and Work dedicated pages and review the assignment and fallback together before sealing a weekly order.",
       "rationale": "Keep capacity, recovery and fallback decisions legible.",
-      "status": "proposed",
+      "status": "implemented",
       "proposed_by": [
         "lead",
         "orders_review"
       ],
-      "decided_by": [],
-      "implemented_by": [],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "book_orders",
+        "lead"
+      ],
       "resolve_with": "user",
       "evidence": [
         "/root/orders_review agent_id 01a289c9-b39e-7852-8c32-da5ac6052af4",
         "Owner requested an interface review and suggestions. No production UI change approved.",
-        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead.",
+        "Owner chose the combined implementation in G42 following the design review. See the guild book milestone in docs/planning/SCRATCHPAD.md."
       ]
     },
     {
       "id": "G40",
       "topic": "Guild book art direction",
-      "decision": "Compare a bound ledger with chapter tabs, a full-width roster and a place-first map.",
+      "decision": "Use a bound ledger with chapter tabs, a full-width daily roster and an illustrated Riverside map.",
       "rationale": "Reduce clutter and tie the interface to the guildhall.",
-      "status": "proposed",
+      "status": "implemented",
       "proposed_by": [
         "lead",
         "folio"
       ],
-      "decided_by": [],
-      "implemented_by": [],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "book_orders"
+      ],
       "resolve_with": "user",
       "evidence": [
         "/root/folio agent_id 01a289c9-cc13-7ed2-98bb-adbe6c2ef056",
         "Owner requested an interface review and suggestions. No production UI change approved.",
-        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead.",
+        "Owner chose the combined implementation in G42 following the design review. See the guild book milestone in docs/planning/SCRATCHPAD.md."
       ]
     },
     {
@@ -899,18 +914,53 @@
       "topic": "Character and atlas pages",
       "decision": "Show standing miniatures and connect local places to relevant activities.",
       "rationale": "Give characters and employers a recognizable place in the planner.",
-      "status": "proposed",
+      "status": "implemented",
       "proposed_by": [
         "lead",
         "atlas"
       ],
-      "decided_by": [],
-      "implemented_by": [],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "effigy",
+        "cartographer",
+        "lead"
+      ],
       "resolve_with": "user",
       "evidence": [
         "/root/atlas agent_id 01a289c9-dee6-7f43-8e98-b66375bdda6e",
         "Owner requested an interface review and suggestions. No production UI change approved.",
-        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead.",
+        "Owner chose the combined implementation in G42 following the design review. See the guild book milestone in docs/planning/SCRATCHPAD.md."
+      ]
+    },
+    {
+      "id": "G42",
+      "topic": "Combined guild book",
+      "decision": "Open the daily roster by default. Offer direct character and Riverside entrances. Use an ornate tabletop character folio with animated standing and training poses.",
+      "rationale": "Give the guild master a company overview and quick paths into individual assignments and local offers.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "book_orders",
+        "effigy",
+        "cartographer"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner chose all three entrances with B as default and requested the ornate character folio and animated poses.",
+        "/root/book_orders agent_id 01a289d2-fac5-7a90-a2d2-08e83081cc97",
+        "/root/effigy agent_id 01a289d4-5a58-7970-bfa5-08aabf3bf4eb",
+        "/root/cartographer agent_id 01a289d4-7d2d-71f1-8410-52053d295362",
+        "Book Windows player verified at 960×600 and 1280×760, including all signature poses and the week editor. See docs/planning/SCRATCHPAD.md."
       ]
     }
   ]

@@ -5,10 +5,18 @@ public sealed partial class GuildBoard
 {
     // Original two-colour frontispiece. All marks are drawn once, on a
     // transparent plate, so the parchment fibres show through the illustration.
-    sealed class GuildEngraving
+    sealed partial class GuildEngraving
     {
-        const int W=828, H=536;
-        readonly Color32[] pixels = new Color32[W*H];
+        readonly int W,H;
+        readonly Color32[] pixels;
+
+        // Each unit on the engraved plate covers two pixels in either direction.
+        public GuildEngraving(int width=828,int height=536)
+        {
+            W=width;
+            H=height;
+            pixels=new Color32[W*H];
+        }
         readonly System.Random rng=new System.Random(1863);
         readonly Color32 pen=new Color32(66,48,30,250);
         readonly Color32 ochre=new Color32(157,91,40,225);
@@ -23,7 +31,7 @@ public sealed partial class GuildBoard
         {
             var plate=new GuildEngraving();
             plate.Sketch();
-            return LedgerTexture("Riverside guildhall",W,H,plate.pixels);
+            return LedgerTexture("Riverside guildhall",plate.W,plate.H,plate.pixels);
         }
 
         void Stroke(float x,float y,float a,float b,Color32 color,float radius=.65f)

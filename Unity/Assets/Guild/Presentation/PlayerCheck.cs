@@ -56,29 +56,119 @@ public sealed partial class GuildBoard
         if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFilm") >= 0)
             yield return Film();
 
-        // Exercise the actual evening, fallback picker and camp controls.
         ShowCourtyard(false);
-        OpenPicker(0);
-        choosingFallback=true;
-        ChooseActivity(Activity.Shields);
-        ChooseActivity(Activity.Clinic);
-        Forecast(Game.Heroes[0]);
-        if (projected[0].Actual!=Activity.Shields || projected[0].TakenBy!="Iva")
+        if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFolio")>=0)
+            yield return FilmBook();
+        if (chapter!=Chapter.Roster) { Debug.LogError("FAIL default roster"); Application.Quit(1); yield break; }
+        if (capture) ScreenCapture.CaptureScreenshot("Roster.png");
+        yield return null;
+        Go(Chapter.Heroes);
+        for (int i=0;i<Game.Heroes.Count;i++)
         {
-            Debug.LogError("FAIL fallback forecast");
+            PickMember(i);
+            showDrill=false;
+            yield return null;
+            if (capture) ScreenCapture.CaptureScreenshot($"Hero{i}.png");
+            yield return null;
+            showDrill=true;
+            yield return null;
+            Vector3 firstHand=PortraitHand;
+            float displacement=0, sampleUntil=Time.realtimeSinceStartup+.32f;
+            do
+            {
+                yield return null;
+                displacement=Mathf.Max(displacement,Vector3.Distance(firstHand,PortraitHand));
+            } while (Time.realtimeSinceStartup<sampleUntil);
+            if (firstHand==Vector3.zero || displacement<.001f ||
+                Game.Block!=0 || Game.ElapsedMs!=0 || Game.Ledger.Count!=0 || !CanPick(i))
+            {
+                Debug.LogError($"FAIL portrait {i} {firstHand} {PortraitHand}");
+                Application.Quit(1);
+                yield break;
+            }
+            if (capture) ScreenCapture.CaptureScreenshot($"Drill{i}.png");
+            yield return null;
+        }
+        PickMember(2);
+        foreach (var subject in Prototype.Trainings)
+        {
+            BrowseSubject(subject);
+            yield return null;
+            if (portrait==null || portrait.Pose!=subject || portrait.Id!=Game.Heroes[selected].Id)
+            {
+                Debug.LogError($"FAIL subject preview {subject}");
+                Application.Quit(1);
+                yield break;
+            }
+            if (capture) ScreenCapture.CaptureScreenshot($"Practice{subject}.png");
+            yield return null;
+        }
+        BeginOrder(2,2,Activity.Lockpicking);
+        ChangeSpeed(5);
+        yield return null;
+        OpenMarket(Activity.Lockpicking);
+        yield return null;
+        Go(marketReturn);
+        if (!OrderDraftPending || !Editing || Game.Speed!=5 || Game.ElapsedMs!=0 || selected!=2 ||
+            bookSlot!=2 || draftTask!=Activity.Lockpicking || marketSubject!=Activity.Lockpicking)
+        {
+            Debug.LogError("FAIL market detour or clock hold");
             Application.Quit(1);
             yield break;
         }
+        ChangeSpeed(0);
+        CancelOrder();
+        OpenAtlas(Activity.Freight);
+        if (capture) ScreenCapture.CaptureScreenshot("Riverside.png");
+        yield return null;
         if (capture)
         {
-            OpenPicker(0);
-            ScreenCapture.CaptureScreenshot("Fallback.png");
+            OpenAtlas(Activity.Clinic);
+            ScreenCapture.CaptureScreenshot("Green.png");
             yield return null;
-            SetPage(3);
-            ScreenCapture.CaptureScreenshot("Orders.png");
-            yield return null;
-            SetPage(0);
         }
+        PickMember(0);
+        bookSlot=0;
+        BrowseSubject(Activity.Clinic);
+        if (capture) ScreenCapture.CaptureScreenshot("Work.png");
+        yield return null;
+        BeginOrder(0,0,Activity.Clinic);
+        DraftFallback(Activity.Shields);
+        ForecastOrders();
+        if (projected[0].Actual!=Activity.Shields || projected[0].TakenBy!="Iva" ||
+            projected[1].Efficiency!=75 || Game.Plan(Prototype.FighterId,0)!=Activity.Timber ||
+            Game.Fallback(Prototype.FighterId,0)!=Activity.Idle)
+        {
+            Debug.LogError("FAIL fallback forecast or early write");
+            Application.Quit(1);
+            yield break;
+        }
+        if (capture) ScreenCapture.CaptureScreenshot("Fallback.png");
+        yield return null;
+        CancelOrder();
+        if (OrderDraftPending || draftTask!=Activity.Timber || draftFallback!=Activity.Idle)
+        {
+            Debug.LogError("FAIL cancel order");
+            Application.Quit(1);
+            yield break;
+        }
+        BeginOrder(0,0,Activity.Clinic);
+        DraftFallback(Activity.Shields);
+        if (!SealOrder() || !UndoOrder() || Game.Plan(Prototype.FighterId,0)!=Activity.Timber ||
+            Game.Fallback(Prototype.FighterId,0)!=Activity.Idle)
+        {
+            Debug.LogError("FAIL seal and undo");
+            Application.Quit(1);
+            yield break;
+        }
+        BeginOrder(0,0,Activity.Clinic);
+        DraftFallback(Activity.Shields);
+        SealOrder();
+        Go(Chapter.Orders);
+        if (capture) ScreenCapture.CaptureScreenshot("Orders.png");
+        yield return null;
+        Go(Chapter.Roster);
+        Debug.Log("PASS guild book, portrait poses, shop detour, forecast, cancel, seal and undo");
         NextBlock();
         NextBlock();
         if (Game.Heroes[0].Fatigue.Body!=10) { Debug.LogError("FAIL fallback load"); Application.Quit(1); yield break; }
@@ -87,14 +177,14 @@ public sealed partial class GuildBoard
             ScreenCapture.CaptureScreenshot("Strain.png");
             yield return null;
         }
-        OpenPicker(2);
-        ChooseActivity(Activity.Shields);
-        SelectHero(1);
-        OpenPicker(2);
-        ChooseActivity(Activity.Restoration);
-        OpenPicker(3);
-        ChooseActivity(Activity.Warding);
-        SelectHero(0);
+        BeginOrder(selected,2,Activity.Shields);
+        SealOrder();
+        PickMember(1);
+        BeginOrder(selected,2,Activity.Restoration);
+        SealOrder();
+        BeginOrder(selected,3,Activity.Warding);
+        SealOrder();
+        PickMember(0);
         TurnTo(Leaf.Camp);
         if (capture) ScreenCapture.CaptureScreenshot("EndDay.png");
         yield return null;
@@ -141,6 +231,24 @@ public sealed partial class GuildBoard
         }
         Debug.Log("PASS fallback, camp poses, day close and morning report");
         ResumeGame();
+        SetCampaign(new GuildWeek());
+        ShowCourtyard(false);
+        ChangeSpeed(1);
+        Game.Advance(100);
+        BeginOrder(0,0,Activity.Shields);
+        ForecastOrders();
+        if (OrderDate(0)!=28 || !SealOrder() || Game.Current(Prototype.FighterId)!=Activity.Timber)
+        {
+            Debug.LogError("FAIL locked current shift");
+            Application.Quit(1);
+            yield break;
+        }
+        BeginOrder(0,1,Activity.Timber);
+        ForecastOrders();
+        if (SealOrder() || OrderConflict!=0) { Debug.LogError("FAIL paid shift limit"); Application.Quit(1); yield break; }
+        CancelOrder();
+        Go(Chapter.Roster);
+        if (Game.Speed!=1 || Editing) { Debug.LogError("FAIL resume"); Application.Quit(1); yield break; }
         SetCampaign(new GuildWeek());
         if (!EveryAssignment())
         {
@@ -237,32 +345,30 @@ public sealed partial class GuildBoard
         ShowCourtyard(false);
         for (int i=2;i<6;i++)
         {
-            SelectHero(i);
+            PickMember(i);
             var h=Game.Heroes[i];
             int slot=27;
             var original=Game.Plan(h.Id,slot);
-            OpenPicker(slot);
-            ChooseActivity(Activity.Endurance);
+            BeginOrder(selected,slot,Activity.Endurance);
+            SealOrder();
             if (Game.Plan(h.Id,slot)!=Activity.Endurance)
             {
                 Debug.LogError("FAIL planner "+h.Name);
                 Application.Quit(1);
                 yield break;
             }
-            OpenPicker(slot);
-            ChooseActivity(original);
+            BeginOrder(selected,slot,original);
+            SealOrder();
         }
-        SelectHero(2);
+        PickMember(2);
         if (capture)
         {
             ScreenCapture.CaptureScreenshot("Planner.png");
             yield return null;
-            showSkills=true;
-            OpenPicker(1);
+            BeginOrder(selected,1,Activity.Lockpicking);
             ScreenCapture.CaptureScreenshot("Picker.png");
             yield return null;
-            ChooseActivity(Activity.Lockpicking);
-            showSkills=false;
+            SealOrder();
         }
         if (!SaveCampaign() || !Game.BuyTool(Game.Heroes[selected].Id, Activity.Endurance) || !SaveCampaign() ||
             !LoadCampaign() || !Game.Heroes[2].Equipped(Activity.Endurance))
@@ -271,14 +377,17 @@ public sealed partial class GuildBoard
             Application.Quit(1);
             yield break;
         }
-        SelectHero(2);
+        PickMember(2);
         ShowCourtyard(false);
-        SetPage(2);
+        OpenMarket(Activity.Endurance);
         if (capture) ScreenCapture.CaptureScreenshot("Market.png");
         yield return null;
         for (int b=0;b<5;b++) NextBlock();
-        SetPage(1);
+        Go(Chapter.Ledger);
         if (capture) ScreenCapture.CaptureScreenshot("Treasury.png");
+        yield return null;
+        journal=true;
+        if (capture) ScreenCapture.CaptureScreenshot("Journal.png");
         yield return null;
         ChangeSpeed(5);
         OpenPause();
@@ -316,7 +425,7 @@ public sealed partial class GuildBoard
             yield return null;
             if (capture && i == 0)
             {
-                recruiting = true;
+                Go(Chapter.Recruit);
                 ScreenCapture.CaptureScreenshot("Dispatch.png");
                 yield return null;
             }
@@ -359,16 +468,21 @@ public sealed partial class GuildBoard
             yield return null;
             if (!Hire(offer.Id) || Game.Copper != beforeHire - offer.Cost) break;
             int slot = Game.Block;
-            OpenPicker(slot);
-            ChooseActivity(Activity.Timber);
-            OpenPicker(slot+1);
-            ChooseActivity(Activity.Shields);
-            OpenPicker(slot+2);
-            ChooseActivity(Activity.Shields);
+            BeginOrder(selected,slot,Activity.Timber);
+            SealOrder();
+            BeginOrder(selected,slot+1,Activity.Shields);
+            SealOrder();
+            BeginOrder(selected,slot+2,Activity.Shields);
+            SealOrder();
             NextBlock();
             NextBlock();
             NextBlock();
-            if (capture && i == 1) ScreenCapture.CaptureScreenshot("Hire.png");
+            Go(Chapter.Heroes);
+            yield return null;
+            if (capture) ScreenCapture.CaptureScreenshot($"Hire{i}.png");
+            yield return null;
+            Go(Chapter.Roster);
+            if (capture) ScreenCapture.CaptureScreenshot($"JoinedRoster{i}.png");
             yield return null;
             var recruit = Game.Heroes[selected];
             ShowCourtyard(true);
@@ -384,6 +498,8 @@ public sealed partial class GuildBoard
                 Game.Plan(Prototype.FighterId, slot) != originalSlot) break;
             Debug.Log($"Player check {recruit.Name} earned {recruit.Earned}, shields {recruit.Skill}");
             FinishWeek();
+            Go(Chapter.Ledger);
+            journal=true;
             if (capture && i == 1) ScreenCapture.CaptureScreenshot("Comparison.png");
             yield return null;
             Restart();
@@ -451,6 +567,39 @@ public sealed partial class GuildBoard
         return true;
     }
 
+    // Optional uncut folio walkthrough from the same cameras and controls as play.
+    IEnumerator FilmBook()
+    {
+        const int fps=24;
+        Time.captureFramerate=fps;
+        var end=new WaitForEndOfFrame();
+        var directory=System.IO.Path.Combine(Application.dataPath,"BookTour");
+        System.IO.Directory.CreateDirectory(directory);
+        for (int frame=0;frame<fps*24;frame++)
+        {
+            if (frame==2*fps) Go(Chapter.Heroes);
+            if (frame>=2*fps && frame<20*fps)
+            {
+                int tick=frame-2*fps;
+                PickMember(tick/(fps*3));
+                showDrill=tick%(fps*3)>=fps;
+            }
+            if (frame==20*fps) OpenAtlas(Activity.Freight);
+            if (frame==22*fps)
+            {
+                BeginOrder(0,0,Activity.Clinic);
+                DraftFallback(Activity.Shields);
+            }
+            yield return end;
+            var shot=ScreenCapture.CaptureScreenshotAsTexture();
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,$"frame{frame:D4}.jpg"),shot.EncodeToJPG(95));
+            Destroy(shot);
+        }
+        Time.captureFramerate=0;
+        ShowCourtyard(false);
+        yield return null;
+    }
+
     IEnumerator Film()
     {
         const int fps = 24;
@@ -470,21 +619,21 @@ public sealed partial class GuildBoard
         Watch();
         following = true;
         viewSize = 2.86f;
-        SelectHero(5);
+        PickMember(5);
         for (int frame=0;frame<fps*24;frame++)
         {
-            if (frame==fps*2) SelectHero(4);
-            if (frame==fps*4) SelectHero(0);
-            if (frame==fps*6) SelectHero(3);
-            if (frame==fps*8) SelectHero(1);
-            if (frame==fps*10) SelectHero(2);
+            if (frame==fps*2) PickMember(4);
+            if (frame==fps*4) PickMember(0);
+            if (frame==fps*6) PickMember(3);
+            if (frame==fps*8) PickMember(1);
+            if (frame==fps*10) PickMember(2);
             if (frame==fps*12) { following=false; focus=Vector3.up; viewSize=8.6f; }
-            if (frame==fps*14) { following=true; viewSize=2.86f; SelectHero(5); }
-            if (frame==fps*16) SelectHero(2);
-            if (frame==fps*18) SelectHero(1);
-            if (frame==fps*19+12) SelectHero(4);
-            if (frame==fps*21) SelectHero(0);
-            if (frame==fps*22+12) SelectHero(3);
+            if (frame==fps*14) { following=true; viewSize=2.86f; PickMember(5); }
+            if (frame==fps*16) PickMember(2);
+            if (frame==fps*18) PickMember(1);
+            if (frame==fps*19+12) PickMember(4);
+            if (frame==fps*21) PickMember(0);
+            if (frame==fps*22+12) PickMember(3);
             yield return end;
             var shot = ScreenCapture.CaptureScreenshotAsTexture();
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,$"frame{frame:D4}.jpg"), shot.EncodeToJPG(95));

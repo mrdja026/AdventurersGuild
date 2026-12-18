@@ -251,6 +251,10 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 
 ## 11. The player’s controls
 
+**Implemented interface trial (G39–G42).** The guild book opens on the company’s daily roster. The courtyard also links directly to a standing adventurer and to Riverside. The linked pages share the selected adventurer and weekly block. Hero sheets display scores, modifiers, progress, fatigue and class specialties. A preview stage poses the same rigged miniatures as the courtyard. Practising in the folio has no effect on rewards.
+
+Work and Training feed a weekly draft. Time holds in Week and during a visit to a merchant from Week. Sealing writes the assignment and its fallback together. The repeat date, competing shifts, availability and projected fatigue are visible before committing. The map indexes existing employers and tools. Its geography remains illustrative. The [player guide](../README.md) lists the controls. The broader views below describe later possibilities.
+
 **Proposed interface.** Keep the world visible while the player makes routine decisions. Show the weekday, time, speed, gold and a count of unresolved choices. Selecting a person in the world or the roster opens the same profile. The player can always get back to the weekly plan.
 
 | View | What it shows | What the player can do |

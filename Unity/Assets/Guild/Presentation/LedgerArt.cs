@@ -44,6 +44,8 @@ public sealed partial class GuildBoard
         }
         impression=LedgerTexture("Stamp",d,d,pixels);
         woodcut=GuildEngraving.Draw();
+        tooling=GuildEngraving.Corner();
+        chapterMarks=GuildEngraving.Bookmarks();
         headingFont=Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},42);
     }
 
@@ -57,6 +59,8 @@ public sealed partial class GuildBoard
 
     void ReleaseLedgerArt()
     {
+        if (tooling) Destroy(tooling);
+        if (chapterMarks) Destroy(chapterMarks);
         if (woodcut) Destroy(woodcut);
         if (impression) Destroy(impression);
         if (parchment) Destroy(parchment);

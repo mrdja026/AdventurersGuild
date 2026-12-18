@@ -9,80 +9,61 @@ public sealed partial class GuildBoard
     {
         if (Game.Shortlist.Count != 0)
         {
-            Text(293, 97, 600, 32, $"{Prototype.Destination}   /   {Game.Scout}’s report", 24, Paper, true);
-            Text(865, 99, 235, 28, $"{Coins.Format(Game.AvailableCopper)} to spend", 18, Gold, true, TextAnchor.MiddleRight);
-            string note = Game.HiredId == null
-                ? "One opening. The hiring budget reserves tonight’s bills and the new member’s wage and board."
-                : "Signing complete. These are the original reports. Choose a name on the roster for current scores.";
-            Text(294, 133, 805, 26, note, 17, Sage);
-            for (int i = 0; i < Game.Shortlist.Count; i++)
-                CandidateCard(292 + i * 412, Game.Shortlist[i]);
+            for (int i=0;i<Game.Shortlist.Count;i++) CandidateCard(68+i*531,Game.Shortlist[i]);
             return;
         }
-
-        PaperPage(new Rect(292, 92, 808, 356));
-        Text(316, 111, 500, 32, "Recruitment", 24, Ink, true);
-        Text(790, 111, 286, 32, "ONE OPENING   /   FIGHTER", 15, Fern, true, TextAnchor.MiddleRight);
-        Fill(new Rect(316, 157, 760, 2), Rest);
+        BookHeading(68,"THE RIVERSIDE CHAPTER","Letters of introduction");
+        if (Event.current.type==EventType.Repaint) GUI.DrawTexture(new Rect(89,206,410,265),woodcut);
+        Rule(94,495,399);
+        WaxSeal(294,495,32);
+        MenuLabel(68,539,453,35,"One opening    ·    Fighter",18,Sepia);
+        BookHeading(599,Prototype.Destination+"    /    "+Prototype.TripBlocks+" BLOCKS","Recruitment");
         if (Game.Scout == null)
         {
-            Text(316, 180, 380, 25, "1    CHOOSE A RECRUITER", 15, Fern, true);
-            for (int i = 0; i < Prototype.RecruiterNames.Count; i++)
+            MenuLabel(606,236,439,75,"Select a scout to visit the inn and bring back two reports. You decide who joins.",18,Ink,true);
+            for (int i=0;i<Prototype.RecruiterNames.Count;i++)
             {
-                string name = Prototype.RecruiterNames[i];
-                if (Button(new Rect(316 + i * 180, 220, 168, 47), name, recruiter == name))
-                    recruiter = name;
+                string name=Prototype.RecruiterNames[i];
+                if (BookButton(new Rect(599+i*231,324,222,45),name,recruiter==name)) recruiter=name;
             }
-            Text(710, 180, 358, 25, "2    SCOUTING DESTINATION", 15, Fern, true);
-            Text(710, 227, 358, 30, $"{Prototype.Destination}   /   {Prototype.TripBlocks} blocks", 20, Ink, true);
-            Text(316, 290, 760, 26, "Either scout can visit the settlement and bring back two reports. You decide who joins.", 17, Fern);
-            if (recruiter == null)
-            {
-                Fill(new Rect(316, 343, 760, 52), Rest);
-                Text(316, 343, 760, 52, "Select a recruiter to send", 17, Fern, true, TextAnchor.MiddleCenter);
-            }
-            else if (Button(new Rect(316, 343, 760, 52), $"Send {recruiter} to {Prototype.Destination}", true))
+            Rule(599,398,453);
+            MenuLabel(605,418,441,72,$"Hiring budget   {Coins.Format(Game.AvailableCopper)}\nTonight’s bills and the recruit’s board are reserved.",16,Sepia,true);
+            if (recruiter!=null && BookButton(new Rect(599,533,453,46),$"Send {recruiter} to {Prototype.Destination}",true))
                 SendScout(recruiter);
             return;
         }
-
-        bool waiting = Game.BlocksUntilReturn > Prototype.TripBlocks;
-        int arrival = Game.Block + Game.BlocksUntilReturn;
-        string status = waiting ? $"{Game.Scout} departs next block" : $"{Game.Scout} is scouting in {Prototype.Destination}";
-        Text(316, 184, 520, 34, status, 22, Ink, true);
-        Text(832, 184, 244, 34, $"{Remaining()} until return", 17, Fern, true, TextAnchor.MiddleRight);
-        float progress = (Prototype.TripBlocks - Game.BlocksUntilReturn + (float)Game.ElapsedMs / Prototype.BlockMs)
-            / Prototype.TripBlocks;
-        Fill(new Rect(316, 247, 760, 12), Rest);
-        Fill(new Rect(316, 247, 760 * Mathf.Clamp01(progress), 12), Fern);
-        Text(316, 284, 760, 30,
-            $"Reports due   /   Week {arrival / 28 + 1}   {Days[arrival / 4 % 7]} {Times[arrival % 4]}", 18, Ink, true);
-        Text(316, 340, 760, 26, Game.Speed == 0
-            ? "Paused. Use Next block or choose a speed to continue."
-            : "Stay here to pause on return, or open the weekly plan to keep time running.", 17, Fern);
+        int arrival=Game.Block+Game.BlocksUntilReturn;
+        string status=Game.BlocksUntilReturn>Prototype.TripBlocks ? $"{Game.Scout} departs next block" : $"{Game.Scout} is scouting in {Prototype.Destination}";
+        MenuLabel(599,255,453,41,status,20,Ink);
+        MenuLabel(599,301,453,31,Remaining()+" until return",17,Fern);
+        float progress=(Prototype.TripBlocks-Game.BlocksUntilReturn+(float)Game.ElapsedMs/Prototype.BlockMs)/Prototype.TripBlocks;
+        Fill(new Rect(608,356,433,9),Sage);
+        Fill(new Rect(608,356,433*Mathf.Clamp01(progress),9),Malachite);
+        MenuLabel(599,393,453,35,$"Reports due   /   Week {arrival/28+1}   {Days[arrival/4%7]} {Times[arrival%4]}",17,Ink);
+        MenuLabel(617,461,417,70,Game.Speed==0 ? "Use Next block or choose a speed to continue." :
+            "Stay here to pause on return.",16,Fern,true);
     }
 
     void CandidateCard(int x, Candidate candidate)
     {
-        PaperPage(new Rect(x, 173, 396, 467));
-        Fill(new Rect(x, 173, 396, 67), Pine);
-        Text(x + 20, 185, 202, 40, $"{candidate.Name}   /   {candidate.Role}", 22, Paper, true);
-        Text(x + 225, 185, 151, 40, $"{Coins.Format(candidate.Cost)}", 21, Gold, true, TextAnchor.MiddleRight);
-        for (int i = 0; i < 6; i++)
+        BookHeading(x,$"{Game.Scout}’s report    /    {candidate.Role}    /    {Coins.Format(candidate.Cost)}",candidate.Name);
+        for (int i=0;i<6;i++)
         {
-            var ability = (Ability)i;
-            int left = x + 18 + 60 * i;
-            Text(left, 255, 60, 20, ability.ToString().Substring(0, 3).ToUpperInvariant(), 14, Fern, true, TextAnchor.MiddleCenter);
-            Text(left, 276, 60, 29, candidate[ability].ToString(), 21, Ink, true, TextAnchor.MiddleCenter);
+            var ability=(Ability)i;
+            int left=x+75*i;
+            MenuLabel(left,209,75,20,Prototype.StatLabel(ability),14,Fern);
+            ScriptTitle(left,229,75,30,candidate[ability].ToString(),21);
         }
-        Fill(new Rect(x + 20, 318, 356, 2), Rest);
-        Text(x + 20, 333, 356, 20, "ESTIMATED POTENTIAL", 14, Fern, true);
-        Text(x + 20, 354, 356, 26, candidate.Estimate, 18, Ink, true);
-        Text(x + 20, 395, 356, 20, "AMBITION", 14, Fern, true);
-        Text(x + 20, 416, 356, 42, candidate.Ambition, 17, Ink, false, TextAnchor.UpperLeft, true);
-        Text(x + 20, 464, 356, 20, "SCOUT’S NOTES", 14, Fern, true);
-        Text(x + 20, 486, 356, 80, candidate.Observation, 17, Ink, false, TextAnchor.UpperLeft, true);
-        var action = new Rect(x + 20, 575, 356, 46);
+        Rule(x,273,453);
+        Text(x,284,453,21,"ESTIMATED POTENTIAL",13,Oxblood,true);
+        Text(x,306,453,27,candidate.Estimate,17,Ink,true);
+        Text(x,341,453,21,"AMBITION",13,Oxblood,true);
+        Text(x,364,453,45,candidate.Ambition,16,Ink,false,TextAnchor.UpperLeft,true);
+        Text(x,407,453,21,"SCOUT’S NOTES",13,Oxblood,true);
+        Text(x,431,453,71,candidate.Observation,16,Ink,false,TextAnchor.UpperLeft,true);
+        MenuLabel(x,504,453,30,Game.HiredId==null ? $"Hiring budget   {Coins.Format(Game.AvailableCopper)}" :
+            "Original scouting report",15,Sepia);
+        var action=new Rect(x,545,453,40);
         int balance = Game.AvailableCopper - candidate.Cost;
         if (Game.HiredId != null || !Game.CanAfford(candidate))
         {
@@ -91,7 +72,7 @@ public sealed partial class GuildBoard
             Fill(action, signed ? Practice : Rest);
             Text(action.x, action.y, action.width, action.height, result, 17, Ink, true, TextAnchor.MiddleCenter);
         }
-        else if (Button(action, $"Hire {candidate.Name}   /   {Coins.Format(balance)} free", true))
+        else if (BookButton(action, $"Hire {candidate.Name}   /   {Coins.Format(balance)} free", true))
             Hire(candidate.Id);
     }
 }

@@ -1,6 +1,6 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Camp/GuildWeek.exe` with its supporting files in place. The earlier cross-class preview and player remain in `Unity/Builds/Skills`. Earlier builds remain under `Unity/Builds`, including `Motion`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Book/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Camp`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
 
 ### Try the courtyard
 
@@ -26,25 +26,26 @@ Choose **New game** or **Continue**. Click **Watch** and use the number keys to 
 | F, Space | Toggle follow, pause or resume |
 | Tab, Esc | Tab switches views. Esc closes a panel or opens the pause menu in the courtyard |
 
-Select **Weekly plan** for assignments, the ledger, **Finish week** and **Replay plan**. **Recruit** opens scouting. Return to the courtyard during a trip to see the scout on the bridge. **View shortlist** lights up on their return.
+**Guild book** or **Tab** opens today’s roster. Double-click a miniature or click the selected hero’s name in the courtyard to open **Heroes**. **Map** goes straight to Riverside. **Recruit** opens scouting. Return to the courtyard during a trip to see the scout on the bridge. **View shortlist** lights up on their return.
 
 Editable Blender files and generation scripts live in [Art](Art). The player animates jointed FBX parts in C# and uses a shared paint palette and base-color textures. See [Credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt) or choose **Credits** in the courtyard for third-party models, adaptations, ground textures and licenses.
 
 ### Manage the guild
 
-- Select **Weekly plan**, select a hero, then click a block. Every adventurer can try all twelve paid jobs and twelve practice subjects. A hero gets one paid shift per day. All six can earn on the same day. Move a planned shift by assigning rest or training there first. A job in progress still counts.
-- Gold rows identify specialties in the picker. Matching work grants two points toward the relevant attribute instead of one. Other classes get 75% of normal practice skill. Each hero tracks each skill separately. **Skills** shows all twelve.
-- Open **Market** and choose the recipient from the roster. A personal tool costs 12–25 copper and adds one skill point to each completed practice in that subject. Anka sells weighted packs for Endurance. Petar sells fault samples for Investigation. See [Riverside](docs/planning/RIVERSIDE.md).
-- **Treasury** shows available cash, today's bill, last night's costs and personal wages. Ten copper make one silver and ten silver make one gold. Each night everyone earns 1c plus 20% of their own work, rounded up. A meal and a bed each cost 1c per person, gear repairs cost 1c per completed job and guildhall maintenance costs 1c daily. Receipts clear overdue pay and bills before a new hire. Purchases reserve tonight's costs.
+- **Roster** shows the company’s day. Choose a name to see their **Heroes** sheet or a shift to edit it in **Week**. Number keys select a hero. Try **Show drill** for their signature practice or **Follow** to return to the courtyard.
+- **Week** holds time, including detours to the market. Choose Training, Work or Rest. **Seal order** or Enter commits the assignment and fallback together. **Cancel** or Esc drops the draft. **Undo order** restores the last change on the same shift. Switching heroes, blocks or leaving the editor discards unsealed edits. The previous speed resumes on leaving. Changes to a started shift apply next week.
+- **Training** previews all twelve practice animations and the selected hero’s skills. **Work** lists twelve jobs. Red diamonds mark specialties. Matching work grants two points toward the relevant attribute instead of one. Other classes get 75% of normal practice skill. Choose **Change block** and **Review in week** to prepare an order. Replace an existing paid shift with rest or practice before moving it. A job in progress still counts toward the daily limit.
+- **Map** links places to jobs and merchants. Pick a hero before buying. **Market** reserves tonight’s costs. A personal tool costs 12–25 copper and adds one skill point per completed practice in that subject. See [Riverside](docs/planning/RIVERSIDE.md).
+- **Ledger** contains payroll, journal, **Finish week** and **Replay plan**. Choose a red journal entry to revisit its repeating order. The treasury shows available cash, today's bill, last night's costs and personal wages. Ten copper make one silver and ten silver make one gold. Each night everyone earns 1c plus 20% of their own work, rounded up. A meal and a bed each cost 1c per person, gear repairs cost 1c per completed job and guildhall maintenance costs 1c daily. Receipts clear overdue pay and bills before a new hire. Purchases reserve tonight's costs.
 
 ### Try camp and local work
 
-- In **Weekly plan**, open **Riverside orders** for the merchant calendar. A number is the total number of funded shifts for the day. Check the picker for availability. Earlier blocks win, then the matching class, then stable hero ID.
-- Give Milos the same Monday morning clinic shift as Iva. In that block choose **Fallback**, then **Shields**. With Iva taking the opening, Milos practises instead. A fallback belongs to a weekly slot and defaults to Rest. Hover a slot to see the next occurrence. Coral cells warn about changes, fatigue or lost sleep.
-- Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The picker projects pay, typical practice and resulting fatigue.
+- Open **Openings** at the foot of the book for the merchant calendar. A number is the total number of funded shifts for the day. Check **Work** for availability. Earlier blocks win, then the matching class, then stable hero ID.
+- Give Milos the same Monday morning clinic shift as Iva. Under **If full or closed**, choose **Shields** and seal the order. With Iva taking the opening, Milos practises instead. A fallback belongs to a weekly slot and defaults to Rest. Select a slot to see its next occurrence, resulting strain and any warning about lost sleep.
+- Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- The Camp build loads previous version 1 campaigns with fresh meters, default Rest fallbacks and existing orders intact. Saving writes version 2. Older players cannot load that format.
+- The Book build loads previous version 1 campaigns with fresh meters, default Rest fallbacks and existing orders intact. Saving writes version 2. Older players cannot load that format.
 
 ### Try both hires
 
@@ -55,7 +56,7 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 
 ### Save and settings
 
-**Menu** pauses play. Settings cover windowed or borderless display, resolution, shadow quality, UI scale, camera speed and mouse sensitivity. An unconfirmed display change rolls back after 15 seconds. The simulation keeps running in the background at its selected speed while menus are closed.
+**Menu** pauses play. Settings cover windowed or borderless display, resolution, shadow quality, UI scale, camera speed and mouse sensitivity. An unconfirmed display change rolls back after 15 seconds. The simulation keeps running in the background at its selected speed while menus and the weekly editor are closed.
 
 **Save game** writes one local campaign. The game autosaves after plan changes, purchases, scouting, hiring, replay and nightly settlement. Confirming a return to the title or quitting during play saves too. **Continue** loads paused. The prototype uses `AdventurersGuild/campaign.guild` under Unity's persistent data directory, a previous-save backup and a separate display preferences file. Save compatibility and all tuning remain provisional.
 

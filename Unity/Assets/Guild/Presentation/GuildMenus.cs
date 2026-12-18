@@ -24,6 +24,8 @@ public sealed partial class GuildBoard
     void OnDestroy()
     {
         Application.wantsToQuit -= CheckClose;
+        ReleasePortrait();
+        ReleaseAtlas();
         ReleaseLedgerArt();
     }
 

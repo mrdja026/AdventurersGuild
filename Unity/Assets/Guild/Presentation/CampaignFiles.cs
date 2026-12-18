@@ -56,13 +56,13 @@ public sealed partial class GuildBoard
         Game=next;
         ChangeSpeed(0);
         fractionMs=0;
-        watch=following=showSkills=false;
+        watch=following=false;
         previous=openingWeek=null;
         comparison=summary=recruiter=null;
         focus=Vector3.up;
         viewSize=DefaultSize;
         history=Vector2.zero;
-        SelectHero(0);
+        PickMember(0);
         ShowCourtyard(true);
         ReviewWeek();
     }
