@@ -1,6 +1,6 @@
 # The Riverside quest board
 
-**Design after the owner interview · G46–G53.** The Windows player currently has the weekly scheduler, hero folios, Riverside map and a scripted late return. The board, autonomous battles and scored homecomings below are planned. No encounter code, assets, save changes or balance values were added in this milestone.
+**First playable expedition · G54–G58.** The Quest build implements one repeatable posting, The Silent Watch. The further story, rescue and cinematic score remain planned.
 
 ## What the owner chose
 
@@ -84,11 +84,13 @@ Offer **Watch**, **Skip** and **Replay** from the report. Queue the film if the 
 | 3 · The board and live battle | Connect the sealed notice to the party and show full 3D combat with a Watch control. Drive movement, attacks and impact from dated actions. | Join midway, switch to the guild, edit future policies and compare the current trip against an unattended run. Identical decisions, wounds, clock, loot and pay. Animation events never decide a hit. |
 | 4 · Two paths home | Link the finale to victory or defeat, then the rescue. Track home equipment separately from new finds. Show short returns and the scored finale films. | Reload immediately before and after settlement. Skip and replay. Protect original gear, recover each find at most once and keep the rescue available after a loss. |
 
-The current [week simulation](../../Unity/Assets/Guild/Simulation/GuildWeek.cs) has a party capacity and a scripted absence. It needs a saved lineup and a real trip. Use the same simulated clock as the guild. Running unfocused advances play, menus that pause the world still pause it, and closing the game adds no time. Avoid tying combat to camera visibility, real time or animation length.
+The [week simulation](../../Unity/Assets/Guild/Simulation/GuildWeek.cs) drives the trip. Version 3 saves store a seed, policies and the departure snapshot so resumed dice and injuries agree. The clock runs unfocused, pauses in menus and accrues no closed-game progress.
 
 ## Still open
 
-- **Departure and pace.** Try departure at the next block boundary and travel within blocks. Test whether battles are readable at the current accelerated speeds. Smaller parties and simultaneous parties remain open.
-- **Combat.** Decide action timing, health, damage, natural rolls, proficiency, fatigue magnitude, morale sources and retreat consequences. Decide whether automatic reactions ever spend a resource. Every hero decides independently within the policies set at departure.
-- **Recovery.** G09 protects home gear, prevents permanent death and bars the injured from a new trip. Decide how long healing takes, what injured heroes can do at home, what happens after a second loss and how a penniless, fully injured guild can recover.
+See the [hex combat study](HEX-ENCOUNTERS.md) for the owner’s opening difficulty target, level-based repertoire and rescue decisions, the current build’s measured outcomes and three proposals for autonomous movement.
+
+- **Pace.** Tune trip length, camera pacing and fast-forward readability. Smaller guild parties and simultaneous parties remain open.
+- **Combat.** Tune the current kits, attack timing, morale, fatigue and resource limits.
+- **Recovery.** Decide whether a healer can shorten the day of recovery at home and how to handle multiple lost packs in later quests.
 - **Story.** Decide the failure path for the rescue, when films play automatically and how the next chain appears. Keep final rewards, exact timings and save format provisional.

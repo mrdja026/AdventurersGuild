@@ -43,6 +43,7 @@
     "marshal": "/root/marshal — autonomous encounter simulation",
     "stage": "/root/stage — three-dimensional encounter staging",
     "warden": "/root/warden — quest board and party policies",
+    "hex": "/root/hex — autonomous hex encounter design review",
     "recovery": "/root/recovery — fatigue and camp research",
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
@@ -1329,6 +1330,74 @@
       "evidence": [
         "Owner chose B for departure and recovery. A day is four guild blocks.",
         "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
+    },
+    {
+      "id": "G59",
+      "topic": "Hex movement and broader class abilities",
+      "decision": "Plan autonomous hex-based movement and a wider range of skills and spells. Interview the owner before seeking an agent’s alternatives. Preserve observer-only expeditions.",
+      "rationale": "The owner reported two losses on Balanced and wants more character abilities and tabletop positioning.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": ["Owner feedback after playing the first posting. Design request only.", "Review by /root/hex agent_id 01a28a0f-95c3-7eb1-98b6-2c7c20ba90fb. Options remain proposals in docs/planning/HEX-ENCOUNTERS.md."]
+    },
+    {
+      "id": "G60",
+      "topic": "Opening encounter difficulty target",
+      "decision": "Aim for about three wins in four for the rested starting party on Balanced. Clearly mark dangerous postings.",
+      "rationale": "Keep the first job approachable while retaining visible risk.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 1A following two losses. This is a design target, not a guarantee."
+      ]
+    },
+    {
+      "id": "G61",
+      "topic": "Level-based repertoires",
+      "decision": "Give heroes access to their full class skill or spell repertoire as they gain levels. Heroes choose what to use autonomously.",
+      "rationale": "Broaden class options while preserving G53.",
+      "status": "accepted",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 1 free-text answer. No player selection of spells during combat."
+      ]
+    },
+    {
+      "id": "G62",
+      "topic": "Rescuing downed heroes",
+      "decision": "At zero HP, allies can use healing or first aid to rescue the hero before they are out of the fight. No permanent death.",
+      "rationale": "Let teammates prevent an early knockout from deciding the encounter.",
+      "status": "accepted",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview 1A on knockouts. Rescue timing and limits remain open."
       ]
     }
   ]
