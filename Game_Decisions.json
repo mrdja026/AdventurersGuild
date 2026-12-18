@@ -2131,6 +2131,21 @@
         "Training player built with Unity 6000.3.20f1. All 56 checks passed in source and packaged code, plus isolated Windows runs at 960×600 and 1280×760. See SCRATCHPAD, Training progression.",
         "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e, valor 01a28a33-8105-7071-8352-46222a7800e6"
       ]
+    },
+    {
+      "id": "G99",
+      "topic": "Three local Windows build folders",
+      "decision": "Use Unity/Builds/Latest for the everyday combined player, Testing for temporary builds, and Stable for the last known working milestone. Clean up the old feature builds and document the workflow in AGENTS.md.",
+      "rationale": "Maintain one reliable launch path after parallel work and limit storage used by local players.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "The owner adopted Latest, Testing and Stable after reviewing the 21 existing builds and requested cleanup and standing instructions.",
+        "AGENTS.md and README.md describe the workflow. Latest and Stable each match all 185 files of the verified Training milestone. The isolated Testing player passed before promotion. See SCRATCHPAD, Three local builds."
+      ]
     }
   ]
 }

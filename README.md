@@ -1,6 +1,8 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Training/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Playtest01`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch [Latest/GuildWeek.exe](Unity/Builds/Latest/GuildWeek.exe) for everyday play. Keep the supporting files beside it. **Stable** holds the last known working milestone. **Testing** is for temporary builds and can be empty. All three folders are local. If you are starting from a fresh checkout, open the `Unity` folder in Unity 6000.3.20f1, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+
+When work finishes in parallel, build the combined project into **Testing** and verify it before promoting it to **Latest**. See the [build workflow](AGENTS.md#windows-builds-g99).
 
 ### Follow a hero’s development
 
@@ -35,7 +37,7 @@ New campaigns start with class-specific standard arrays and randomized fantasy n
 
 Open **Skills & spells** from the quest board or **Abilities** from a hero sheet. All six classes have a basic attack or cantrip, first aid and five powers unlocked through level 5. A full night of rest at home restores charges. Enemies use the same abilities at the same level. A downed hero can be rescued once per fight.
 
-The [local preview](Unity/Builds/Hex/HexBattles.mp4) shows a complete Broken Wall trip and excerpts from the two harder variants. Hexes show the actual path and cover. Colored spell areas show which cells a power can affect. See [encounter results](docs/planning/HEX-ENCOUNTERS.md) for the measured odds with the starting party.
+The [local preview](Unity/Logs/BuildPreviews/Hex/HexBattles.mp4) shows a complete Broken Wall trip and excerpts from the two harder variants. Hexes show the actual path and cover. Colored spell areas show which cells a power can affect. See [encounter results](docs/planning/HEX-ENCOUNTERS.md) for the measured odds with the starting party.
 
 ### Try the courtyard
 
@@ -69,7 +71,7 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 
 Choose a chapter tab to turn the page. You can switch tabs during a turn. Click the moving sheet to lay it flat. **Settings → Book motion → Reduced** makes chapter changes instant and keeps the written feedback and wax seals.
 
-**Settings → Book & dice** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Builds/Sound/BookSounds.mp4) includes the player’s stereo mix.
+**Settings → Book & dice** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Logs/BuildPreviews/Sound/BookSounds.mp4) includes the player’s stereo mix.
 
 Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look for the draft ribbon, the original task and the projected effect. **Seal order** marks the shift with a wax impression bearing his initial. **Day roster** highlights the changed block and shows a dated receipt. Red conflict messages explain which paid shift would need to change. **Undo order** restores the previous order.
 
