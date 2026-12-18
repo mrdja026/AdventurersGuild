@@ -32,6 +32,9 @@
     "upkeep": "/root/upkeep — payroll and operating costs",
     "village": "/root/village — settlement research",
     "recovery": "/root/recovery — fatigue and camp research",
+    "orders_review": "/root/orders_review — assignment flow review",
+    "folio": "/root/folio — book art direction",
+    "atlas": "/root/atlas — character and map review",
     "demand": "/root/demand — Riverside employment research"
   },
   "decisions": [
@@ -851,6 +854,63 @@
         "/root/demand agent_id 01a289aa-7547-75e2-a62d-a96e0b9e490b",
         "docs/planning/CAMP-AND-WORK.md. Lead checked the calendar, nightly costs and hiring dates in a separate model. No gameplay changes.",
         "Owner approved the provisional trial including animations and visual feedback, selecting 1A, 2A, 3A and 4A."
+      ]
+    },
+    {
+      "id": "G39",
+      "topic": "Planning and training",
+      "decision": "Review the weekly assignment workflow with dedicated work and training pages.",
+      "rationale": "Keep capacity, recovery and fallback decisions legible.",
+      "status": "proposed",
+      "proposed_by": [
+        "lead",
+        "orders_review"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "/root/orders_review agent_id 01a289c9-b39e-7852-8c32-da5ac6052af4",
+        "Owner requested an interface review and suggestions. No production UI change approved.",
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
+      ]
+    },
+    {
+      "id": "G40",
+      "topic": "Guild book art direction",
+      "decision": "Compare a bound ledger with chapter tabs, a full-width roster and a place-first map.",
+      "rationale": "Reduce clutter and tie the interface to the guildhall.",
+      "status": "proposed",
+      "proposed_by": [
+        "lead",
+        "folio"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "/root/folio agent_id 01a289c9-cc13-7ed2-98bb-adbe6c2ef056",
+        "Owner requested an interface review and suggestions. No production UI change approved.",
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
+      ]
+    },
+    {
+      "id": "G41",
+      "topic": "Character and atlas pages",
+      "decision": "Show standing miniatures and connect local places to relevant activities.",
+      "rationale": "Give characters and employers a recognizable place in the planner.",
+      "status": "proposed",
+      "proposed_by": [
+        "lead",
+        "atlas"
+      ],
+      "decided_by": [],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": [
+        "/root/atlas agent_id 01a289c9-dee6-7f43-8e98-b66375bdda6e",
+        "Owner requested an interface review and suggestions. No production UI change approved.",
+        "Read-only review reconciled in docs/planning/Guild-book-review.md on codex/guild-book-study at bfc5ac9. Standalone design example by lead."
       ]
     }
   ]
