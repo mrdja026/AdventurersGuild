@@ -9,7 +9,7 @@ public sealed partial class GuildBoard
     static readonly Color Calfskin = new Color32(75, 36, 27, 255);
     static readonly Color Wash = new Color32(234, 212, 173, 255);
     static readonly Chapter[] BookIndex = { Chapter.Heroes, Chapter.Roster, Chapter.Week,
-        Chapter.Training, Chapter.Work, Chapter.Map, Chapter.Ledger };
+        Chapter.Training, Chapter.Work, Chapter.Map, Chapter.Quests, Chapter.Ledger };
     static readonly string[] ChapterTitles = System.Array.ConvertAll(BookIndex,c=>c.ToString());
     Texture2D tooling, chapterMarks;
     Texture2D cover, sewing, tab, litTab, silk;
@@ -67,9 +67,17 @@ public sealed partial class GuildBoard
         Text(349,7,112,33,Coins.Format(Game.Copper),16,Gold,true,TextAnchor.MiddleCenter);
         Fill(new Rect(154,39,296,2),Pine);
         Fill(new Rect(154,39,296f*Game.ElapsedMs/Prototype.BlockMs,2),Gold);
-        if (Editing)
+        int recovery=chapter==Chapter.Quests ? Game.RecoveryBlocks(Game.Party[0]) : 0;
+        if (recovery>0)
         {
-            Text(475,7,510,33,chapter==Chapter.Market ? "Time held    ·    Return to Week to finish your order" :
+            Text(475,7,305,33,"Time held    ·    Recovery at home",15,Gold,true,TextAnchor.MiddleCenter);
+            if (Button(new Rect(786,8,217,31),$"Advance {recovery} block"+(recovery==1?"":"s"),true))
+                for (int i=0;i<recovery;i++) NextBlock();
+        }
+        else if (Editing)
+        {
+            Text(475,7,510,33,chapter==Chapter.Quests ? "Time held    ·    Leave Quests to resume" :
+                chapter==Chapter.Market ? "Time held    ·    Return to Week to finish your order" :
                 OrderDraftPending ? "Time held    ·    Leaving discards unsealed edits" :
                 "Time held    ·    Leave Week to resume",15,Gold,true,TextAnchor.MiddleCenter);
         }
@@ -87,7 +95,11 @@ public sealed partial class GuildBoard
                 x += 72;
             }
             if (Button(new Rect(798,8,100,31),"Next block")) NextBlock();
-            if (Button(new Rect(903,8,101,31),Game.Camping ? "Dawn" : "End day"))
+            if (chapter==Chapter.Quests && Game.Phase==TripPhase.Pending)
+            {
+                if (Button(new Rect(903,8,101,31),"To dawn",true)) AdvanceToDeparture();
+            }
+            else if (Button(new Rect(903,8,101,31),Game.Camping ? "Dawn" : "End day"))
             {
                 if (Game.Camping) NextBlock(); else TurnTo(Leaf.Camp);
             }
@@ -113,7 +125,7 @@ public sealed partial class GuildBoard
     Rect TabBounds(int i)
     {
         bool active=chapter==BookIndex[i];
-        return new Rect(54+i*145,active ? 47 : 51,141,active ? 48 : 44);
+        return new Rect(54+i*127,active ? 47 : 51,123,active ? 48 : 44);
     }
 
     void DrawTabs()
@@ -125,9 +137,10 @@ public sealed partial class GuildBoard
             bool active=chapter==BookIndex[i];
             var r=TabBounds(i);
             bool hover=r.Contains(Event.current.mousePosition);
-            GUI.DrawTexture(new Rect(r.x,r.y,141,active ? 52 : 36),active ? silk : hover ? litTab : tab);
-            GUI.DrawTextureWithTexCoords(new Rect(r.x+11,r.y+6,24,24),chapterMarks,new Rect(i/7f,0,1f/7,1));
-            var label=new Rect(r.x+38,r.y,94,36);
+            GUI.DrawTexture(new Rect(r.x,r.y,r.width,active ? 52 : 36),active ? silk : hover ? litTab : tab);
+            GUI.DrawTextureWithTexCoords(new Rect(r.x+8,r.y+7,22,22),chapterMarks,new Rect(i/8f,0,1f/8,1));
+            var label=new Rect(r.x+31,r.y,85,36);
+            illuminated.fontSize=BookIndex[i]==Chapter.Training ? 15 : 17;
             illuminated.normal.textColor=Ink;
             string name=ChapterTitles[i];
             GUI.Label(new Rect(label.x,label.y+1,label.width,label.height),name,illuminated);
@@ -369,14 +382,14 @@ public sealed partial class GuildBoard
 
         public static Texture2D Bookmarks()
         {
-            var plate = new GuildEngraving(7*64,64);
+            var plate = new GuildEngraving(8*64,64);
             int index=0;
             void Draw(params float[] p)
             {
                 for (int i=2;i<p.Length;i+=2)
                     plate.Stroke(32*index+p[i-2],p[i-1],32*index+p[i],p[i+1],Gold,.92f);
             }
-            // Shield, banners, almanac, crossed blades, hammer, compass and ledger.
+            // Shield, banners, almanac, crossed blades, hammer, compass, lantern and ledger.
             Draw(16,2,28,7,26,20,16,30,6,20,4,7,16,2,16,29);
             Draw(9,13,23,13,16,20,9,13);
             index++;
@@ -394,6 +407,9 @@ public sealed partial class GuildBoard
             index++;
             Draw(16,1,19,13,31,16,19,19,16,31,13,19,1,16,13,13,16,1);
             Draw(8,11,5,5,11,8); Draw(21,8,27,5,24,11); Draw(24,21,27,27,21,24); Draw(11,24,5,27,8,21);
+            index++;
+            Draw(8,12,16,5,24,12,8,12,10,26,22,26,24,12);
+            Draw(13,7,13,3,19,3,19,7); Draw(7,29,25,29); Draw(16,23,13,20,17,14,19,20,16,23);
             index++;
             Draw(16,9,11,6,2,6,2,24,11,24,16,27,21,24,30,24,30,6,21,6,16,9,16,27);
             for (int i=11;i<23;i+=4) { Draw(6,i,11,i+1); Draw(21,i+1,26,i); }

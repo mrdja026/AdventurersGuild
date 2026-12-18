@@ -53,13 +53,14 @@ public sealed partial class GuildBoard
         int night = Game.Block / 4 % 7 * 4 + 3;
         foreach (var h in Game.Heroes)
         {
+            if (Game.Travelling(h.Id)) continue;
             Activity task = started ? Game.Current(h.Id) : Game.Plan(h.Id, night);
             if (task != Activity.Idle) orders += (orders == "" ? "" : "   ·   ") + h.Name + " / " + Prototype.Label(task);
         }
         string help = started ? "Night orders already underway will finish. Only those resting recover fully." :
             "Finish today's daytime orders and replace tonight's orders with camp. Your weekly plan stays intact.";
         MenuLabel(608,191,379,67,help,16,Sepia,true);
-        MenuLabel(608,264,379,88,orders == "" ? "Everyone can rest tonight." : orders,15,Oxblood,true);
+        MenuLabel(608,264,379,88,orders == "" ? Game.OnQuest ? "The party stays on expedition. Those home can rest." : "Everyone can rest tonight." : orders,15,Oxblood,true);
         if (LedgerButton(359,started ? "Finish the night" : "Go to camp",true)) StartCamp();
         if (LedgerButton(413,"Back")) ResumeGame();
         if (Game.Bills.Count > 0 && LedgerButton(467,"Last morning report")) TurnTo(Leaf.Morning);
@@ -69,17 +70,18 @@ public sealed partial class GuildBoard
     {
         int day = Game.Bills.Count - 1;
         var bill = Game.Bills[day];
-        int work=0, skills=0, gross=0, forced=0, unavailable=0, nights=0;
+        int work=0, skills=0, gross=0, forced=0, unavailable=0, nights=0, travelling=0;
         for (int i=Game.Ledger.Count-1; i>=0; i--)
         {
             var entry=Game.Ledger[i];
             if (entry.Block/4 > day) continue;
             if (entry.Block/4 < day) break;
-            if (entry.Copper>0) { work++; gross+=entry.Copper; }
+            if (entry.Copper>0) { if (entry.Activity!=Activity.Expedition) work++; gross+=entry.Copper; }
             skills+=entry.Skill;
+            if (entry.Block%4==3 && entry.Reason==Change.Expedition) travelling++;
             if (entry.Reason==Change.Overworked) forced++;
             if (entry.Reason==Change.NoOpening) unavailable++;
-            if (entry.Block%4==3 && (entry.Copper>0 || entry.Drills>0)) nights++;
+            if (entry.Block%4==3 && entry.Activity!=Activity.Expedition && (entry.Copper>0 || entry.Drills>0)) nights++;
         }
         Heading("Morning report", $"Week {day/7+1}    ·    {Days[day%7]} accounts");
         string Count(int n,string label) => n+" "+label+(n==1 ? "" : "s");
@@ -88,7 +90,8 @@ public sealed partial class GuildBoard
         MenuLabel(608,279,379,28,$"Operating net    {Coins.Signed(gross-bill.Total)}",17,Oxblood);
         Rule(630,319,335);
         MenuLabel(608,332,379,26,$"{Count(unavailable,"unavailable job")}    ·    {Count(forced,"forced rest")}",15,Sepia);
-        MenuLabel(608,366,379,28,nights==0 ? "Everyone rested at camp." : $"{nights} worked or trained through the night.",16,Ink);
+        MenuLabel(608,366,379,28,travelling>0 ? $"{travelling} on expedition. {nights} worked or trained." :
+            nights==0 ? "Everyone rested at camp." : $"{nights} worked or trained through the night.",16,Ink);
         if (LedgerButton(414,"Return",true)) ResumeGame();
         if (LedgerButton(468,"Review daily roster")) { ResumeGame(); ShowCourtyard(false); }
         if (saveFailed) MenuLabel(608,520,379,24,"Save failed. Retry from Menu.",14,Oxblood);
@@ -97,6 +100,8 @@ public sealed partial class GuildBoard
     static string Outcome(Shift s, int slot)
     {
         string actual = s.Actual==Activity.Idle && slot%4==3 ? "Camp" : Prototype.Label(s.Actual);
+        if (s.Reason==Change.Expedition) return "On expedition";
+        if (s.Reason==Change.Recovery) return "Injury recovery";
         if (s.Reason==Change.Away) return "Away at the gate";
         if (s.Reason==Change.Overworked) return "Overworked · " + actual;
         if (s.Reason==Change.Camp) return "Camp tonight";

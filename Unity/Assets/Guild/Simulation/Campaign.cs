@@ -8,7 +8,7 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 2;
+        const int SaveVersion = 3;
 
         public byte[] Save()
         {
@@ -68,9 +68,11 @@ namespace Guild.Simulation
                 w.Write((int)e.Request);
                 w.Write((int)e.Reason);
                 w.Write(e.Efficiency);
+                if (e.Activity==Activity.Expedition) w.Write((int)e.ExpeditionAbility);
             }
             w.Write(Camping);
             WriteUpkeep(w);
+            WriteTrip(w);
             w.Flush();
             using var hash = SHA256.Create();
             w.Write(hash.ComputeHash(stream.GetBuffer(), 0, (int)stream.Length));
@@ -92,7 +94,7 @@ namespace Guild.Simulation
             using var r = new BinaryReader(stream);
             Check(r.ReadString() == "Riverside");
             int version = r.ReadInt32();
-            Check(version == 1 || version == SaveVersion);
+            Check(version >= 1 && version <= SaveVersion);
             var game = new GuildWeek
             {
                 Block = r.ReadInt32(), ElapsedMs = r.ReadInt32(), Copper = r.ReadInt32(),
@@ -149,7 +151,7 @@ namespace Guild.Simulation
                     var actual = (Activity)r.ReadInt32();
                     var reason = (Change)r.ReadInt32();
                     int efficiency = r.ReadInt32();
-                    Check((Prototype.CanAssign(actual) || actual == Activity.Gate) &&
+                    Check((Prototype.CanAssign(actual) || actual == Activity.Gate || actual == Activity.Expedition) &&
                         Enum.IsDefined(typeof(Change), reason) && efficiency > 0 && efficiency <= 100);
                     schedule.Underway = new Shift(order, actual, reason, efficiency, r.ReadString());
                     int body = r.ReadInt32(), mind = r.ReadInt32();
@@ -185,13 +187,83 @@ namespace Guild.Simulation
                     entry.Reason = (Change)r.ReadInt32();
                     entry.Efficiency = r.ReadInt32();
                 }
+                if (task==Activity.Expedition) entry.ExpeditionAbility=(Ability)r.ReadInt32();
                 game.ledger.Add(entry);
             }
             game.Camping = version >= 2 && r.ReadBoolean();
             Check(!game.Camping || game.Block % 4 == 3);
             game.ReadUpkeep(r);
+            if (version>=3) game.ReadTrip(r,Check);
             Check(stream.Position == size);
             return game; // Resume paused, including when the clock was running at save time.
+        }
+
+        // Store the original party and seed, even in the report. Their stats
+        // at home may have changed since the battle. Reading never pays again.
+        void WriteTrip(BinaryWriter w)
+        {
+            w.Write(noticeSeed);
+            w.Write(TripNumber);
+            if (TripNumber==0) return;
+            w.Write(expeditionSeed);
+            w.Write(departure);
+            w.Write((int)PartyStance);
+            w.Write((int)PartyRetreat);
+            w.Write(QuestIncome);
+            w.Write(MissedShifts);
+            foreach (var h in Heroes)
+            {
+                w.Write((int)Policy(h.Id));
+                w.Write(RecoveryBlocks(h.Id));
+                w.Write(QuestGrowth(h.Id));
+            }
+            foreach (string id in party) w.Write(id);
+            if (snapshot==null) return;
+            foreach (var h in snapshot)
+            {
+                for (int i=0;i<6;i++) w.Write(h[(Ability)i].Score);
+                w.Write(h.Fatigue.Body);
+                w.Write(h.Fatigue.Mind);
+            }
+        }
+
+        void ReadTrip(BinaryReader r,Action<bool> check)
+        {
+            noticeSeed=r.ReadInt32();
+            TripNumber=r.ReadInt32();
+            check(TripNumber>=0);
+            if (TripNumber==0) return;
+            expeditionSeed=r.ReadInt32();
+            departure=r.ReadInt32();
+            check(departure>0 && departure%4==0 && departure<=NextDepartureBlock);
+            PartyStance=(Stance)r.ReadInt32();
+            PartyRetreat=(Retreat)r.ReadInt32();
+            check(Enum.IsDefined(typeof(Stance),PartyStance) && Enum.IsDefined(typeof(Retreat),PartyRetreat));
+            QuestIncome=r.ReadInt32();
+            MissedShifts=r.ReadInt32();
+            foreach (var hero in Heroes)
+            {
+                var p=(Priority)r.ReadInt32();
+                int recovery=r.ReadInt32();
+                check(Enum.IsDefined(typeof(Priority),p) && (uint)recovery<=Prototype.RecoveryDay);
+                policies[hero.Id]=p;
+                if (recovery>0) healBy[hero.Id]=Block+recovery;
+                growth[hero.Id]=r.ReadInt32();
+            }
+            for (int i=0;i<party.Length;i++)
+            {
+                party[i]=r.ReadString();
+                check(schedules.ContainsKey(party[i]) && Array.IndexOf(party,party[i])==i);
+            }
+            if (Block<departure) return;
+            snapshot=Array.ConvertAll(party,id=>
+            {
+                var h=ScheduleFor(id).Hero;
+                var scores=new int[6];
+                for (int i=0;i<6;i++) scores[i]=r.ReadInt32();
+                return new Hero(id,h.Name,h.Role,scores){ Fatigue=new Fatigue(r.ReadInt32(),r.ReadInt32()) };
+            });
+            ResolveJourney();
         }
     }
 

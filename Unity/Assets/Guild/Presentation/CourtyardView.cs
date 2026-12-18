@@ -16,12 +16,14 @@ public sealed partial class GuildBoard
     bool following, dragging, credits;
     int lastSpeed = 1;
     int hovered = -1;
+    bool overNotice;
     string assetCredits;
     Vector2 creditsScroll;
     public bool InCourtyard { get; private set; } = true;
 
     public void ShowCourtyard(bool show)
     {
+        WatchingBattle=false;
         ResetTurn();
         InCourtyard = show;
         dragging = credits = false;
@@ -45,7 +47,15 @@ public sealed partial class GuildBoard
         if (!lens) lens = Camera.main;
         if (!lens || Screen.height == 0 || Screen.width == 0) return;
         hovered = -1;
-        if (Application.isFocused) ReadControls();
+        overNotice=false;
+        var keys=Keyboard.current;
+        bool leaveBattle=WatchingBattle && (!Game.OnQuest || (Application.isFocused && keys!=null &&
+            (keys.escapeKey.wasPressedThisFrame || keys.tabKey.wasPressedThisFrame)));
+        if (leaveBattle) ExitBattle();
+        UpdateBattleView();
+        if (WatchingBattle) return;
+        if (!leaveBattle && Application.isFocused) ReadControls();
+        if (Game.Travelling(Game.Heroes[selected].Id)) following=false;
         if (following) focus = world.Position(selected) + Vector3.up;
         focus.x = Mathf.Clamp(focus.x, -10, 10);
         focus.z = Mathf.Clamp(focus.z, -12, 8);
@@ -116,7 +126,7 @@ public sealed partial class GuildBoard
             var pointer = new Vector2(pixel.x, Screen.height - pixel.y) / HudScale;
             var panels = HudPanels();
             bool overHud = panels.day.Contains(pointer) || panels.clock.Contains(pointer) ||
-                panels.hero.Contains(pointer) || panels.actions.Contains(pointer) || panels.hints.Contains(pointer);
+                panels.hero.Contains(pointer) || panels.actions.Contains(pointer) || panels.hints.Contains(pointer) || QuestDoor(panels.actions).Contains(pointer);
             if (mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)
                 dragging = !overHud;
             if (!mouse.rightButton.isPressed && !mouse.middleButton.isPressed) dragging = false;
@@ -127,9 +137,12 @@ public sealed partial class GuildBoard
                 float scroll = mouse.scroll.ReadValue().y;
                 if (scroll != 0)
                     viewSize = Mathf.Clamp(viewSize * Mathf.Pow(scroll > 0 ? .9f : 1.111111f, MouseSensitivity), 2.8f, 13);
-                hovered = world.Pick(lens.ScreenPointToRay(pixel));
+                var ray=lens.ScreenPointToRay(pixel);
+                hovered = world.Pick(ray);
+                overNotice=hovered<0 && world.PointsAtBoard(ray);
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
+                    if (overNotice) { OpenQuests(); return; }
                     int index = hovered;
                     if (index >= 0 && index < Game.Heroes.Count)
                     {
@@ -190,11 +203,20 @@ public sealed partial class GuildBoard
         return clicked;
     }
 
+    static Rect QuestDoor(Rect actions) => new Rect(actions.x,actions.y-49,actions.width,44);
+
     void CourtyardHud()
     {
         var saved = GUI.matrix;
         GUI.matrix = Matrix4x4.Scale(Vector3.one * HudScale);
         var (day, clock, hero, actions, hints) = HudPanels();
+        if (overNotice && !credits)
+        {
+            var point = lens.WorldToScreenPoint(world.NoticeTop);
+            float left=point.x/HudScale-71, top=(Screen.height-point.y)/HudScale-25;
+            Frame(new Rect(left,top,142,31));
+            Text(left,top,142,31,"Quest board",15,Gold,true,TextAnchor.MiddleCenter);
+        }
         if (hovered >= 0 && !credits)
         {
             var point = lens.WorldToScreenPoint(world.Position(hovered) + Vector3.up * 2.25f);
@@ -252,18 +274,35 @@ public sealed partial class GuildBoard
         var f=member.Fatigue;
         Text(hero.x+16,hero.y+58,282,24,$"Body {f.Body} {Fatigue.Condition(f.Body)}   ·   Mind {f.Mind} {Fatigue.Condition(f.Mind)}",13,
             f.NeedsRest ? Coral : Linen,true);
-        string detail = world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {Coins.Format(member.Earned)}";
+        string detail = Game.Travelling(member.Id) ? "On expedition" : world.Walking(selected) ? $"Walking to {duty.ToLowerInvariant()}" : $"{duty}   /   {Coins.Format(member.Earned)}";
         if (!world.Walking(selected) && (order.Reason!=Change.None || order.Efficiency<100))
             detail=Outcome(order,slot);
         Text(hero.x+16,hero.y+33,191,25,detail,detail.Length>23 ? 12 : 15,Gold);
-        if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), following ? "Following" : "Follow", following))
-            following = !following;
+        if (HudButton(new Rect(hero.x + 208, hero.y + 15, 89, 38), Game.Travelling(member.Id) ? "Watch" : following ? "Following" : "Follow", following))
+        {
+            if (Game.Travelling(member.Id)) WatchBattle();
+            else following = !following;
+        }
         if (GUI.Button(new Rect(hero.x+8, hero.y+6, 194, 47), GUIContent.none, GUIStyle.none))
         {
             ShowCourtyard(false);
             Go(Chapter.Heroes);
         }
         Diamond(hero.x+193,hero.y+21,6,Gold);
+        var door=QuestDoor(actions);
+        Frame(door);
+        string posting=Game.Phase switch
+        {
+            TripPhase.Pending => "Quest board   ·   Leaves at dawn",
+            TripPhase.Home => "Quest board   ·   Return report",
+            TripPhase.Ready => "Quest board   ·   The Silent Watch",
+            _ => "Watch party   ·   "+Game.Phase
+        };
+        if (HudButton(new Rect(door.x+6,door.y+6,door.width-12,32),posting,Game.OnQuest))
+        {
+            OpenQuests();
+            if (Game.OnQuest) WatchBattle();
+        }
         Frame(actions);
         if (HudButton(new Rect(actions.x + 9, actions.y + 9, 108, 42), "Guild book")) ShowCourtyard(false);
         if (HudButton(new Rect(actions.x + 121, actions.y + 9, 61, 42), "Map"))

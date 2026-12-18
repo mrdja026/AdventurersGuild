@@ -18,7 +18,7 @@ public sealed partial class GuildBoard : MonoBehaviour
     static readonly Color Practice = new Color32(161, 209, 189, 255);
 
     // Physical order, from the first tab to the appendices.
-    enum Chapter { Heroes, Roster, Week, Training, Work, Map, Ledger, Recruit, Market, Orders }
+    enum Chapter { Heroes, Roster, Week, Training, Work, Map, Quests, Ledger, Recruit, Market, Orders }
     Chapter chapter = Chapter.Roster, marketReturn;
     int selected, bookSlot;
     bool confirmReplay, journal;
@@ -26,7 +26,8 @@ public sealed partial class GuildBoard : MonoBehaviour
     Vector2 history;
     GUIStyle type;
 
-    bool Editing => !InCourtyard && (chapter == Chapter.Week ||
+    bool Editing => !InCourtyard && (chapter==Chapter.Quests && (Game.Phase==TripPhase.Ready || Game.Phase==TripPhase.Home) ||
+        chapter == Chapter.Week ||
         chapter == Chapter.Market && marketReturn == Chapter.Week);
 
     void PickMember(int index)
@@ -60,11 +61,50 @@ public sealed partial class GuildBoard : MonoBehaviour
         viewSize = 4;
     }
 
+    bool WatchingBattle { get; set; }
+
+    bool DispatchQuest(string[] ids, Priority[] priorities, Stance stance, Retreat retreat)
+    {
+        if (!Game.Dispatch(ids,priorities,stance,retreat)) return false;
+        forecastSource=null;
+        PlayBook(pressVoice, Sound.Stamp1+(stampTake++ % 2), .8f, .12f, BookMotion ? SealContact : 0);
+        ChangeSpeed(1);
+        Autosave();
+        return true;
+    }
+
+    void OpenQuests()
+    {
+        ShowCourtyard(false);
+        Go(Chapter.Quests);
+    }
+
+    void WatchBattle()
+    {
+        if (!Game.OnQuest) return;
+        ResetTurn();
+        WatchingBattle=true;
+        following=dragging=false;
+    }
+
+    void ExitBattle()
+    {
+        WatchingBattle=false;
+        OpenQuests();
+    }
+
+    void AdvanceToDeparture()
+    {
+        while (Game.Phase==TripPhase.Pending) NextBlock();
+        if (Game.OnQuest && !MenuVisible) ChangeSpeed(1);
+    }
+
     void OnGUI()
     {
         if (Game == null || Screen.width == 0 || Screen.height == 0) return;
         type ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = false };
         if (MenuVisible) { MenuGUI(); return; }
+        if (WatchingBattle) { DrawBattle(); return; }
         if (InCourtyard) { CourtyardHud(); return; }
         Fill(new Rect(0, 0, Screen.width, Screen.height), Desk);
         float fit = Mathf.Min((float)Screen.width / Width, (float)Screen.height / Height);
@@ -83,6 +123,7 @@ public sealed partial class GuildBoard : MonoBehaviour
             case Chapter.Week: WeekSpread(); break;
             case Chapter.Training: Catalogue(true); break;
             case Chapter.Work: Catalogue(false); break;
+            case Chapter.Quests: QuestSpread(); break;
             case Chapter.Map: AtlasSpread(); break;
             case Chapter.Ledger: Accounts(); break;
             case Chapter.Market: MarketPage(Game.Heroes[selected]); break;

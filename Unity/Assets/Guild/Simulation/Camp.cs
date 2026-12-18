@@ -14,7 +14,7 @@ namespace Guild.Simulation
 
         public int Efficiency(Activity task)
         {
-            if (task == Activity.Idle || task == Activity.Gate) return 100;
+            if (task == Activity.Idle || task == Activity.Expedition || task == Activity.Gate) return 100;
             int load = Prototype.Physical(task) ? Math.Max(Body, Mind/2) : Math.Max(Mind, Body/2);
             return load >= Prototype.Exhausted ? Prototype.ExhaustedPercent :
                 load >= Prototype.Tired ? Prototype.TiredPercent : 100;
@@ -22,7 +22,7 @@ namespace Guild.Simulation
 
         public Fatigue After(Activity task, bool night, int constitutionModifier)
         {
-            if (task == Activity.Gate) return this;
+            if (task == Activity.Gate || task == Activity.Expedition) return this;
             if (task == Activity.Idle)
             {
                 int extra = Math.Min(Prototype.MaxConBonus, Math.Max(0, constitutionModifier));
@@ -43,7 +43,7 @@ namespace Guild.Simulation
         public Fatigue Fatigue { get; internal set; }
     }
 
-    public enum Change { None, Away, Overworked, NoOpening, Camp }
+    public enum Change { None, Away, Overworked, NoOpening, Camp, Expedition, Recovery }
 
     public readonly struct Shift
     {
@@ -98,6 +98,7 @@ namespace Guild.Simulation
             int first = ledger.Count;
             while (first > 0 && ledger[first-1].Block/4 == Block/4) first--;
             copy.ledger.AddRange(ledger.GetRange(first, ledger.Count-first));
+            CopyJourney(copy);
             return copy;
         }
 
@@ -122,6 +123,8 @@ namespace Guild.Simulation
         private Shift Decide(Schedule s, Activity task)
         {
             var hero = s.Hero;
+            if (Travelling(hero.Id)) return new Shift(task,Activity.Expedition,Change.Expedition,100);
+            if (Injured(hero.Id)) return new Shift(task,Activity.Idle,Change.Recovery,100);
             if (Away(hero.Id)) return new Shift(task, Activity.Gate, Change.Away, 100);
             if (Camping && task != Activity.Idle) return new Shift(task, Activity.Idle, Change.Camp, 100);
             if (hero.Fatigue.NeedsRest && task != Activity.Idle)
@@ -142,7 +145,7 @@ namespace Guild.Simulation
                 Hero leader = null;
                 foreach (var other in heroes)
                 {
-                    if (other == hero || Away(other.Id) || other.Fatigue.NeedsRest ||
+                    if (other == hero || Away(other.Id) || Injured(other.Id) || other.Fatigue.NeedsRest ||
                         Plan(other.Id, Block % BlocksPerWeek) != task) continue;
                     if (!Ahead(other, hero)) continue;
                     left--;

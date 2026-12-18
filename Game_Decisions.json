@@ -40,6 +40,9 @@
     "vellum": "/root/vellum — paper and leather sound",
     "scribe": "/root/scribe — quill sound",
     "wax": "/root/wax — signet and bookmark sound",
+    "marshal": "/root/marshal — autonomous encounter simulation",
+    "stage": "/root/stage — three-dimensional encounter staging",
+    "warden": "/root/warden — quest board and party policies",
     "recovery": "/root/recovery — fatigue and camp research",
     "orders_review": "/root/orders_review — assignment flow review",
     "folio": "/root/folio — book art direction",
@@ -1203,6 +1206,130 @@
       "implemented_by": [],
       "resolve_with": "user",
       "evidence": ["Owner clarification after the interview, the player is an observer and only manages the guild. Clarifies G47 and G48."]
+    },
+    {
+      "id": "G54",
+      "topic": "First expedition",
+      "decision": "Implement the quest board, first expedition and an autonomous 3D d20 encounter. The enemy is a random group of human mercenaries using the heroes’ stat system with variable class composition.",
+      "rationale": "Build a playable encounter for the guild manager to observe under G53.",
+      "status": "implemented",
+      "proposed_by": [
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "warden",
+        "marshal",
+        "stage"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a swarm, implementation and an interview about the first encounter.",
+        "/root/warden agent_id 01a289f9-03ba-76f1-b8c8-7d650578b5b3",
+        "/root/stage agent_id 01a289f8-ede4-7421-b1f8-3f64c8768fbd",
+        "/root/marshal agent_id 01a289f8-d800-79b2-81f1-f524daab14e7",
+        "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
+    },
+    {
+      "id": "G55",
+      "topic": "Human mercenary company",
+      "decision": "Draw three to five human mercenaries from the same starting class profiles and rules as guild heroes. Vary composition, allow duplicates, aim for comparable strength and show risk. Keep the group fixed for the posting.",
+      "rationale": "Make opposition unpredictable and legible.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "marshal",
+        "warden",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner interview mixed A (same profiles, duplicates and a fixed posting) with B (three to five, similar power budget and visible risk).",
+        "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
+    },
+    {
+      "id": "G56",
+      "topic": "Autonomous initiative",
+      "decision": "Roll initiative and animate turns in order. Resolve attacks against armor with damage dice and healing. Natural 1 misses and natural 20 is a critical hit.",
+      "rationale": "Make the reason for each autonomous outcome visible.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "marshal",
+        "stage",
+        "warden",
+        "lead"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner chose A for the first battle. G53 still applies.",
+        "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
+    },
+    {
+      "id": "G57",
+      "topic": "Watch lantern",
+      "decision": "Drive human mercenaries from the clearing and return the watch’s lantern for guild coins. Allow recovery and retry after a loss.",
+      "rationale": "Give the first expedition a clear objective and consequence.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "warden",
+        "stage",
+        "marshal"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner chose A for the first posting.",
+        "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
+    },
+    {
+      "id": "G58",
+      "topic": "Dawn departures and injury",
+      "decision": "Depart at the next dawn. After defeat, recover for a full day at home.",
+      "rationale": "Keep preparation predictable and make a loss cost time.",
+      "status": "implemented",
+      "proposed_by": [
+        "lead",
+        "user"
+      ],
+      "decided_by": [
+        "user"
+      ],
+      "implemented_by": [
+        "lead",
+        "warden"
+      ],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner chose B for departure and recovery. A day is four guild blocks.",
+        "The Silent Watch in the Quest build. See G54–G58 in docs/planning/SCRATCHPAD.md for checks and the playtest assumptions."
+      ]
     }
   ]
 }

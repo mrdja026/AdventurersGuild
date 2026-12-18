@@ -1,6 +1,15 @@
 # Adventurers’ Guild · The riverside courtyard
 
-Launch `Unity/Builds/Sound/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Turn`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+Launch `Unity/Builds/Quest/GuildWeek.exe` with its supporting files in place. The previous player remains in `Unity/Builds/Sound`. In Unity 6000.3.20f1, open the `Unity` folder, open `Assets/Scenes/GuildWeek.unity` and press **Play**. The courtyard is assembled at runtime.
+
+### Send the first expedition
+
+1. Click the wooden notice board beside the bridge, **Quest board** in the courtyard or **Quests** in the book. The Silent Watch pays for the return of a lantern held by human mercenaries.
+2. Review the posted company and **Missed shifts**. Click a hero to swap in a reserve. Choose their target preferences, party stance and retreat policy. **Seal for dawn** commits the party. **To dawn** advances the guild to departure.
+3. Choose **Watch party**. Use **Track action** to follow the current turn or **Slow** to study the rolls. The heroes decide how to fight and when to withdraw. **Esc** or **Quest board** returns to the journal. Visit the courtyard or manage the guild while the fight continues.
+4. Check the return report for earnings, missed orders and attribute gains. After a loss the party needs four blocks of recovery at home. Advance those blocks from the report or leave the book and let time run. Try again with different standing orders.
+
+This build has one repeatable objective. Each new notice rolls a fresh company of three to five mercenaries. They use the same starting class profiles and combat rules as the guild. The local [expedition preview](Unity/Builds/Quest/TheSilentWatch.mp4) follows a sample party from signing to its return.
 
 ### Try the courtyard
 
@@ -34,7 +43,7 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 
 Choose a chapter tab to turn the page. You can switch tabs during a turn. Click the moving sheet to lay it flat. **Settings → Book motion → Reduced** makes chapter changes instant and keeps the written feedback and wax seals.
 
-**Settings → Book sounds** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Builds/Sound/BookSounds.mp4) includes the player’s stereo mix.
+**Settings → Book & dice** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Builds/Sound/BookSounds.mp4) includes the player’s stereo mix.
 
 Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look for the draft ribbon, the original task and the projected effect. **Seal order** marks the shift with a wax impression bearing his initial. **Day roster** highlights the changed block and shows a dated receipt. Red conflict messages explain which paid shift would need to change. **Undo order** restores the previous order.
 
@@ -51,7 +60,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 - Body and Mind track physical and mental fatigue. Work and practice strain both. A tired hero at 5 delivers 75%, an exhausted one at 8 delivers 50%, and either meter at 12 forces rest. The relevant load is the higher of the primary meter and half the other, rounded down. The weekly plan projects pay, typical practice and resulting fatigue.
 - Daytime rest relieves both meters. Constitution helps physical recovery. Unassigned nights clear both, even with arrears. A night shift or practice skips that reset and adds extra strain.
 - **End day** previews night orders. Confirm **Go to camp** to finish daytime orders and gather around the fire for this night. Existing work underway finishes. Watch the guild settle bills, autosave and pause at the morning report, or press **Dawn** to skip ahead. At normal speeds the week runs without a nightly confirmation. **End day → Last morning report** reviews the previous day.
-- The Book build loads previous version 1 campaigns with fresh meters, default Rest fallbacks and existing orders intact. Saving writes version 2. Older players cannot load that format.
+- The Quest build reads versions 1 and 2. It writes version 3, including the posting, party, orders, injuries and departure snapshot. Older players cannot read the new format.
 
 ### Try both hires
 
@@ -66,7 +75,7 @@ Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look f
 
 **Save game** writes one local campaign. The game autosaves after plan changes, purchases, scouting, hiring, replay and nightly settlement. Confirming a return to the title or quitting during play saves too. **Continue** loads paused. The prototype uses `AdventurersGuild/campaign.guild` under Unity's persistent data directory, a previous-save backup and a separate display preferences file. Save compatibility and all tuning remain provisional.
 
-In week one Milos fails at the gate and returns during Tuesday afternoon. The attempt earns six Strength progress once. The missed afternoon shift pays nothing and remains scheduled for week two. The names, scores, schedule, four-second blocks, wages and growth rates are test values in [Prototype.cs](Unity/Assets/Guild/Simulation/Prototype.cs). The base cap of 20 is confirmed.
+If no expedition has been sealed, the original week-one exercise still runs. Milos fails at the gate and returns during Tuesday afternoon. The attempt earns six Strength progress once. The missed afternoon shift pays nothing and remains scheduled for week two. The names, scores, schedule, four-second blocks, wages and growth rates are test values in [Prototype.cs](Unity/Assets/Guild/Simulation/Prototype.cs). The base cap of 20 is confirmed.
 
 ### Run without Unity
 

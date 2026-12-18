@@ -16,6 +16,16 @@ namespace Guild.Simulation
                 if (Activity == Activity.Purchase) return $"{stamp} bought a {Prototype.Label(PurchaseSubject)} training tool   {Coins.Signed(Copper)}";
                 if (Activity == Activity.Upkeep) return $"{stamp} paid wages and upkeep   {Coins.Signed(Copper)}";
                 if (Activity == Activity.Repayment) return $"{stamp} repaid arrears   {Coins.Signed(Copper)}";
+                if (!Missed && Reason==Change.Expedition) return $"{stamp} on expedition";
+                if (!Missed && Reason==Change.Recovery) return $"{stamp} recovering at home";
+                if (Activity==Activity.Expedition)
+                {
+                    if (HeroId!="") return $"{stamp} at the clearing   +{Progress} {ExpeditionAbility}";
+                    return Copper>0 ? $"{stamp} recovered the watch lantern   {Coins.Signed(Copper)}" :
+                        $"{stamp} returned without the lantern. One day of recovery.";
+                }
+                if (Missed && Reason==Change.Expedition) return $"{stamp} missed {Prototype.Label(Activity)} (on expedition)";
+                if (Missed && Reason==Change.Recovery) return $"{stamp} missed {Prototype.Label(Activity)} (recovering)";
                 if (Missed) return $"{stamp} missed {Prototype.Label(Activity)} (late return, no rewards)";
                 if (Reason == Change.NoOpening) stamp += $" · {Prototype.Label(Request)} unavailable";
                 if (Reason == Change.Overworked) stamp += " · Overworked";
@@ -42,7 +52,7 @@ namespace Guild.Simulation
             {
                 result.AppendLine(e.Text);
                 if (e.Missed) missed++;
-                else if (e.Copper > 0) work++;
+                else if (e.Copper > 0 && e.Activity!=Activity.Expedition) work++;
                 else if (e.Skill > 0) training++;
             }
             result.AppendLine($"Treasury {Coins.Format(Prototype.StartingCopper)} -> {Coins.Format(Copper)} | Work {work} | Training {training} | Missed {missed}");

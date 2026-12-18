@@ -36,8 +36,9 @@ public sealed partial class GuildBoard
             return;
         }
         int day=Game.Block/4;
+        bool away=Game.OnQuest;
         Game.Advance(ms);
-        if (Game.Block/4!=day) Autosave();
+        if (Game.Block/4!=day || away!=Game.OnQuest) Autosave();
         ReviewWeek();
     }
 
@@ -79,10 +80,11 @@ public sealed partial class GuildBoard
         ChangeSpeed(0);
         fractionMs = 0;
         bool camp = Game.Camping;
+        bool away=Game.OnQuest;
         Game.Step();
         ReviewWeek();
         stepPreview = 4.25f;
-        if (Game.Block%4==0) Autosave();
+        if (Game.Block%4==0 || away!=Game.OnQuest) Autosave();
         if (camp) TurnTo(Leaf.Morning);
     }
 
@@ -98,7 +100,7 @@ public sealed partial class GuildBoard
         if (openingWeek.HasValue) previous = openingWeek;
         openingWeek = null;
         comparison = summary = null;
-        var fresh = new GuildWeek();
+        var fresh = new GuildWeek(System.Guid.NewGuid().GetHashCode());
         // Clear seeded jobs before copying a plan with a different shift on the same day.
         foreach (var hero in fresh.Heroes)
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
@@ -132,7 +134,7 @@ public sealed partial class GuildBoard
         {
             if (entry.Block >= GuildWeek.BlocksPerWeek) break;
             if (entry.Missed) missed++;
-            else if (entry.Copper > 0) work++;
+            else if (entry.Copper > 0 && entry.Activity!=Activity.Expedition) work++;
             else if (entry.Skill > 0) practice++;
             copper += entry.Copper;
             if (Game.HiredId != null && entry.HeroId == Game.HiredId)

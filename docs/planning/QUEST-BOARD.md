@@ -12,6 +12,18 @@
 
 Morale bonuses and relevant fatigue penalties appear in the d20 breakdown. Private determination shapes effort. The battle view has camera controls, a read-only journal and a way back to the guild. It has no command bar, target selection, retreat button or reaction prompts.
 
+## What ships in the first playtest
+
+The watch pays the guild to recover a lantern from a clearing held by human mercenaries. An individual notice keeps its random group through reopening and reload. Each subsequent posting, including a retry, draws a fresh group. The board estimates risk from numbers and healers. At the next dawn the party takes its current scores and fatigue into battle. The heroes at home continue their schedules.
+
+Each side uses the same class equipment, six ability scores, armor, hit points, initiative and combat rules. The mercenaries draw from starting profiles. A party can have repeated classes. The generator favors four opponents with smaller and larger companies possible. It samples groups to approach the power of the starting guild party, with no hidden stat scaling. The result can still be uneven.
+
+The player can switch between the battlefield, the guild and the battle journal. The journal shows initiative in turn order, current hit points and completed rolls. On an attack a natural 1 misses and a natural 20 rolls double damage dice. A tie meets armor. Fighters can shield an injured ally. Clerics heal. Rogues exploit wounded opponents, frost can hinder the next attack and a wounded Barbarian can gain advantage. Morale and relevant Body or Mind penalties appear in the arithmetic. The camera and dice effects only observe the shared guild clock.
+
+Victory secures the watch’s lantern and pays the shared treasury once. Defeat or withdrawal leaves the lantern in the clearing and requires four recovery blocks at home. The current trial treats these as forced rest. No equipment changes hands. Meaningful attempts grant attribute progress even after a loss. The next posting remembers the lineup and policies. The journal shows the latest trip and the ledger keeps earlier receipts.
+
+**Provisional tuning.** See the [class kits](../../Unity/Assets/Guild/Simulation/Prototype.cs) and [trip constants](../../Unity/Assets/Guild/Simulation/Expedition.cs) in the same Prototype fixture. The current reward is 95 copper. The board uses a nine-block estimate. Travel takes a block outbound, each turn takes 1.25 simulated seconds and the return rounds up to the next full block after the homeward walk. The default retreat triggers at one standing ally. Charisma supplies the trial morale bonus while a majority is standing. Victory and defeat both add strain. Campaign balance and the save format remain provisional.
+
 ## A first campaign to try
 
 **Proposed title and staging** · *The Last Bell of Riverside*
@@ -26,7 +38,7 @@ Morale bonuses and relevant fatigue penalties appear in the d20 breakdown. Priva
 
 | Posting | What happens | What carries forward |
 | --- | --- | --- |
-| I · The Silent Watch | Find the watch at the clearing. The Rogue can spot a tripwire. The Fighter can shield the others if it springs. | The watch captain describes a saboteur at the bell tower. A short gate return and a new notice follow success. |
+| I · The Silent Watch | Drive the mercenaries from the clearing and recover the lantern. | Return for payment or recover and try again. A later story update could introduce a saboteur at the tower. |
 | II · Hold the Bell Tower | Protect the bell keeper while a shaman prepares to bring down the tower. Winning depends on the objective. A single failed roll can put the keeper in danger without immediately ending the fight. | Save the tower and the bells welcome the heroes home. Lose it and the party walks back through falling ash. A survivor pins up the next notice. |
 | III · Under the Broken Bell | **Defeat branch.** Escort trapped villagers to the bridge. Pass the site of the lost pack. The rescue can succeed even if the party leaves the pack behind. | People come home. The tower stays broken. Villagers ring a small handbell at the guild gate. The player earns a distinct ending. |
 
@@ -63,11 +75,11 @@ Use the existing d20 order in [design §06](../Guild-Game-Design.md#06-autonomou
 
 Offer **Watch**, **Skip** and **Replay** from the report. Queue the film if the player is busy. The return and the story branch are already settled. Watching a film cannot pay the party again or change who survived.
 
-## Implementation sequence for approval
+## Implementation milestones
 
 | Stage | Smallest useful result | Check before expanding |
 | --- | --- | --- |
-| 1 · A posting and a round trip | Give the plain C# simulation one party of stable IDs, one notice, saved orders, departure, travel and return. Use a scripted outcome. | The reserve departs and the replaced hero follows the home schedule. Heroes away miss dated shifts without pay. Arrivals win ties with shift starts. At 1× and 10× the same time produces the same ledger. Save and resume in transit. |
+| 1 · A posting and a round trip | A party of stable IDs, one notice, saved orders, dawn departure, travel and return. | The reserve departs and the replaced hero follows the home schedule. Heroes away miss dated shifts without pay. Arrivals win ties with shift starts. At 1× and 10× the same time produces the same ledger. Save and resume in transit. |
 | 2 · One autonomous encounter | Run one small fight with class priorities, retreat, an objective, fixed test dice and an explanatory log. Keep provisional numbers in `Prototype.cs`. | Verify the tie above, the one-point miss, morale and fatigue, a retreat and injury lockout. Replaying or reloading cannot duplicate effects or growth. |
 | 3 · The board and live battle | Connect the sealed notice to the party and show full 3D combat with a Watch control. Drive movement, attacks and impact from dated actions. | Join midway, switch to the guild, edit future policies and compare the current trip against an unattended run. Identical decisions, wounds, clock, loot and pay. Animation events never decide a hit. |
 | 4 · Two paths home | Link the finale to victory or defeat, then the rescue. Track home equipment separately from new finds. Show short returns and the scored finale films. | Reload immediately before and after settlement. Skip and replay. Protect original gear, recover each find at most once and keep the rescue available after a loss. |
@@ -79,4 +91,4 @@ The current [week simulation](../../Unity/Assets/Guild/Simulation/GuildWeek.cs) 
 - **Departure and pace.** Try departure at the next block boundary and travel within blocks. Test whether battles are readable at the current accelerated speeds. Smaller parties and simultaneous parties remain open.
 - **Combat.** Decide action timing, health, damage, natural rolls, proficiency, fatigue magnitude, morale sources and retreat consequences. Decide whether automatic reactions ever spend a resource. Every hero decides independently within the policies set at departure.
 - **Recovery.** G09 protects home gear, prevents permanent death and bars the injured from a new trip. Decide how long healing takes, what injured heroes can do at home, what happens after a second loss and how a penniless, fully injured guild can recover.
-- **Story.** Decide the failure paths for the first posting and the rescue, when films play automatically and how the next chain appears. Keep final rewards, exact timings and save format provisional.
+- **Story.** Decide the failure path for the rescue, when films play automatically and how the next chain appears. Keep final rewards, exact timings and save format provisional.

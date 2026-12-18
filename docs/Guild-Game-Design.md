@@ -61,7 +61,7 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 Riverside posts finite daily openings, with more common labor than skilled work and occasional changes announced in advance. All four blocks share that supply. Resolve absence and exhaustion before assigning jobs. Earlier shifts take priority. Prefer a matching specialist on simultaneous requests, then use the adventurer's stable ID. Unavailable work leads to a chosen practice or rest, defaulting to rest. Apply only the actual activity's fatigue and rewards. Keep the weekly order.
 
-**Playtest.** See [camp and work](planning/CAMP-AND-WORK.md) for the Body and Mind thresholds, Constitution bonus, sponsors, late barge and calendar. Preserve the actual underway choice across saves. Fatigue is visible and separate from private determination. The gate remains a scripted event. Injuries and expedition fatigue remain open.
+**Playtest.** See [camp and work](planning/CAMP-AND-WORK.md) for the Body and Mind thresholds, Constitution bonus, sponsors, late barge and calendar. Preserve the actual underway choice across saves. Fatigue is visible and separate from private determination. The scripted gate exercise applies only before the first real dispatch. Defeat requires a day of recovery. Expedition strain and the effect on ordinary work are playtest values.
 
 ### Example weekly template
 
@@ -139,7 +139,9 @@ Keep ambience at natural pitch across game speeds. Limit repeated footsteps, axe
 
 Once dispatched, the party selects its own actions, targets, abilities, reactions and retreats. Watch the full 3D battle at any point, read the journal or return to the guild. The game never prompts for a combat decision. Future changes to guild policies cannot alter a trip underway. Viewing a hero or a die roll has no effect on the outcome.
 
-Connect postings into expandable campaigns. Use short returns after ordinary quests. An epic score accompanies the victory or defeat homecoming after a finale. If the bell tower falls, a rescue posting offers a chance to bring survivors home, recover lost finds and earn a different ending. See [the quest board plan](planning/QUEST-BOARD.md) for the interview decisions, proposed staging and checks. These features await implementation.
+Connect postings into expandable campaigns. Use short returns after ordinary quests. An epic score accompanies the victory or defeat homecoming after a finale. If the bell tower falls, a rescue posting offers a chance to bring survivors home, recover lost finds and earn a different ending. See [the quest board plan](planning/QUEST-BOARD.md) for the interview decisions, proposed staging and checks. The first posting is playable. Story links and scored finales remain planned.
+
+**First expedition · G54–G58.** The Silent Watch sends four heroes out at next dawn to recover a lantern from three to five human mercenaries. Each company draws its own mix from the same starting profiles as the heroes. Duplicate classes are possible. Risk and missed shifts are estimates. Observe from the animated clearing or read the journal. Victory earns guild coins. A loss allows another attempt after a full day of recovery at home.
 
 ### Resolve an action in this order
 
@@ -162,7 +164,7 @@ Milos holds the line as a shaman begins a spell. Vuk favors disruption. He spots
 | Fighter | Intercept an enemy threatening a vulnerable ally. | Engage a reachable threat and hold its attention. |
 | Cleric | Heal an ally in immediate danger if able. | Support the front line or use a basic attack. |
 
-**Keep the fight readable.** Show a decisive action and its consequence in the battle view. Keep the dice, target, modifiers and reasoning available in the journal. Combat timing, criticals and damage rules still need Q08.
+**Keep the fight readable.** Show a decisive action and its consequence in the battle view. Keep the dice, target, modifiers and reasoning available in the journal. Act in d20 initiative order. A natural 1 misses and a natural 20 is a critical hit. The prototype doubles the damage dice on a critical. Q08 covers tuning.
 
 ## 07. Growth, defeat and recovery
 
@@ -392,8 +394,8 @@ Each answer is intentionally open. Replace the corresponding **[Blank]** when de
 | Q05 | When can two heroes exchange items? Who chooses which weapon to wield when a hero owns several? | [Blank] |
 | Q06 | Do lost packs last forever? Who can retrieve them, and what happens if the recovery party also loses? | [Blank] |
 | Q07 | What sets job pay, hiring fees and shop prices? Do heroes take a share? What happens to gold and contract rewards on defeat? | [Blank] |
-| Q08 | How do attack timing, health, damage, proficiency, natural 1s and 20s, and retreat work? | [Blank] |
-| Q09 | How long do injuries last? Can injured heroes work or train, and can a guild cleric shorten recovery? | [Blank] |
+| Q08 | What are the final values for turn timing, health, damage, proficiency and retreat thresholds? | [Blank] |
+| Q09 | Should recovery allow light duties or be shortened by a guild cleric? | [Blank] |
 | Q10 | Which activities award class XP? How fast do scores and skills rise? Can equipment or temporary effects raise effective scores above 20? | [Blank] |
 
 ### Before expanding beyond the prototype

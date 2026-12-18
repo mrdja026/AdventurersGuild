@@ -9,7 +9,7 @@ namespace Guild.Simulation
         RepairLocks, Lockpicking, Appraisal, Warding, Fletching, Archery, Freight, HeavyAxe,
         Patrol, Endurance, Mediation, Persuasion, TrapInspection, Investigation,
         ScrollCopying, Calligraphy, Guiding, Tracking, CrewLead, Rallying,
-        Upkeep, Repayment, Purchase
+        Upkeep, Repayment, Purchase, Expedition
     }
 
     public sealed partial class Entry
@@ -93,13 +93,16 @@ namespace Guild.Simulation
             }
         }
 
-        public GuildWeek()
+        public GuildWeek(int questSeed = 1)
         {
             Heroes = heroes.AsReadOnly();
             Ledger = ledger.AsReadOnly();
             Bills = bills.AsReadOnly();
             foreach (var hero in Prototype.Roster()) AddHero(hero);
             Prototype.Seed(this);
+            noticeSeed=questSeed;
+            arrival=-1;
+            SetLineup(heroes.GetRange(0,ActiveSlots).ConvertAll(h=>h.Id).ToArray());
         }
 
         private void AddHero(Hero hero)
@@ -159,7 +162,8 @@ namespace Guild.Simulation
             return -1;
         }
 
-        private bool Away(string heroId) => heroId == Prototype.FighterId && Block == Prototype.GateBlock;
+        private bool Away(string heroId) => Travelling(heroId) ||
+            (TripNumber==0 && heroId==Prototype.FighterId && Block==Prototype.GateBlock);
         public Activity Current(string heroId) => CurrentShift(heroId).Actual;
 
         public void Advance(int milliseconds)
@@ -196,10 +200,23 @@ namespace Guild.Simulation
         private void CompleteBlock()
         {
             if (ElapsedMs == 0) LockOrders();
-            if (Block == Prototype.GateBlock) AttemptGate();
+            if (Block == Prototype.GateBlock && TripNumber==0) AttemptGate();
             foreach (var hero in Heroes)
             {
                 var shift = schedules[hero.Id].Underway;
+                if (shift.Reason==Change.Expedition || shift.Reason==Change.Recovery)
+                {
+                    if (shift.Request!=Activity.Idle)
+                    {
+                        Resolve(hero,shift.Request,true,shift);
+                        if (shift.Reason==Change.Expedition) MissedShifts++;
+                    }
+                    else ledger.Add(new Entry(Block,hero,shift.Actual,false,0,0,0,0,0)
+                        { Reason=shift.Reason, Request=Activity.Idle });
+                    if (shift.Reason==Change.Recovery)
+                        hero.Fatigue=hero.Fatigue.After(Activity.Idle,Block%4==3,hero[Ability.Constitution].Modifier);
+                    continue;
+                }
                 if (shift.Reason == Change.Away)
                 {
                     if (shift.Request != Activity.Idle) Resolve(hero, shift.Request, true, shift);
@@ -209,15 +226,17 @@ namespace Guild.Simulation
                     Resolve(hero, shift.Actual, false, shift);
                 hero.Fatigue = hero.Fatigue.After(shift.Actual, Block % 4 == 3, hero[Ability.Constitution].Modifier);
             }
+            if (Block+1==arrival) ReturnHome();
             SettleUpkeep();
             Camping = false;
             Block++;
             ElapsedMs = 0;
+            if (TripNumber>0 && Block==departure) Depart();
         }
 
         public bool AttemptGate()
         {
-            if (gateAttempted) return false;
+            if (gateAttempted || TripNumber>0) return false;
             gateAttempted = true;
             Resolve(schedules[Prototype.FighterId].Hero, Activity.Gate, false, new Shift(Activity.Gate, Activity.Gate, Change.None, 100));
             return true;

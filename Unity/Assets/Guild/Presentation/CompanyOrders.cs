@@ -28,6 +28,8 @@ public sealed partial class GuildBoard
 
     static string OrderIssue(Shift result) => result.Reason switch
     {
+        Change.Expedition => "On expedition",
+        Change.Recovery => "Injury recovery",
         Change.Away => "Away at the gate",
         Change.Camp => "Camp tonight",
         Change.Overworked => "Forced rest",
@@ -147,7 +149,13 @@ public sealed partial class GuildBoard
                 var e = Game.Ledger[j];
                 if (e.HeroId != hero.Id) continue;
                 if (e.Activity == Activity.Hire && e.Block > block) { note = "Before hire"; break; }
-                if (e.Block != block || e.Missed || e.Activity == Activity.Purchase || e.Activity == Activity.Hire) continue;
+                if (e.Block==block && (e.Reason==Change.Expedition || e.Reason==Change.Recovery))
+                {
+                    task=e.Reason==Change.Recovery ? Activity.Idle : Activity.Expedition;
+                    note=e.Reason==Change.Recovery ? "Recovery" : "Away";
+                    break;
+                }
+                if (e.Block != block || e.Missed || e.Activity == Activity.Expedition || e.Activity == Activity.Purchase || e.Activity == Activity.Hire) continue;
                 task = e.Activity;
                 gross += e.Copper;
                 if (e.Copper > 0) note += "   " + Coins.Signed(e.Copper);
@@ -222,7 +230,8 @@ public sealed partial class GuildBoard
                 bool marked = slot == bookSlot && mark != OrderMark.None;
                 if (marked) InkOrder(rect, mark);
                 if (slot == conflict) Border(rect, Oxblood);
-                var request = marked ? draftTask : result.Reason == Change.Away ? Activity.Gate : result.Request;
+                var request = marked ? draftTask : result.Reason==Change.Away || result.Reason==Change.Expedition ||
+                    result.Reason==Change.Recovery ? result.Actual : result.Request;
                 string label = OrderName(request, slot);
                 bool alert = result.Reason != Change.None || result.Efficiency < 100;
                 string tag = marked && mark == OrderMark.Conflict ? "" : result.Reason == Change.NoOpening ? "*" :
@@ -254,7 +263,7 @@ public sealed partial class GuildBoard
         string name = OrderName(shift.Actual, bookSlot);
         string gain = OrderGain(shift);
         if (shift.Reason == Change.NoOpening) gain = gain == "" ? "0c" : "0c   ·   " + gain;
-        string outcome = shift.Reason == Change.Away ? issue :
+        string outcome = shift.Reason==Change.Away || shift.Reason==Change.Expedition ? issue :
             (issue == "" ? "" : issue + "   ·   ") + name + (gain == "" ? "" : "   " + gain);
         string next = $"{Times[(bookSlot + 1) % 4]}   ·   {OrderName(followingOrder.Actual, bookSlot + 1)}";
         if (followingOrder.Reason != Change.None) next += "   ·   " + OrderIssue(followingOrder);

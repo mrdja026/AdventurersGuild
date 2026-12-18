@@ -32,6 +32,23 @@ namespace Guild.Simulation
         public const string FighterName = "Milos", ClericName = "Iva";
         public const string FighterId = "milos", ClericId = "iva";
 
+        // G54–56. Trial equipment, encounter pacing and threat estimates. Both
+        // sides use the same class kit, ability modifiers and attack rules.
+        internal const int MercenaryDraws = 24, BudgetTolerance = 12, PartySizeDie = 6;
+        internal const int RoundLimit = 10, HealingCharges = 2, HealingDie = 8;
+        internal const int Proficiency = 2, StanceShift = 1, RallyBonus = 1;
+        internal const int TiredPenalty = 1, ExhaustedPenalty = 2;
+        internal static (string Action, Ability Ability, int Hp, int Armor, int Die) Kit(Role role) => role switch
+        {
+            Role.Fighter   => ("Longsword",  Ability.Strength,     12, 15,  8),
+            Role.Cleric    => ("Sun bolt",   Ability.Wisdom,       10, 15,  6),
+            Role.Rogue     => ("Dagger",     Ability.Dexterity,    10, 11,  6),
+            Role.Wizard    => ("Frost bolt", Ability.Intelligence,  8, 11, 10),
+            Role.Ranger    => ("Longbow",    Ability.Dexterity,    12, 12,  8),
+            Role.Barbarian => ("Greataxe",   Ability.Strength,     14, 13, 12),
+            _ => throw new ArgumentOutOfRangeException(nameof(role))
+        };
+
         // G23 playtest. Specialties affect growth. Every hero gets the same wage for a job.
         private const int OtherWorkGain = 1, OtherSkillPercent = 75;
         // Each openings digit represents a day of funded shifts, Monday first.

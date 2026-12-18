@@ -171,7 +171,7 @@ public sealed partial class GuildBoard
         if (SettingRow(406,"Book motion",draft.reduceMotion ? "Reduced" : "Full")!=0)
             draft.reduceMotion=!draft.reduceMotion;
         int volume=100-draft.bookAttenuation;
-        int change=SettingRow(441,"Book sounds",volume==0 ? "Off" : volume+"%");
+        int change=SettingRow(441,"Book & dice",volume==0 ? "Off" : volume+"%");
         if (change!=0)
         {
             volume=Mathf.Clamp(volume+change*10,0,100);

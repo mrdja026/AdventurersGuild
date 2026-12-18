@@ -70,7 +70,7 @@ public sealed partial class GuildBoard
     bool NewCampaign()
     {
         var old=Game;
-        Game=new GuildWeek();
+        Game=new GuildWeek(Guid.NewGuid().GetHashCode());
         if (!SaveCampaign()) { Game=old; return false; }
         SetCampaign(Game);
         return true;

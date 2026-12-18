@@ -29,6 +29,8 @@ public sealed partial class GuildBoard
         ReleasePages();
         ReleasePortrait();
         ReleaseAtlas();
+        ReleaseQuest();
+        DisposeBattleView();
         ReleaseLedgerArt();
     }
 
@@ -81,7 +83,7 @@ public sealed partial class GuildBoard
             switch (leaf)
             {
                 case Leaf.Closed:
-                    if (!InCourtyard || credits) return false;
+                    if (WatchingBattle || !InCourtyard || credits) return false;
                     OpenPause();
                     break;
                 case Leaf.Camp:

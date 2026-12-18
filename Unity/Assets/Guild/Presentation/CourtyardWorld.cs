@@ -50,6 +50,7 @@ sealed partial class CourtyardWorld
         }
         Landscape();
         BuildHearth();
+        notices=BuildNoticeBoard();
         Place("Hall",-3,5.8f,180);
         Place("Clinic",7.4f,6.8f,202);
         Place("Timber",-10,-1.1f,141);
@@ -168,8 +169,13 @@ sealed partial class CourtyardWorld
             var task = game.Current(hero.Id);
             Workshop workshop=null;
             if (task==Activity.Gate) { pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; }
-            else if (task!=Activity.Idle) workshop=Seat(task,out pos,out angle);
+            else if (task!=Activity.Idle && task!=Activity.Expedition) workshop=Seat(task,out pos,out angle);
             var actor = Actor(hero.Id);
+            if (task==Activity.Expedition)
+            {
+                actor.Root.gameObject.SetActive(false);
+                continue;
+            }
             bool camp=night && task==Activity.Idle;
             if (camp)
             {
@@ -194,6 +200,9 @@ sealed partial class CourtyardWorld
             if (!away && night) pos=new Vector3(.15f+i*1.22f,0,.32f);
             Actor(scout).Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }
+        bool home=roster[selected].Root.gameObject.activeSelf;
+        ring.gameObject.SetActive(home);
+        outline.gameObject.SetActive(home);
         ring.position=Position(selected)+Vector3.up*.045f;
         outline.position=Position(selected)+Vector3.up*1.07f;
     }
@@ -253,6 +262,7 @@ sealed partial class CourtyardWorld
         float best=float.PositiveInfinity;
         for(int i=0;i<roster.Count;i++)
         {
+            if (!roster[i].Root.gameObject.activeSelf) continue;
             var box=new Bounds(Position(i)+Vector3.up,new Vector3(1.12f,2.1f,1.12f));
             if (!box.IntersectRay(ray)) continue;
             // A closer figure's bounding box can cover the chest of the next

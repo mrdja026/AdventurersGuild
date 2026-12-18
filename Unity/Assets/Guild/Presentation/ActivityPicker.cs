@@ -181,6 +181,7 @@ public sealed partial class GuildBoard
     {
         var task = shift.Actual;
         if (task == Activity.Idle) return "";
+        if (task == Activity.Expedition) return "On expedition";
         if (task == Activity.Gate) return "Away at the gate";
         var gains = Prototype.Preview(Game.Heroes[selected], task, shift.Efficiency);
         var ability = Prototype.Focus(task);

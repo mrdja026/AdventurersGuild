@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using Guild.Simulation;
 
-static class Checks
+static partial class Checks
 {
     public static void Run()
     {
@@ -14,7 +14,8 @@ static class Checks
             AllAssignments, SwapSpecialties, RecruitSubjects, MissedPractice,
             CoinDisplay, HireTiming, DailyWork, LockedWages, FullWeek,
             NightlyCosts, ArrearsAndRecovery, HireUpkeep, MarketTools, CampaignContinuity,
-            Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison
+            Exertion, RestAndPay, CampOverride, NightOrders, Scarcity, EarlierShift, Rotation, ForecastMatches, SleepComparison,
+            BattleChecks.Run, DawnParty, BattleContinuity, ExpeditionOutcomes
         })
         {
             try { test(); }

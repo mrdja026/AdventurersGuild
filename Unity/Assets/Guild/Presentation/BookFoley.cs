@@ -1,16 +1,19 @@
+using Guild.Simulation;
 using UnityEngine;
 
 public sealed partial class GuildBoard
 {
     // The book is heard from the reader's seat, regardless of the courtyard
     // camera, simulation speed or whether a preview miniature is moving.
-    enum Sound { Turn1, Turn2, Turn3, Open, Close, Quill1, Quill2, Quill3, Strike, Stamp1, Stamp2, Tap }
+    enum Sound { Turn1, Turn2, Turn3, Open, Close, Quill1, Quill2, Quill3, Strike, Stamp1, Stamp2, Die1, Die2, Tap }
     readonly AudioClip[] bookClips = new AudioClip[(int)Sound.Tap+1];
     AudioSource paperVoice, penVoice, pressVoice, tapVoice;
     int heardPage, paperTake, penTake, stampTake;
     float lastTap = -1;
     bool recordingBook;
-    int AudiblePage => MenuVisible ? 100+(int)leaf : InCourtyard ? NoSpread : ChapterNumber;
+    Battle heardBattle;
+    int heardTurn=-1;
+    int AudiblePage => MenuVisible ? 100+(int)leaf : InCourtyard || WatchingBattle ? NoSpread : ChapterNumber;
     float BookLevel => (100-currentOptions.bookAttenuation)*.01f;
 
     void InitBookFoley()
@@ -86,6 +89,18 @@ public sealed partial class GuildBoard
         if (BookTime-lastTap<.085f) return;
         lastTap=BookTime;
         PlayBook(tapVoice,Sound.Tap,.29f);
+    }
+
+    // Only the visible die makes a sound. Never queue rolls when a spectator
+    // rejoins a battle, and leave fast-forward quiet.
+    void SoundDice()
+    {
+        if (Game.Phase!=TripPhase.Fighting || Game.TurnProgress<.31f) return;
+        if (heardBattle==Game.Encounter && heardTurn==Game.TurnIndex) return;
+        heardBattle=Game.Encounter;
+        heardTurn=Game.TurnIndex;
+        if (Game.Speed==0 || Game.Speed>2 || Game.Encounter.Turns[heardTurn].Healing || Game.TurnProgress>.48f) return;
+        PlayBook(tapVoice,heardTurn%2==0 ? Sound.Die1 : Sound.Die2,.42f);
     }
 
     void WriteOrder()

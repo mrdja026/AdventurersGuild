@@ -56,6 +56,9 @@ public sealed partial class GuildBoard
         if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildFilm") >= 0)
             yield return Film();
 
+        if (capture && Array.IndexOf(Environment.GetCommandLineArgs(), "-guildQuest")>=0)
+            yield return CheckExpedition(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildQuestFilm")>=0);
+
         ShowCourtyard(false);
         if (capture)
         {
@@ -579,6 +582,122 @@ public sealed partial class GuildBoard
         return true;
     }
 
+    static float CaptureStereo(System.IO.BinaryWriter output)
+    {
+        int samples=AudioRenderer.GetSampleCountForCaptureFrame()*2;
+        using var audio=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp);
+        if (!AudioRenderer.Render(audio)) return -1;
+        float peak=0;
+        for (int i=0;i<samples;i++)
+        {
+            peak=Mathf.Max(peak,Mathf.Abs(audio[i]));
+            output.Write(audio[i]);
+        }
+        return peak;
+    }
+
+    IEnumerator CheckExpedition(bool film)
+    {
+        const int fps=24;
+        var end=new WaitForEndOfFrame();
+        var folder=System.IO.Path.Combine(Application.dataPath,"Expeditions");
+        System.IO.Directory.CreateDirectory(folder);
+        Time.captureFramerate=fps;
+        var original=Game;
+        bool valid=world.PointsAtBoard(lens.ScreenPointToRay(lens.WorldToScreenPoint(world.NoticeTop-Vector3.up)));
+        foreach (int seed in new[]{39,13})
+        {
+            System.IO.BinaryWriter mix=null;
+            if (film && seed==39)
+            {
+                recordingBook=AudioRenderer.Start();
+                valid &= recordingBook;
+                if (recordingBook) mix=new System.IO.BinaryWriter(System.IO.File.Create(System.IO.Path.Combine(folder,"mix.f32")));
+                Debug.Log($"Quest audio {AudioSettings.outputSampleRate} Hz {AudioSettings.speakerMode}");
+            }
+            SetCampaign(new GuildWeek(seed));
+            OpenQuests();
+            int homeFrame=-1;
+            for (int f=0;f<70*fps;f++)
+            {
+                if (f==48) swapSlot=0;
+                if (f==80) { swapSlot=-1; showCosts=true; }
+                if (f==110) showCosts=false;
+                if (f==132) valid &= SealQuest() && Game.Phase==TripPhase.Pending;
+                if (f==176)
+                {
+                    AdvanceToDeparture();
+                    valid &= Game.Phase==TripPhase.Outbound;
+                    WatchBattle();
+                }
+                if (seed==13 && f==295)
+                {
+                    ExitBattle();
+                    ShowCourtyard(true);
+                }
+                if (seed==13 && f==318) WatchBattle();
+                if (f==345)
+                {
+                    valid &= Game.Phase==TripPhase.Fighting && clearing!=null && Game.CompletedTurns>0;
+                    ExitBattle();
+                    showInitiative=true;
+                }
+                if (f==389) showInitiative=false;
+                if (f==429)
+                {
+                    var state=Game.Save();
+                    var saved=GuildWeek.Load(state);
+                    valid &= Game.CompletedTurns==saved.CompletedTurns && Game.TurnIndex==saved.TurnIndex;
+                    WatchBattle();
+                    trackAction=true;
+                }
+                if (f==575) trackAction=false;
+                yield return end;
+                if (Game.Phase==TripPhase.Home && homeFrame<0)
+                {
+                    homeFrame=f;
+                    valid &= !WatchingBattle && chapter==Chapter.Quests && Game.Encounter.Victory==(seed==39)
+                        && Game.Injured(Game.Party[0])==(seed==13);
+                    Debug.Log($"Quest {seed} returned block {Game.Block}, turns {Game.CompletedTurns}, copper {Game.QuestIncome}, misses {Game.MissedShifts}");
+                }
+                if ((film && seed==39) || f==24 || f==65 || f==95 || f==153 || f==235 || f==289 || f==311 || f==336 ||
+                    f==367 || f==411 || f==472 || f==509 || f==630 || f==680 || homeFrame>=0 && f==homeFrame+30)
+                {
+                    var shot=ScreenCapture.CaptureScreenshotAsTexture();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder,$"q{seed}_{f:D4}.jpg"),shot.EncodeToJPG(96));
+                    Destroy(shot);
+                }
+                if (mix!=null)
+                {
+                    float peak=CaptureStereo(mix);
+                    valid &= peak>=0 && peak<1;
+                }
+                if (homeFrame>=0 && f==homeFrame+60) break;
+            }
+            if (mix!=null)
+            {
+                mix.Dispose();
+                HushBook();
+                recordingBook=false;
+                AudioRenderer.Stop();
+            }
+            valid &= homeFrame>=0;
+            if (seed==13 && homeFrame>=0)
+            {
+                nextNotice=true;
+                yield return end;
+                for (int i=0;i<4;i++) NextBlock();
+                yield return end;
+                valid &= !Game.Injured(Game.Party[0]) && SealQuest();
+            }
+        }
+        Time.captureFramerate=0;
+        SetCampaign(original);
+        if (!valid) { Debug.LogError("FAIL guild expedition"); Application.Quit(1); yield break; }
+        Debug.Log("PASS quest board, departure, battle, journal, return, defeat and injury");
+        yield return null;
+    }
+
     IEnumerator CheckBookMotion(bool film)
     {
         const int fps=30;
@@ -635,15 +754,8 @@ public sealed partial class GuildBoard
             yield return end;
             if (recordingBook)
             {
-                int samples=AudioRenderer.GetSampleCountForCaptureFrame()*2;
-                using var audio=new Unity.Collections.NativeArray<float>(samples,Unity.Collections.Allocator.Temp);
-                Check(AudioRenderer.Render(audio),"audio frame");
-                float framePeak=0;
-                for (int i=0;i<samples;i++)
-                {
-                    framePeak=Mathf.Max(framePeak,Mathf.Abs(audio[i]));
-                    soundtrack.Write(audio[i]);
-                }
+                float framePeak=CaptureStereo(soundtrack);
+                Check(framePeak>=0,"audio frame");
                 peak=Mathf.Max(peak,framePeak);
                 if (framePeak>.005f)
                 {
