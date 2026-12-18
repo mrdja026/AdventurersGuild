@@ -23,9 +23,15 @@ Use `--guild` to seed the project with the included guild decision register. Omi
 
 - **SubagentStop** stores the parent session, turn, actual agent ID, agent type, bounded final report and report ID under `checkpoints/agents/<session-hash>/`. A repeated identical report for the same agent and turn is stored once. A worker still running at compaction appears after it stops and a later checkpoint runs.
 - **PostCompact** runs for manual and automatic compaction. It writes `checkpoints/compaction_0001.json`, then 0002 and so on. Each file is a complete UTF-8 JSON object. The hook returns a separate JSON object with a Codex-compatible `systemMessage` on stdout. Other events return `{}`. Unhandled errors are reported with a JSON warning. No logging or Markdown goes to stdout.
-- Each checkpoint includes a snapshot of project-wide decisions plus reports from the current session. `review_candidates` are short, unverified public user and assistant excerpts from the matching session. Tool messages and hidden context are excluded. Transcript parsing is best effort, limited to the last 4 MiB and up to 40 excerpts. A missing, delayed or differently formatted rollout can yield incomplete or earlier excerpts. The register still works without a transcript.
+- Each checkpoint includes a snapshot of project-wide decisions plus reports from the current session. `review_candidates` are short, unverified public user and assistant excerpts from the matching session. Tool messages and hidden context are excluded. Transcript parsing is best effort, limited to the last 128 MiB and up to 40 excerpts. Large compaction headers are read separately from the history payload. Individual message records over 1 MiB are skipped. A missing, delayed or differently formatted rollout can yield incomplete or earlier excerpts. The register still works without a transcript.
 - Consecutive equivalent snapshots retain distinct files and an `equivalent_to` reference. Codex does not document a unique compaction ID. Never collapse two genuine compactions just because they share a turn. Group by decision ID or report ID for analysis. The snapshots are cumulative, so do not count rows as new decisions.
 - The lead records decisions in the register when made. The hook cannot infer who approved an idea from a conversation. A report is evidence of what the agent said. It does not prove code was shipped or that the user consented. An invalid register triggers a warning and an empty decision snapshot. Repair the register before relying on a new checkpoint.
+
+## Missing checkpoints on Windows
+
+A quoted program path at the start of a PowerShell command is a string. The following `-I` then causes a parser error. Use the installer to inspect the corrected command and review each change in Codex. A Python location with spaces requires PowerShell's call operator. Test the generated command through PowerShell as well as validating the decision register.
+
+For a local Codex thread with a session transcript, run `python -I -B tools/post_compact.py --recover` inside that thread. This reads compaction markers for the current session and skips offsets already recorded. Recovered files use the current register and available reports. They carry a recovery warning and an unknown trigger. The operation preserves existing files. Check live delivery independently with a subsequent compaction.
 
 ## Find who owns a change
 
@@ -104,7 +110,7 @@ Use the installer when possible. For a manual Windows installation replace the P
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Python312/python.exe\" -I -B \"C:/Projects/Guild/tools/post_compact.py\"",
+            "command": "C:/Python312/python.exe -I -B \"C:/Projects/Guild/tools/post_compact.py\"",
             "timeout": 15
           }
         ]
@@ -115,7 +121,7 @@ Use the installer when possible. For a manual Windows installation replace the P
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/Python312/python.exe\" -I -B \"C:/Projects/Guild/tools/post_compact.py\"",
+            "command": "C:/Python312/python.exe -I -B \"C:/Projects/Guild/tools/post_compact.py\"",
             "timeout": 15
           }
         ]
@@ -202,6 +208,7 @@ The following source is the same hook as the one in the ZIP. The documented even
 """Project-local Codex JSON checkpoints. Python 3.10+, standard library."""
 import hashlib
 import json
+import mmap
 import os
 import re
 import sys
@@ -300,7 +307,33 @@ def excerpt(raw):
     return s[:600] + ("..." if len(s) > 600 else "")
 
 
-def window(event):
+def transcript_rows(path, end=None, tail=0):
+    # Compaction records can be tens of MB because they contain replacement
+    # history. Skip that payload without decoding images or hidden content.
+    with path.open("rb") as f:
+        size = f.seek(0, 2)
+        if not size:
+            return
+        with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            stop = min(size, end) if end is not None else size
+            start = max(0, stop-tail) if tail else 0
+            if start and data[start-1] != 10:
+                start = data.find(b"\n", start, stop)+1 or stop
+            while start < stop:
+                pos = data.find(b"\n", start, stop)
+                pos = pos+1 if pos >= 0 else stop
+                head = data[start:min(start+512, pos)]
+                if re.match(rb'^\s*\{(?:\s*"(?:timestamp|ordinal)"\s*:\s*(?:"[^"]*"|\d+)\s*,)*\s*"type"\s*:\s*"compacted"', head):
+                    yield pos, {"type":"compacted"}
+                elif pos-start <= 1024*1024 and b'"response_item"' in head:
+                    try:
+                        yield pos, parse(data[start:pos])
+                    except (ValueError, UnicodeError, RecursionError):
+                        pass
+                start = pos
+
+
+def window(event, end=None):
     # Best effort only. Never read a path outside this session's Codex rollout.
     if not CAPTURE_EXCERPTS or not event.get("transcript_path"):
         return [], None, "unavailable_or_disabled"
@@ -309,52 +342,43 @@ def window(event):
     if not path.is_relative_to(base) or not path.name.endswith("-" + event["session_id"] + ".jsonl"):
         return [], None, "path_rejected"
     current, previous, marker = [], [], None
-    with path.open("rb") as f:
-        start = max(0, f.seek(0, 2) - 4194304)
-        f.seek(start)
-        if start:
-            f.readline()
-        for raw in f:
-            try:
-                row = parse(raw)
-            except (ValueError, UnicodeError, RecursionError):
+    for offset, row in transcript_rows(path, end, 128*1024*1024):
+        if not isinstance(row, dict):
+            continue
+        if row.get("type") == "compacted":
+            marker = offset
+            previous, current = current, []
+            continue
+        item = row.get("payload")
+        if row.get("type") != "response_item" or not isinstance(item, dict) or item.get("type") != "message":
+            continue
+        role = item.get("role")
+        if role not in ("user", "assistant") or not isinstance(item.get("content"), list):
+            continue
+        if role == "assistant" and item.get("phase") not in ("commentary", "final_answer"):
+            continue
+        for b in item["content"]:
+            if not isinstance(b, dict) or b.get("type") != ("input_text" if role == "user" else "output_text"):
                 continue
-            if not isinstance(row, dict):
-                continue
-            if row.get("type") == "compacted":
-                marker = f.tell()
-                previous, current = current, []
-                continue
-            item = row.get("payload")
-            if row.get("type") != "response_item" or not isinstance(item, dict) or item.get("type") != "message":
-                continue
-            role = item.get("role")
-            if role not in ("user", "assistant") or not isinstance(item.get("content"), list):
-                continue
-            if role == "assistant" and item.get("phase") not in ("commentary", "final_answer"):
-                continue
-            for b in item["content"]:
-                if not isinstance(b, dict) or b.get("type") != ("input_text" if role == "user" else "output_text"):
-                    continue
-                t = b.get("text")
-                texts = [t]
-                if isinstance(t, str) and t.startswith("<send_user_message_question_reply>"):
-                    try:
-                        texts = [a["question"]+" "+a["answer"] for a in parse(t.split(">",1)[1].split("</",1)[0])]
-                    except (ValueError, KeyError, TypeError, IndexError):
-                        texts = []
-                for part in texts:
-                    if s := excerpt(part):
-                        current.append({"who": role, "what": s, "status": "review_required"})
-                        current = current[-40:]
-    return current or previous, marker, "bounded_draft"
+            t = b.get("text")
+            texts = [t]
+            if isinstance(t, str) and t.startswith("<send_user_message_question_reply>"):
+                try:
+                    texts = [a["question"]+" "+a["answer"] for a in parse(t.split(">",1)[1].split("</",1)[0])]
+                except (ValueError, KeyError, TypeError, IndexError):
+                    texts = []
+            for part in texts:
+                if s := excerpt(part):
+                    current.append({"who": role, "what": s, "status": "review_required"})
+                    current = current[-40:]
+    return previous if marker is not None else current, marker, "bounded_draft"
 
 
-def handle(e):
+def handle(e, recovery_offset=None):
     name = e.get("hook_event_name")
     if name not in ("PostCompact", "SubagentStop"):
         return {}
-    if name == "PostCompact" and e.get("trigger") not in ("manual", "auto"):
+    if recovery_offset is None and name == "PostCompact" and e.get("trigger") not in ("manual", "auto"):
         return {}
     if not Path(e["cwd"]).resolve().is_relative_to(ROOT):
         return {}
@@ -381,7 +405,7 @@ def handle(e):
         warnings.append("Register unavailable or invalid: "+type(exc).__name__)
         book = {"decisions": [], "contributors": {}}
     try:
-        drafts, marker, source = window(e)
+        drafts, marker, source = window(e, recovery_offset)
     except Exception as exc:
         drafts, marker, source = [], None, "unavailable"
         warnings.append("Transcript unavailable: "+type(exc).__name__)
@@ -400,6 +424,9 @@ def handle(e):
                  decisions=book["decisions"], contributors=book["contributors"],
                  review_candidates=drafts,
                  next=["Check evidence and open decisions. Use resolve_with for follow-up."])
+    if recovery_offset is not None:
+        state.update(marker_offset=recovery_offset, source="recovered_from_transcript")
+        warnings.append("Recovered after the event. Decisions reflect the register at recovery time. Original trigger unknown.")
     key = digest(state)
     state.update(recorded_utc=now(), snapshot_key=key)
     # Codex gives no unique compaction ID. Preserve each delivery, flag equivalent snapshots.
@@ -423,15 +450,44 @@ def handle(e):
     return {"systemMessage": "Saved checkpoints/"+filename+"."+note+" Check decisions and agent reports."}
 
 
+def recover():
+    """Explicit local recovery only. Never overwrite an existing checkpoint."""
+    session = os.environ["CODEX_THREAD_ID"]
+    if not re.fullmatch(r"[a-zA-Z0-9-]+", session):
+        raise ValueError("Invalid session")
+    base = (Path(os.environ.get("CODEX_HOME") or Path.home()/".codex")/"sessions").resolve()
+    path, = base.rglob("rollout-*-" + session + ".jsonl")
+    if not path.resolve().is_relative_to(base):
+        raise ValueError("Outside sessions")
+    if not OUT.resolve().is_relative_to(ROOT):
+        raise ValueError("Outside project")
+    seen = set()
+    for file in OUT.glob("compaction_*.json"):
+        if file.is_symlink():
+            continue
+        existing = parse(file.read_bytes())
+        if existing.get("session_id") == session:
+            seen.add(existing.get("marker_offset"))
+    event = dict(cwd=str(ROOT), session_id=session, hook_event_name="PostCompact",
+                 trigger="unknown", transcript_path=str(path))
+    created = []
+    for offset, row in transcript_rows(path):
+        if row.get("type") == "compacted" and offset not in seen:
+            created.append(handle(event, offset)["systemMessage"])
+    return {"recovered": created}
+
+
 if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["--check"]:
             reply = {"valid": True, "count": len(load_book()["decisions"])}
+        elif sys.argv[1:] == ["--recover"]:
+            reply = recover()
         else:
             reply = handle(parse(sys.stdin.buffer.read()))
         print(dump(reply))
     except Exception as exc:
         print(dump({"systemMessage": "Decision hook failed: "+type(exc).__name__+". Check project files."}))
-        if sys.argv[1:] == ["--check"]:
+        if sys.argv[1:]:
             sys.exit(1)
 ```

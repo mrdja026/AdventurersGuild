@@ -1,6 +1,7 @@
 """Install from the extracted folder. Scheme is intentionally additive."""
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import shlex
@@ -21,11 +22,16 @@ def configure():
             return {"error":"Check destination paths"}
     def quote(s):
         if os.name == "nt":
-            if any(k in s for k in '"%!\r\n'):
+            if any(k in s for k in '"%!`$\r\n'):
                 raise ValueError("Use simple paths")
             return '"'+s.replace("\\","/")+'"'
         return shlex.quote(s)
-    cmd = quote(sys.executable)+" -I -B "+quote(str(script))
+    program = quote(sys.executable)
+    if os.name == "nt":
+        # PowerShell treats a quoted command in first position as a string.
+        bare = sys.executable.replace("\\", "/")
+        program = bare if re.fullmatch(r"[A-Za-z]:/[A-Za-z0-9_./-]+", bare) else "& " + program
+    cmd = program+" -I -B "+quote(str(script))
     hook = {"type":"command","command":cmd,"timeout":15}
     conf={"hooks":{"PostCompact":[{"matcher":"^(auto|manual)$","hooks":[hook]}],
                    "SubagentStop":[{"hooks":[hook]}]}}

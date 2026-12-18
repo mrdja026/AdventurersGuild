@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert set(cfg)=={"PostCompact","SubagentStop"}
     command=cfg["PostCompact"][0]["hooks"][0]["command"]
     assert command==cfg["SubagentStop"][0]["hooks"][0]["command"]
-    script=command if os.name=="nt" else shlex.split(command)
+    script=["powershell.exe","-NoProfile","-NonInteractive","-Command",command] if os.name=="nt" else shlex.split(command)
     cli=py+[str(root/"tools/post_compact.py")]
     register = (src.parent/"Game_Decisions.json").read_bytes()
     (root/"Game_Decisions.json").write_bytes(register)
@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return json.loads((out/f"compaction_{i:04d}.json").read_bytes())
     assert run(cwd=tmp)=={} and run(trigger="other")=={} and not out.exists()
     assert "systemMessage" in call(script,b"{invalid")
-    transcript=base/"codex/sessions/rollout-abc.jsonl"
+    transcript=base/"codex/sessions/rollout-2026-12-18-abc.jsonl"
     transcript.parent.mkdir(parents=True)
     def message(role,t):
         return {"type":"response_item","payload":{"type":"message","role":role,"phase":"final_answer",
@@ -73,11 +73,24 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "systemMessage" in call(cli+["--check"],fail=True)
     run()
     assert read(14)["warnings"] and not read(14)["decisions"]
+    book.write_bytes(register)
+    with transcript.open("ab") as f:
+        f.write(json.dumps(message("user","Before a large compaction.")).encode()+b"\n")
+        f.write(b'{"timestamp":"example","ordinal":10,"type":"compacted","payload":"' + b"x"*5000000 + b'"}\n')
+    run()
+    assert read(15)["marker_offset"]==transcript.stat().st_size
+    assert read(15)["review_candidates"][-1]["what"]=="Before a large compaction."
+    env["CODEX_THREAD_ID"]="abc"
+    with transcript.open("ab") as f:
+        f.write(b'{"type":"compacted"}\n')
+    assert len(call(cli+["--recover"])["recovered"]) == 1
+    assert read(16)["source"] == "recovered_from_transcript" and read(16)["trigger"] == "unknown"
+    assert call(cli+["--recover"])["recovered"] == []
     (root/".codex/hooks.json").write_text("{}")
     assert call(install,fail=True)["error"] and (root/".codex/hooks.json").read_text()=="{}"
     other=base/"blank"
     other.mkdir()
     call(py+[str(src/"install.py"),str(other)])
     assert call(py+[str(other/"tools/post_compact.py"),"--check"])["count"]==0
-    print(json.dumps({"passed":True,"checkpoints":14,"concurrent_writers":8,"live_codex":False}))
+    print(json.dumps({"passed":True,"checkpoints":16,"concurrent_writers":8,"live_codex":False}))
 

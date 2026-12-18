@@ -1,6 +1,7 @@
 """Project-local Codex JSON checkpoints. Python 3.10+, standard library."""
 import hashlib
 import json
+import mmap
 import os
 import re
 import sys
@@ -99,7 +100,33 @@ def excerpt(raw):
     return s[:600] + ("..." if len(s) > 600 else "")
 
 
-def window(event):
+def transcript_rows(path, end=None, tail=0):
+    # Compaction records can be tens of MB because they contain replacement
+    # history. Skip that payload without decoding images or hidden content.
+    with path.open("rb") as f:
+        size = f.seek(0, 2)
+        if not size:
+            return
+        with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as data:
+            stop = min(size, end) if end is not None else size
+            start = max(0, stop-tail) if tail else 0
+            if start and data[start-1] != 10:
+                start = data.find(b"\n", start, stop)+1 or stop
+            while start < stop:
+                pos = data.find(b"\n", start, stop)
+                pos = pos+1 if pos >= 0 else stop
+                head = data[start:min(start+512, pos)]
+                if re.match(rb'^\s*\{(?:\s*"(?:timestamp|ordinal)"\s*:\s*(?:"[^"]*"|\d+)\s*,)*\s*"type"\s*:\s*"compacted"', head):
+                    yield pos, {"type":"compacted"}
+                elif pos-start <= 1024*1024 and b'"response_item"' in head:
+                    try:
+                        yield pos, parse(data[start:pos])
+                    except (ValueError, UnicodeError, RecursionError):
+                        pass
+                start = pos
+
+
+def window(event, end=None):
     # Best effort only. Never read a path outside this session's Codex rollout.
     if not CAPTURE_EXCERPTS or not event.get("transcript_path"):
         return [], None, "unavailable_or_disabled"
@@ -108,52 +135,43 @@ def window(event):
     if not path.is_relative_to(base) or not path.name.endswith("-" + event["session_id"] + ".jsonl"):
         return [], None, "path_rejected"
     current, previous, marker = [], [], None
-    with path.open("rb") as f:
-        start = max(0, f.seek(0, 2) - 4194304)
-        f.seek(start)
-        if start:
-            f.readline()
-        for raw in f:
-            try:
-                row = parse(raw)
-            except (ValueError, UnicodeError, RecursionError):
+    for offset, row in transcript_rows(path, end, 128*1024*1024):
+        if not isinstance(row, dict):
+            continue
+        if row.get("type") == "compacted":
+            marker = offset
+            previous, current = current, []
+            continue
+        item = row.get("payload")
+        if row.get("type") != "response_item" or not isinstance(item, dict) or item.get("type") != "message":
+            continue
+        role = item.get("role")
+        if role not in ("user", "assistant") or not isinstance(item.get("content"), list):
+            continue
+        if role == "assistant" and item.get("phase") not in ("commentary", "final_answer"):
+            continue
+        for b in item["content"]:
+            if not isinstance(b, dict) or b.get("type") != ("input_text" if role == "user" else "output_text"):
                 continue
-            if not isinstance(row, dict):
-                continue
-            if row.get("type") == "compacted":
-                marker = f.tell()
-                previous, current = current, []
-                continue
-            item = row.get("payload")
-            if row.get("type") != "response_item" or not isinstance(item, dict) or item.get("type") != "message":
-                continue
-            role = item.get("role")
-            if role not in ("user", "assistant") or not isinstance(item.get("content"), list):
-                continue
-            if role == "assistant" and item.get("phase") not in ("commentary", "final_answer"):
-                continue
-            for b in item["content"]:
-                if not isinstance(b, dict) or b.get("type") != ("input_text" if role == "user" else "output_text"):
-                    continue
-                t = b.get("text")
-                texts = [t]
-                if isinstance(t, str) and t.startswith("<send_user_message_question_reply>"):
-                    try:
-                        texts = [a["question"]+" "+a["answer"] for a in parse(t.split(">",1)[1].split("</",1)[0])]
-                    except (ValueError, KeyError, TypeError, IndexError):
-                        texts = []
-                for part in texts:
-                    if s := excerpt(part):
-                        current.append({"who": role, "what": s, "status": "review_required"})
-                        current = current[-40:]
-    return current or previous, marker, "bounded_draft"
+            t = b.get("text")
+            texts = [t]
+            if isinstance(t, str) and t.startswith("<send_user_message_question_reply>"):
+                try:
+                    texts = [a["question"]+" "+a["answer"] for a in parse(t.split(">",1)[1].split("</",1)[0])]
+                except (ValueError, KeyError, TypeError, IndexError):
+                    texts = []
+            for part in texts:
+                if s := excerpt(part):
+                    current.append({"who": role, "what": s, "status": "review_required"})
+                    current = current[-40:]
+    return previous if marker is not None else current, marker, "bounded_draft"
 
 
-def handle(e):
+def handle(e, recovery_offset=None):
     name = e.get("hook_event_name")
     if name not in ("PostCompact", "SubagentStop"):
         return {}
-    if name == "PostCompact" and e.get("trigger") not in ("manual", "auto"):
+    if recovery_offset is None and name == "PostCompact" and e.get("trigger") not in ("manual", "auto"):
         return {}
     if not Path(e["cwd"]).resolve().is_relative_to(ROOT):
         return {}
@@ -180,7 +198,7 @@ def handle(e):
         warnings.append("Register unavailable or invalid: "+type(exc).__name__)
         book = {"decisions": [], "contributors": {}}
     try:
-        drafts, marker, source = window(e)
+        drafts, marker, source = window(e, recovery_offset)
     except Exception as exc:
         drafts, marker, source = [], None, "unavailable"
         warnings.append("Transcript unavailable: "+type(exc).__name__)
@@ -199,6 +217,9 @@ def handle(e):
                  decisions=book["decisions"], contributors=book["contributors"],
                  review_candidates=drafts,
                  next=["Check evidence and open decisions. Use resolve_with for follow-up."])
+    if recovery_offset is not None:
+        state.update(marker_offset=recovery_offset, source="recovered_from_transcript")
+        warnings.append("Recovered after the event. Decisions reflect the register at recovery time. Original trigger unknown.")
     key = digest(state)
     state.update(recorded_utc=now(), snapshot_key=key)
     # Codex gives no unique compaction ID. Preserve each delivery, flag equivalent snapshots.
@@ -222,15 +243,44 @@ def handle(e):
     return {"systemMessage": "Saved checkpoints/"+filename+"."+note+" Check decisions and agent reports."}
 
 
+def recover():
+    """Explicit local recovery only. Never overwrite an existing checkpoint."""
+    session = os.environ["CODEX_THREAD_ID"]
+    if not re.fullmatch(r"[a-zA-Z0-9-]+", session):
+        raise ValueError("Invalid session")
+    base = (Path(os.environ.get("CODEX_HOME") or Path.home()/".codex")/"sessions").resolve()
+    path, = base.rglob("rollout-*-" + session + ".jsonl")
+    if not path.resolve().is_relative_to(base):
+        raise ValueError("Outside sessions")
+    if not OUT.resolve().is_relative_to(ROOT):
+        raise ValueError("Outside project")
+    seen = set()
+    for file in OUT.glob("compaction_*.json"):
+        if file.is_symlink():
+            continue
+        existing = parse(file.read_bytes())
+        if existing.get("session_id") == session:
+            seen.add(existing.get("marker_offset"))
+    event = dict(cwd=str(ROOT), session_id=session, hook_event_name="PostCompact",
+                 trigger="unknown", transcript_path=str(path))
+    created = []
+    for offset, row in transcript_rows(path):
+        if row.get("type") == "compacted" and offset not in seen:
+            created.append(handle(event, offset)["systemMessage"])
+    return {"recovered": created}
+
+
 if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["--check"]:
             reply = {"valid": True, "count": len(load_book()["decisions"])}
+        elif sys.argv[1:] == ["--recover"]:
+            reply = recover()
         else:
             reply = handle(parse(sys.stdin.buffer.read()))
         print(dump(reply))
     except Exception as exc:
         print(dump({"systemMessage": "Decision hook failed: "+type(exc).__name__+". Check project files."}))
-        if sys.argv[1:] == ["--check"]:
+        if sys.argv[1:]:
             sys.exit(1)
 
