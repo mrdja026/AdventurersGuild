@@ -1,24 +1,79 @@
+# Local session state
 /checkpoints/
 /.codex/hooks.json
-**/[Ll]ibrary/
-**/[Tt]emp/
-**/[Ll]ogs/
-**/[Oo]bj/
-**/[Bb]in/
-**/[Uu]ser[Ss]ettings/
-**/[Bb]uilds/
+/.codex/config.toml
+
+# Unity project caches and captures. Keep Assets (including .meta),
+# Packages and ProjectSettings in source control.
+[Ll]ibrary/
+[Tt]emp/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+/Unity/MemoryCaptures/
+/Unity/Recordings/
+/Unity/BuildReports/
+/Unity/AssetBundles/
+/Unity/sysinfo.txt
+/Unity/*.log
+/Unity/*.dmp
+
+# Local players, packaged builds and debug symbols
+[Bb]uild/
+[Bb]uilds/
+/Unity/ServerData/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+/Unity/*.unitypackage
+/Unity/*.apk
+/Unity/*.aab
+/Unity/*.app/
+/Unity/*.zip
+/Unity/*.7z
+/*.zip
+/*.7z
+
+# A Windows player exported directly into the repository or Unity root
+/*_Data/
+/Unity/*_Data/
+/*.exe
+/Unity/*.exe
+/*.dll
+/Unity/*.dll
+/D3D12/
+/Unity/D3D12/
+/MonoBleedingEdge/
+/Unity/MonoBleedingEdge/
+
+# .NET and IDE output. Week/Week.csproj is hand-written.
+[Oo]bj/
+[Bb]in/
+[Tt]est[Rr]esults/
 .vs/
 .idea/
 *.csproj.user
 *.suo
-*.blend1
-__pycache__/
-
-
-/.codex/config.toml
 /Unity/*.csproj
 /Unity/*.sln*
 /Unity/.vscode/
 /Unity/.vsconfig
-/Unity/MemoryCaptures/
-/Unity/Recordings/
+
+# Rendered trailer exports and production scratch space. Preserve source
+# recordings, approved stems, captions, Blender projects and game audio.
+/Trailer/*.mp4
+/Trailer/work/
+/Trailer/Voice/cache/
+/Music/cache/
+/Music/Approved/*.zip
+/Music/Journal.wav
+/Music/Training.wav
+/Music/Combat.wav
+/Music/Pause.wav
+*.blend[0-9]*
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
