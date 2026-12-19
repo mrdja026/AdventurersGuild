@@ -30,7 +30,12 @@ public sealed partial class GuildBoard
         for (int i = 0; i < score.Length; i++)
         {
             var clip = Resources.Load<AudioClip>("Music/" + (Arrangement)i);
-            if (!clip || !clip.LoadAudioData() || (i > 0 && i < anthem &&
+            bool requested = clip && clip.LoadAudioData();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // Web Audio decodes asynchronously. Wait before reading sample counts.
+            while (requested && clip.loadState==AudioDataLoadState.Loading) yield return null;
+#endif
+            if (!requested || (i > 0 && i < anthem &&
                 (clip.samples != score[0].clip.samples || clip.frequency != score[0].clip.frequency)))
             {
                 Debug.LogWarning("Missing or mismatched guild music " + (Arrangement)i);

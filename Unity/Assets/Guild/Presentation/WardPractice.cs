@@ -13,7 +13,7 @@ sealed partial class FigureMotion
     {
         if (triedWard) return practiceStaff!=null;
         triedWard=true;
-        string path=Path.Combine(Application.dataPath,"..",Application.isEditor ?
+        string path=Path.Combine(GuildArt.Root,Application.isEditor ?
             "Logs/EnvironmentIntake/Yard/Practice.bin" : "LocalArt/Practice.bin");
         if (!File.Exists(path)) return false;
         try

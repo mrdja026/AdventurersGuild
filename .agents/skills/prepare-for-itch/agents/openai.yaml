@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prepare for itch.io"
+  short_description: "Package and test private Guild playtests for itch.io"
+  default_prompt: "Use $prepare-for-itch to prepare and test the private browser ZIP for Adventurers Guild and report the upload steps."

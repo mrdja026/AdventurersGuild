@@ -9,7 +9,7 @@ using UnityEngine.Rendering;
 static class RangerLook
 {
     public static int Mode { get; set; } = 1;
-    static readonly string Kit = Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+    static readonly string Kit = Path.GetFullPath(Path.Combine(GuildArt.Root,
         Application.isEditor ? "Logs/Churchyard/Runtime/Ranger.bin" : "LocalArt/Ranger.bin"));
     static bool failed;
     public static bool Available => !failed && (loaded || File.Exists(Kit));

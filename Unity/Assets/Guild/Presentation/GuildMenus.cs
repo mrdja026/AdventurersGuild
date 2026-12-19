@@ -97,7 +97,8 @@ public sealed partial class GuildBoard
                 case Leaf.Camp:
                 case Leaf.Morning:
                 case Leaf.Pause: ResumeGame(); break;
-                case Leaf.Title: TurnTo(Leaf.Quit); break;
+                case Leaf.Title: if (!Application.isEditor && Application.platform==RuntimePlatform.WebGLPlayer) break;
+                    TurnTo(Leaf.Quit); break;
                 case Leaf.DisplayCheck: RevertDisplay(); break;
                 default: TurnTo(HomePage); break;
             }
@@ -165,7 +166,7 @@ public sealed partial class GuildBoard
             else if (LedgerButton(269,"Save game")) notice = SaveCampaign() ? "Campaign saved." : SaveMessage;
             if (LedgerButton(326,"Settings")) OpenSettings();
             if (LedgerButton(383,"Main menu")) TurnTo(Leaf.Leave);
-            if (LedgerButton(440,"Quit game")) TurnTo(Leaf.Quit);
+            if (Application.platform!=RuntimePlatform.WebGLPlayer && LedgerButton(440,"Quit game")) TurnTo(Leaf.Quit);
         }
         else
         {
@@ -182,7 +183,9 @@ public sealed partial class GuildBoard
                 else BeginGuild();
             }
             if (LedgerButton(354,"Settings")) OpenSettings();
-            if (LedgerButton(419,"Quit game")) TurnTo(Leaf.Quit);
+            if (Application.platform==RuntimePlatform.WebGLPlayer)
+                MenuLabel(610,427,375,48,"Saves stay in this browser on this device.",14,Sepia,true);
+            else if (LedgerButton(419,"Quit game")) TurnTo(Leaf.Quit);
         }
         MenuNotice();
     }

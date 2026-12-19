@@ -23,7 +23,7 @@ static class BlenderMotion
         attempted=true;
         try
         {
-            string folder = Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+            string folder = Path.GetFullPath(Path.Combine(GuildArt.Root,
                 Application.isEditor ? "Logs/Churchyard/Runtime" : "LocalArt"));
             using var input=new BinaryReader(File.OpenRead(Path.Combine(folder,"Actions.bin")));
             if (new string(input.ReadChars(8))!="GMOTION1") throw new InvalidDataException("Unknown motion kit");

@@ -59,6 +59,6 @@ These Blender studies put three different skeletons through the same movements. 
 
 - [Design document](docs/Guild-Game-Design.md) · [Playtest notebook](docs/Balancing.MD) · [Shared C# simulation](Unity/Assets/Guild/Simulation)
 - [Original music](Music/README.md) · [Trailer production notes](Trailer/Dawn/README.md) · [Asset credits](Unity/Assets/Guild/Resources/Courtyard/Credits.txt)
-- [Local development tools](docs/Local-Setup.md) · [Build workflow](AGENTS.md#windows-builds-g99)
+- [Local development tools](docs/Local-Setup.md) · [Windows builds](AGENTS.md#windows-builds-g99) · [Private browser playtest on itch.io](tools/web_playtest/README.md)
 
 Open `docs/prototype-0.2/index.html` in a browser to watch the local **Seal for Dawn** film and compare the Blender studies with Unity screenshots.

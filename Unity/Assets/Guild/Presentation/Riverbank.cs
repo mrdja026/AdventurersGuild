@@ -9,7 +9,7 @@ sealed partial class CourtyardWorld
     // Reuse one mesh per tree species, with the study's instance transforms.
     bool LoadBanks(Material terrain)
     {
-        string file=Path.Combine(Application.dataPath,"..",Application.isEditor ?
+        string file=Path.Combine(GuildArt.Root,Application.isEditor ?
             "Logs/EnvironmentIntake/Yard/Banks.bin" : "LocalArt/Banks.bin");
         if (!File.Exists(file)) return false;
         var bank=new GameObject("Riverside study").transform;

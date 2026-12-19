@@ -17,7 +17,7 @@ static class StationArt
         attempted = true;
         try
         {
-            var path = Path.Combine(Application.dataPath, "..", Application.isEditor
+            var path = Path.Combine(GuildArt.Root, Application.isEditor
                 ? "Logs/EnvironmentIntake/Yard/Stations.bin" : "LocalArt/Stations.bin");
             using var input = new BinaryReader(File.OpenRead(path));
             if (new string(input.ReadChars(8)) != "STAT138!") throw new InvalidDataException("Unknown station kit");

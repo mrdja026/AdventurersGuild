@@ -16,7 +16,7 @@ static class YardAdditions
         attempted=true;
         try
         {
-            string path=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+            string path=Path.GetFullPath(Path.Combine(GuildArt.Root,
                 Application.isEditor ? "Logs/EnvironmentIntake/Yard/YardAdditions.bin" : "LocalArt/YardAdditions.bin"));
             using var input=new BinaryReader(File.OpenRead(path));
             if (new string(input.ReadChars(8))!="YARD134!") throw new InvalidDataException("Unknown yard additions kit");

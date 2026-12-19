@@ -32,7 +32,7 @@ sealed partial class CourtyardWorld
         {
             if (!studyScene || studyMission!=match.Mission)
             {
-                string path=Path.Combine(Application.dataPath,"..",
+                string path=Path.Combine(GuildArt.Root,
                     Application.isEditor ? "Logs/Churchyard/Fields" : "LocalArt",
                     match.Mission+(Application.isEditor ? ".bin" : "Field.bin"));
                 if (!File.Exists(path)) return false;

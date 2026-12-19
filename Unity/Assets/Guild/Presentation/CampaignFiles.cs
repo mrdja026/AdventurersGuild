@@ -43,6 +43,12 @@ public sealed partial class GuildBoard
             Directory.CreateDirectory(SaveDirectory);
             string file=CampaignPath, temp=file+".tmp";
             byte[] bytes=Game.Save();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // IDBFS mirrors file writes to browser storage. File.Replace is not
+            // supported on every WebAssembly filesystem.
+            if (!recovered && File.Exists(file)) File.Copy(file,file+".bak",true);
+            File.WriteAllBytes(file,bytes);
+#else
             using (var output=new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
             {
                 output.Write(bytes,0,bytes.Length);
@@ -51,6 +57,7 @@ public sealed partial class GuildBoard
             // Never replace the good backup with a damaged primary.
             if (File.Exists(file)) File.Replace(temp,file,recovered?null:file+".bak");
             else File.Move(temp,file);
+#endif
             recovered=saveFailed=false;
             SaveMessage="Campaign saved.";
             return true;

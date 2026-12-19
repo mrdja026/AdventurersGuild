@@ -22,7 +22,7 @@ static class ChurchScenery
         fieldTried=true;
         try
         {
-            string path=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+            string path=Path.GetFullPath(Path.Combine(GuildArt.Root,
                 Application.isEditor ? "Logs/Churchyard/Runtime" : "LocalArt","Crossfire.bin"));
             using var input=new BinaryReader(File.OpenRead(path));
             if (new string(input.ReadChars(8))!="FIELD138") throw new InvalidDataException("Unknown field kit");
@@ -126,7 +126,7 @@ static class ChurchScenery
             detailTried=true;
             try
             {
-                string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+                string folder=Path.GetFullPath(Path.Combine(GuildArt.Root,
                     Application.isEditor ? "Logs/Churchyard/Runtime" : "LocalArt"));
                 using var input=new BinaryReader(File.OpenRead(Path.Combine(folder,"ChurchDetail.bin")));
                 if (new string(input.ReadChars(8))!="CHURCH34") throw new InvalidDataException("Unknown churchyard detail kit");
@@ -149,7 +149,7 @@ static class ChurchScenery
             tried=true;
             try
             {
-                string folder=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+                string folder=Path.GetFullPath(Path.Combine(GuildArt.Root,
                     Application.isEditor ? "Logs/Churchyard/Runtime" : "LocalArt"));
                 using var input=new BinaryReader(File.OpenRead(Path.Combine(folder,"Church.bin")));
                 if (new string(input.ReadChars(8))!="CHURCH32") throw new InvalidDataException("Unknown churchyard kit");

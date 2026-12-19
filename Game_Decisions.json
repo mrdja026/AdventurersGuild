@@ -4,6 +4,7 @@
   "contributors": {
     "user": "Mrdjan — project owner",
     "lead": "/root — design integration and decision hook",
+    "itch_git": "/root/itch_git — G153 Git exclusion reviewer",
     "balance_lab": "G148 — on-demand Guild Balance Lab analyst",
     "fidelity_review": "G141 — independent performance and graphics reviewer",
     "progression_review": "G142 — independent code and progression reviewer",
@@ -3034,6 +3035,30 @@
       "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": ["Owner requests in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0 supplied YouTube ID 9v-fAchqYy4 and asked for synchronized animation GIFs if available.", "Lead selected Retarget frames 68–84 and 177–224, split the guides and verified local gallery playback, the YouTube player and Git exclusions. No external publication."]
+    },
+    {
+      "id": "G152",
+      "topic": "Private browser playtest",
+      "decision": "Prepare a local Unity Web build for a desktop browser alongside the existing Windows download. Keep the ZIP and private runtime art out of Git. No automatic upload or access change.",
+      "rationale": "The owner asked how to offer browser play on the private itch.io project after adding the Windows ZIP.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["lead"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Browser follow-up in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0. A local build and isolated checks are lead implementation choices.", "GuildWebBuild and tools/web_playtest produced a ZIP for private play. The extracted game ran in desktop Chrome and restored an outbound party after reload. No upload or change to the itch.io project.", "G152 follow-up. Reproduced Firefox AbortError with itch.io gzip headers. The revised loader detects already decoded kits. Adventurers-Guild-Web-itch.zip passed local Firefox startup and Chrome campaign checks under these headers."]
+    },
+    {
+      "id": "G153",
+      "topic": "Repeatable private itch.io preparation",
+      "decision": "Create a prepare-for-itch skill for the Guild playtest and check Git exclusions in parallel.",
+      "rationale": "Repeat the browser packaging and verification steps, including the G152 hosted compression case, while keeping private exports and local data out of Git.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "itch_git"],
+      "resolve_with": "user",
+      "evidence": ["Owner request in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0. No publication or change to the hosted project requested.", "Lead created .agents/skills/prepare-for-itch and a reusable local smoke test. The read-only itch_git review identified temporary Unity test resources and the root LocalArt fallback. Lead applied and verified the narrow exclusions."]
     }
   ]
 }

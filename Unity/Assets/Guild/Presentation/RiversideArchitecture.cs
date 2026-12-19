@@ -17,7 +17,7 @@ static class RiversideArchitecture
         attempted=true;
         try
         {
-            string path=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+            string path=Path.GetFullPath(Path.Combine(GuildArt.Root,
                 Application.isEditor ? "Logs/EnvironmentIntake/Yard/Riverside.bin" : "LocalArt/Riverside.bin"));
             using var input=new BinaryReader(File.OpenRead(path));
             if (new string(input.ReadChars(8))!="HALL138!") throw new InvalidDataException("Unknown riverside kit");

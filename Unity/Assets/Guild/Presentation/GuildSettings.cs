@@ -48,7 +48,7 @@ public sealed partial class GuildBoard
             var saved=JsonUtility.FromJson<Options>(File.ReadAllText(PreferencesPath));
             if (saved.quality<0 || saved.quality>=QualityLabels.Length || saved.scale<75 || saved.scale>100 ||
                 saved.pan<50 || saved.pan>200 || saved.sensitivity<50 || saved.sensitivity>200) return;
-            if (sizes.Contains(new Vector2Int(saved.width,saved.height)))
+            if (Application.platform!=RuntimePlatform.WebGLPlayer && sizes.Contains(new Vector2Int(saved.width,saved.height)))
             {
                 if (!Application.isEditor && (saved.width!=Screen.width || saved.height!=Screen.height ||
                     saved.Mode!=Screen.fullScreenMode))
@@ -95,7 +95,7 @@ public sealed partial class GuildBoard
 
     void ApplySettings()
     {
-        if (!Application.isEditor && !SmokeTest && (draft.width!=currentOptions.width ||
+        if (Application.platform!=RuntimePlatform.WebGLPlayer && !Application.isEditor && !SmokeTest && (draft.width!=currentOptions.width ||
             draft.height!=currentOptions.height || draft.borderless!=currentOptions.borderless))
         {
             Screen.SetResolution(draft.width,draft.height,draft.Mode);
@@ -157,6 +157,9 @@ public sealed partial class GuildBoard
     {
         ScriptTitle(600,91,395,52,"Settings",36);
         Rule(604,148,387);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        MenuLabel(609,164,375,42,"Resize your browser or use fullscreen.",15,Sepia,true);
+#else
         if (SettingRow(154,"Display mode",draft.borderless?"Borderless":"Windowed")!=0)
             draft.borderless=!draft.borderless;
         int resolution=SettingRow(186,"Resolution",$"{draft.width} × {draft.height}");
@@ -167,6 +170,7 @@ public sealed partial class GuildBoard
             draft.width=size.x;
             draft.height=size.y;
         }
+#endif
         int quality=SettingRow(218,"Graphics quality",QualityLabels[draft.quality]);
         draft.quality=(draft.quality+quality+QualityLabels.Length)%QualityLabels.Length;
         draft.scale=Mathf.Clamp(draft.scale+5*SettingRow(250,"UI scale",draft.scale+"%"),75,100);

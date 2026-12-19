@@ -47,7 +47,12 @@ public sealed partial class GuildBoard
         tooling=GuildEngraving.Corner();
         chapterMarks=GuildEngraving.Bookmarks();
         InitBinding();
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Browsers cannot access the desktop's installed font files.
+        headingFont=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+#else
         headingFont=Font.CreateDynamicFontFromOSFont(new[]{"Georgia","Cambria","Times New Roman"},42);
+#endif
     }
 
     static Texture2D LedgerTexture(string label,int w,int h,Color32[] data)
@@ -66,7 +71,7 @@ public sealed partial class GuildBoard
         if (woodcut) Destroy(woodcut);
         if (impression) Destroy(impression);
         if (parchment) Destroy(parchment);
-        if (headingFont) Destroy(headingFont);
+        if (headingFont && Application.platform!=RuntimePlatform.WebGLPlayer) Destroy(headingFont);
     }
 
     void PaperPage(Rect r)

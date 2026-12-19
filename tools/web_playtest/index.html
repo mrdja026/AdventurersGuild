@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adventurers’ Guild · Riverside</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07141d;color:#ffda91;font:16px system-ui,sans-serif}
+canvas{width:100vw;height:100vh;display:block;outline:none}
+#cover{position:fixed;inset:0;display:grid;justify-items:center;align-content:end;padding-bottom:8vh;
+ background:#07141d url("crest.jpg") center 34% / min(100vw,145vh) auto no-repeat}
+#cover[hidden]{display:none}
+progress{width:min(72vw,460px);accent-color:#e7b76a;height:8px}
+p{max-width:85vw;text-align:center;margin:.7rem auto;line-height:1.45}
+small{color:#b6c5c9;font-size:13px}
+button{background:#183843;border:1px solid #bd985a;border-radius:5px;color:#ffda91;padding:.6em 1.5em;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="Adventurers’ Guild"></canvas>
+<div id="cover" role="status">
+  <progress max="1" value="0"></progress>
+  <p id="message">Opening the guild register…</p>
+  <small>Desktop playtest &nbsp; · &nbsp; Saves stay in this browser</small>
+  <button hidden onclick="location.reload()">Try again</button>
+</div>
+<script src="Build/Guild.loader.js"></script>
+<script>
+const canvas = document.querySelector("canvas");
+const cover = document.querySelector("#cover");
+const message = document.querySelector("#message");
+const progress = document.querySelector("progress");
+let failed = false;
+function fail(error) {
+  console.error(error);
+  failed = true;
+  cover.hidden = false;
+  progress.hidden = true;
+  message.textContent = "The guild could not open. " + error;
+  document.querySelector("button").hidden = false;
+}
+
+async function readKit(name, length) {
+  const response = await fetch("Art/" + name + ".pack");
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  // itch.io detects gzip by content, so fetch may have already decoded the kit.
+  // A plain static server delivers the identical file still wrapped in gzip.
+  const body = await response.blob();
+  const signature = new Uint8Array(await body.slice(0, 2).arrayBuffer());
+  const packed = signature[0] === 0x1f && signature[1] === 0x8b;
+  const source = packed ? new Response(body.stream().pipeThrough(new DecompressionStream("gzip"))) : body;
+  const data = new Uint8Array(await source.arrayBuffer());
+  if (data.length !== length) throw new Error("Incomplete download");
+  return data;
+}
+
+// Mount the same files as the Windows player before Unity loads the first scene.
+async function mountArt(module) {
+  const kits = __KITS__;
+  let total = 0;
+  const bytes = kits.reduce((sum, entry) => sum + entry[1], 0);
+  module.FS_createPath("/", "LocalArt", true, true);
+  async function worker() {
+    while (!failed && kits.length) {
+      const [name, length] = kits.shift();
+      const data = await readKit(name, length).catch(error => {
+        throw new Error(name + " · " + error);
+      });
+      if (failed) return;
+      module.FS_createDataFile("/LocalArt",name,data,true,false,true);
+      total += length;
+      progress.value = 0.30 + 0.65 * total / bytes;
+      message.textContent = "Loading Riverside · " + Math.round(total / bytes * 100) + "%";
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  message.textContent = "Preparing the courtyard…";
+}
+
+async function start() {
+  if (!window.DecompressionStream) throw new Error("Use a current desktop browser.");
+  await createUnityInstance(canvas, {
+    dataUrl:"Build/Guild.data",
+    frameworkUrl:"Build/Guild.framework.js",
+    codeUrl:"Build/Guild.wasm",
+    streamingAssetsUrl:"StreamingAssets",
+    companyName:"Adventurers Guild",
+    productName:"Riverside",
+    productVersion:"0.2",
+    devicePixelRatio:1,
+    autoSyncPersistentDataPath:true,
+    preRun:[module => {
+      module.addRunDependency("guild-art");
+      mountArt(module).then(()=>module.removeRunDependency("guild-art")).catch(fail);
+    }],
+    showBanner:(text,kind)=>kind==="error" ? fail(text) : console.warn(text)
+  }, fraction=>{
+    if (!failed && progress.value < .30) {
+      progress.value = fraction * .30;
+      message.textContent = "Opening the guild register · " + Math.round(fraction * 100) + "%";
+    }
+  });
+  if (!failed) {
+    cover.hidden = true;
+    canvas.focus();
+  }
+}
+start().catch(fail);
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ balance.rules
 # shaders and their .meta files visible. Existing tracked scenes stay tracked.
 /Blender-Backup/
 /PrivateAssets/
+/LocalArt/
 /Unity/LocalArt/
 /Art/**/LocalArt/
 /Art/**/SourceModels/
@@ -48,6 +49,12 @@ balance.rules
 /Unity/sysinfo.txt
 /Unity/*.log
 /Unity/*.dmp
+
+# Unity Performance Testing creates these resources only during player builds.
+/Unity/Assets/Resources/PerformanceTestRunInfo.json
+/Unity/Assets/Resources/PerformanceTestRunInfo.json.meta
+/Unity/Assets/Resources/PerformanceTestRunSettings.json
+/Unity/Assets/Resources/PerformanceTestRunSettings.json.meta
 
 # Local players, packaged builds and debug symbols
 [Bb]uild/

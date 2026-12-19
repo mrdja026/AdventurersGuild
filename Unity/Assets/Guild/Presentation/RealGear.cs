@@ -17,7 +17,7 @@ static class RealGear
         attempted=true;
         try
         {
-            string path=Path.GetFullPath(Path.Combine(Application.dataPath,"..",
+            string path=Path.GetFullPath(Path.Combine(GuildArt.Root,
                 Application.isEditor ? "Logs/Churchyard/Runtime/Gear.bin" : "LocalArt/Gear.bin"));
             using var input=new BinaryReader(File.OpenRead(path));
             if (new string(input.ReadChars(8))!="GEAR129!") throw new InvalidDataException("Unknown gear");
