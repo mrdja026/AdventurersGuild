@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventurers’ Guild · Prototype 0.2 · Visual history</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f0ebdb;--gold:#e6ba79;--mint:#a8dfc5;--line:#494339}
+body{background:#151715;color:var(--ink);margin:0 auto;max-width:2400px;padding:2.2vw 3vw;font:16px/1.5 system-ui,sans-serif}
+header,footer,nav,figcaption{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1rem}
+header,footer,figcaption{justify-content:space-between}
+header{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+time,footer,small{color:#b6b6aa;letter-spacing:.03em}
+h1{font:normal clamp(2rem,3.4vw,4.2rem)/1.15 Georgia,serif;margin:.35em 0 .45em}
+nav{gap:.35rem;margin:.75rem 0}
+a{color:inherit;text-underline-offset:.25em}
+nav a{border:1px solid transparent;padding:.42rem .75rem;text-decoration:none;border-radius:4px}
+nav a:hover{border-color:var(--gold)}
+nav a[aria-current]{background:var(--mint);color:#15261c}
+#builds{border-bottom:1px solid var(--line);padding-bottom:.85rem}
+#builds a{border-color:var(--line)}
+#builds a[aria-current]{background:var(--gold);color:#241c11}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25vw}
+figure{margin:0}figcaption{color:var(--gold);padding:.6rem 0}
+figure+figure figcaption{color:var(--mint)}
+figure a{display:block;cursor:zoom-in}
+details{margin:1.25rem 0;color:var(--gold)}
+summary{cursor:pointer;width:fit-content}
+details[open] summary{margin-bottom:.8rem}
+#wipe{position:relative;max-width:1400px;margin:auto;--split:50%;overflow:hidden}
+#wipe img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
+#wipe::after{position:absolute;content:"";top:0;bottom:0;left:var(--split);width:2px;background:var(--ink);pointer-events:none}
+#wipe input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#wipe:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px var(--line)}
+p{max-width:100ch;color:#d3cebf}
+footer{border-top:1px solid var(--line);padding:1rem 0;font-size:.875rem}
+@media(max-width:800px){body{padding:1rem}section{grid-template-columns:1fr}nav a{padding:.35rem .55rem}header{font-size:.72rem}}
+</style>
+</head>
+<body>
+<header><strong>Adventurers’ Guild &nbsp; / &nbsp; Prototype 0.2</strong><time datetime="2026-12-19">19 December 2026</time></header>
+<h1>Environment review</h1>
+<nav id="builds" aria-label="Build comparison"></nav>
+<nav id="scenes" aria-label="Choose a view"></nav>
+<main aria-live="polite">
+  <section aria-label="Image comparison">
+    <figure><figcaption></figcaption><a><img alt=""></a></figure>
+    <figure><figcaption></figcaption><a><img alt=""></a></figure>
+  </section>
+  <p id="caption"></p>
+  <details>
+    <summary>Overlay the two views · drag or use the arrow keys</summary>
+    <div id="wipe"><img alt=""><img alt=""><input type="range" min="0" max="100" value="50" aria-label="Left image coverage"></div>
+  </details>
+</main>
+<footer><span>Open either image at full size. G139 is the approved Latest player. G134 is preserved in Stable.</span>
+<a href="../planning/ENVIRONMENT-ASSETS.md">Environment sources</a></footer>
+<noscript>Enable JavaScript to switch views. <a href="blender/Churchyard.webp">Churchyard study</a> · <a href="g139/CrossfireMove.webp">Crossfire</a> · <a href="g136/Riverside.webp">Riverside</a></noscript>
+<script>
+const groups = [
+  {name:"G139 · Blender vs Latest", views:[
+    ["field","Crossfire","reference139/Crossfire","g139/CrossfireClean",
+      "Compare the grave markers, candles and foreground stones. The new Blender render uses the supplied house and lodge, plus a tiled gate. Unity uses the same meshes and baked Cycles lighting. The fighters, their shadows, the grid and the lantern are live."],
+    ["wall139","Broken Wall","reference139/BrokenWall","g139/BrokenWallClean",
+      "The arch frames the watch lantern. Two ivy-covered wall fragments provide cover on the left. The two boulders block movement. The Blender render shows the field before the companies arrive."],
+    ["patrol139","Split Patrol","reference139/SplitPatrol","g139/SplitPatrolClean",
+      "Follow the red and green banners from the stockade to the two barricades. The rocks divide the central lane. Use the overlay below to compare the two views at the same scale."],
+    ["original139","Original study","blender/Churchyard","g139/CrossfireClean",
+      "The original study uses markers for both teams. The playable scene keeps its camera and stone border. The buildings differ because the original village backdrop has unresolved reuse rights."],
+    ["crossplay","Crossfire · controls","reference139/Crossfire","g139/CrossfireMove",
+      "In Latest open F2 → Battle, choose Crossfire and start a battle with random heroes. F3 hides the controls and nameplates. The movement route and team rings stay visible."],
+    ["wallplay","Broken Wall · controls","reference139/BrokenWall","g139/BrokenWallMove",
+      "The Windows player is paused during a move. Select Track action for a closer view of the acting fighter and target. Wide view restores the full board."],
+    ["patrolplay","Split Patrol · controls","reference139/SplitPatrol","g139/SplitPatrolMove",
+      "The same turn with combat controls visible. The coloured hexes show the active route across the left flank."]
+  ]},
+  {name:"G138 → G139 · Gameplay", views:[
+    ["wallchange","Broken Wall","g138/BrokenWallMove","g139/BrokenWallMove",
+      "The ruined arch and flanking houses replace the old chapel. Compare the lantern size, ivy, stonework and foreground border."],
+    ["patrolchange","Split Patrol","g138/SplitPatrolMove","g139/SplitPatrolMove",
+      "The timber stockade now marks the patrol camp. The barrel barricades use the same cover cells as before."],
+    ["fieldchange","Crossfire","g138/CrossfireMove","g139/CrossfireMove",
+      "The player now uses Cycles lighting for the static scenery. Compare the roof shadows, grass and stone textures."],
+    ["yardchange","Training ground","g138/Riverside","g139/Riverside",
+      "The training ground keeps its playable overview. Home recentres the view. The R shortcut has been removed."]
+  ]},
+  {name:"G138 · Archive", views:[
+    ["field138","Crossfire","blender/Churchyard","g138/CrossfireClean",
+      "The Blender study marks positions with rings. The player shows the actual fighters. Compare the 73 hexes, foreground stones, graves and ground shadows. The supplied medieval house and guild lodge replace the village skyline."],
+    ["practice","Riverbank practice","blender/Riverside","g138/Practice",
+      "Both cameras frame the lodge across the river at frame 68 of the warding exercise. Unity uses the original practice motion, staff and stone circle. The water, foliage lighting and spell threads render differently in real time."],
+    ["crossing","Bridge","blender/Bridge","g138/Overlook",
+      "The overhead view shows the original bridge timbers, lanterns and rope rails. The crossing is 78 cm wider in the game to give two people room to pass."],
+    ["combat","Combat controls","blender/Churchyard","g138/CrossfireMove",
+      "The previous Crossfire preview with the combat controls visible. The active route and team rings remain on the ground."],
+    ["overview","Training ground","g136/Riverside","g138/Riverside",
+      "The overview keeps the training stations visible. The close riverbank and overhead bridge cameras are archived here. To see the ward, watch the wizard during Warding practice."],
+    ["equipment","Training equipment","g136/TrainingRacks","g138/TrainingRacks",
+      "The straw targets now show their original texture. The archery lane, practice dummies and weapon racks stay visible from the overview."],
+    ["workshop","Benches","g136/Benches","g138/Benches",
+      "The work surfaces use the bench from the supplied forge. The lock repair and arrow-making animations still use individual moving tools."],
+    ["relic","Appraisal","g136/miraWork","g138/miraWork",
+      "The stone plinth and crystal come from the supplied ARKKANE collection. The brass scale and the lighting respond to the appraisal animation."],
+    ["cargo","Freight","g136/boraWork","g138/boraWork",
+      "The imported crates follow the freight animation. The hinged lockpicking chest behind the worker still uses a separately moving lid."],
+    ["forge","Timber","g136/milosWork","g138/milosWork",
+      "The forge and its tools frame the chopping area. The splitting block and moving log pieces still use locally modelled geometry."],
+    ["camp","Camp","g136/Hearth","g138/Hearth",
+      "The same night block with the lodge windows and cask seats. The fire uses a supplied scan with a real-time flame."]
+  ]},
+  {name:"G134 · Blender vs Stable", views:[
+    ["crossfire","Crossfire","blender/Churchyard","g134/CrossfireMove",
+      "Blender frames the board with timber buildings and foreground boulders. Unity uses a ruined chapel, a tighter crop and a separate soil shader. The graves, sedge, heather and gravel came from the study. The lighter shadows and different ground make the scene look flatter."],
+    ["round","Opening round","blender/Round","g134/Battlemilos",
+      "The film and the Windows player show different encounters. Compare the lighting, the camera angle and the space around the party."],
+    ["wall","Broken Wall","blender/Churchyard","g134/BrokenWall",
+      "The churchyard is the shared style reference. Broken Wall has its own cover positions and ruined masonry."],
+    ["patrol","Split Patrol","blender/Churchyard","g134/SplitPatrolMove",
+      "The stockade and the gaps between obstacles belong to Split Patrol. The Blender still shows the shared churchyard study."],
+    ["yard","Riverside","blender/Riverside","g134/Riverside",
+      "The Blender camera looks across the water. The game keeps the training yard in view, with the forge on the left and the clinic on the right."],
+    ["bridge","Bridge","blender/Bridge","g134/Riverbank",
+      "The study and the game look at the crossing from different angles. Compare the banks, the bridge timbers and the trees."],
+    ["small","Small window","g134/BrokenWallSmall","g134/RiversideSmall",
+      "Both captures are from the approved Windows player at 1018 × 765. Compare the space left for the action and the controls."]
+  ]},
+  {name:"G136 · Earlier Riverside preview", views:[
+    ["riverside","Courtyard","g134/Riverside","g136/Riverside",
+      "The new pass adds ferns, reeds and wildflowers, replaces the painted weapon displays and changes the work surfaces. Job positions and paths stay fixed."],
+    ["bank","Riverbank","g134/Riverbank","g136/Riverbank",
+      "Look along the river for mixed-height plants and at the near end of the bridge for the revised notice board, roof and timber grain."],
+    ["tools","Benches & racks","g136/Benches","g136/TrainingRacks",
+      "Two angles from G136. The benches have bevelled edges, braces and fasteners. The training racks use the same sword and shield meshes as the party."],
+    ["timber","Timber","g134/milosWork","g136/milosWork",
+      "Milos works beside the forge. Compare the rough edges of the splitting block, its cut surface and the nearby planked crate."],
+    ["freight","Freight","g134/boraWork","g136/boraWork",
+      "Bora handles the cargo beside the forge. The chest and crates now have dressed edges, grain and visible hardware."],
+    ["appraisal","Appraisal","g134/miraWork","g136/miraWork",
+      "Mira’s appraisal stand has a dark dial with brass markings. Look behind her for the new plants and along the lower edge for the swords."],
+    ["night","Night camp","g134/Hearth","g136/Hearth",
+      "The same campfire at night shows how the new props read in low light. Some stools and training props still have simple silhouettes."]
+  ]}
+];
+const names={Churchyard:"Churchyard",Round:"Opening round",Riverside:"Riverside",Bridge:"Bridge",
+  BrokenWall:"Broken Wall",SplitPatrol:"Split Patrol",Crossfire:"Crossfire",
+  BrokenWallSmall:"Broken Wall",RiversideSmall:"Riverside",Benches:"Benches",TrainingRacks:"Training racks"};
+const labels={blender:"Blender reference",reference139:"Blender · G139",g134:"Unity · G134 · Stable",g136:"Unity · G136 · Previous preview",g138:"Unity · G138 · Archive",g139:"Unity · G139 · Latest"};
+const wipe=document.getElementById("wipe");
+const split=wipe.querySelector("input");
+split.addEventListener("input",()=>wipe.style.setProperty("--split",split.value+"%"));
+function link(title,key,current){
+  const a=document.createElement("a");
+  a.textContent=title;
+  a.href="#"+key;
+  if(current) a.setAttribute("aria-current","page");
+  return a;
+}
+function render(){
+  const key=location.hash.slice(1);
+  const group=groups.find(g=>g.views.some(v=>v[0]===key)) || groups[0];
+  const view=group.views.find(v=>v[0]===key) || group.views[0];
+  const [id,title,left,right,note]=view;
+  document.getElementById("builds").replaceChildren(...groups.map(g=>link(g.name,g.views[0][0],g===group)));
+  document.getElementById("scenes").replaceChildren(...group.views.map(([k,name])=>link(name,k,k===id)));
+  document.querySelectorAll("figure").forEach((figure,i)=>{
+    const path=i ? right : left;
+    const [source,file]=path.split("/");
+    const label=labels[source]+"  /  "+(names[file] || title);
+    figure.querySelector("figcaption").textContent=label;
+    figure.querySelector("a").href=path+".webp";
+    const image=figure.querySelector("img");
+    image.alt=label;
+    image.src=path+".webp";
+    wipe.querySelectorAll("img")[i].src=image.src;
+  });
+  split.value=50;
+  wipe.style.setProperty("--split","50%");
+  document.getElementById("caption").textContent=note;
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
