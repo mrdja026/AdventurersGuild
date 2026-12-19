@@ -1,6 +1,6 @@
 # A working day in Riverside
 
-**Implemented playtest.** The owner approved G34–G37 including night orders, reduced pay, earlier shifts and specialty priority. The research and design reasoning follow. Tuning is provisional in `Prototype.cs`. See [measured C# results](BALANCE.md).
+**Implemented playtest.** The owner approved G34–G37 including night orders, reduced pay, earlier shifts and specialty priority. The research and design reasoning follow. Tuning is provisional in `Prototype.cs`. See [week-one schedule comparisons](../Balancing.MD#week-one-at-home).
 
 ## What the owner chose
 

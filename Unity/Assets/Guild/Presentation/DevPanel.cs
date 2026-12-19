@@ -115,20 +115,32 @@ public sealed partial class GuildBoard
         for (int a=0;a<6;a++)
             MenuLabel(331+31*a,242,31,22,Prototype.StatLabel((Ability)a),12,Sepia);
 
+        // Keep the form selector clear of the seventh row after a Riverside hire.
+        int step=Game.Heroes.Count>6 ? 25 : 30;
+        int height=step-1;
         for (int i=0;i<Game.Heroes.Count;i++)
         {
             var hero=Game.Heroes[i];
             bool active=i==devHero;
-            int y=265+30*i;
-            var row=new Rect(115,y,402,29);
+            int y=265+step*i;
+            var row=new Rect(115,y,402,height);
             if (Hit(row,active ? Malachite : Wash)) SelectDevHero(i);
-            RosterFigure(new Rect(109,y,42,29),hero);
-            Text(147,y,80,29,hero.Name,14,active ? Paper : Ink,true);
-            Text(228,y,76,29,hero.Role.ToString(),13,active ? Paper : Sepia);
-            MenuLabel(303,y,28,29,hero.Level.ToString(),14,active ? Gold : Oxblood);
+            RosterFigure(new Rect(109,y,42,height),hero);
+            Text(147,y,80,height,hero.Name,14,active ? Paper : Ink,true);
+            Text(228,y,76,height,hero.Role.ToString(),13,active ? Paper : Sepia);
+            MenuLabel(303,y,28,height,hero.Level.ToString(),14,active ? Gold : Oxblood);
             for (int a=0;a<6;a++)
-                MenuLabel(331+31*a,y,31,29,hero[(Ability)a].Score.ToString(),14,active ? Paper : Ink);
+                MenuLabel(331+31*a,y,31,height,hero[(Ability)a].Score.ToString(),14,active ? Paper : Ink);
         }
+
+        int ranger=DevRangerIndex();
+        if (ranger<0) return;
+        bool available=RangerLook.Available;
+        bool enabled=DevActive || DevCanEdit;
+        Text(116,447,143,33,available ? "Form · "+Game.Heroes[ranger].Name : "Forms unavailable",14,Fern,true);
+        if (TrialButton(262,447,81,"Original",enabled,RangerLook.Mode==0)) DevRangerForm(0);
+        if (TrialButton(349,447,81,"Ranger",enabled && available,RangerLook.Mode==1)) DevRangerForm(1);
+        if (TrialButton(436,447,81,"Kaede",enabled && available,RangerLook.Mode==2)) DevRangerForm(2);
     }
 
     void TrialTraining(Hero hero)

@@ -32,7 +32,7 @@ The class column suggests a first stop. Any hero can use any merchant and train 
 
 ## Work at the crossing · G35 and G37
 
-**Weekly plan → Riverside orders** lists all twelve jobs by sponsor, posted pay and daily openings. Scroll copying moves from Thursday to Friday in even weeks. The planner previews which worker gets an opening and the outcome of a fallback. See [the working calendar](CAMP-AND-WORK.md) and [measured results](BALANCE.md). Sponsors, days and job counts remain playtest choices.
+**Weekly plan → Riverside orders** lists all twelve jobs by sponsor, posted pay and daily openings. Scroll copying moves from Thursday to Friday in even weeks. The planner previews which worker gets an opening and the outcome of a fallback. See [the working calendar](CAMP-AND-WORK.md) and [week-one schedule comparisons](../Balancing.MD#week-one-at-home). Sponsors, days and job counts remain playtest choices.
 
 ## Guild connections
 

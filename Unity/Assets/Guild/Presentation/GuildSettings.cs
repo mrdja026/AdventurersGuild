@@ -10,7 +10,8 @@ public sealed partial class GuildBoard
     struct Options
     {
         public int width, height, quality, scale, pan, sensitivity, bookAttenuation;
-        public bool borderless, reduceMotion;
+        public int musicAttenuation;
+        public bool borderless, reduceMotion, mutePages;
         public FullScreenMode Mode => borderless ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
     }
 
@@ -60,6 +61,7 @@ public sealed partial class GuildBoard
                 saved.borderless=Screen.fullScreen;
             }
             saved.bookAttenuation=Mathf.Clamp(saved.bookAttenuation,0,100);
+            saved.musicAttenuation=Mathf.Clamp(saved.musicAttenuation,0,100);
             currentOptions=saved;
             AdjustLighting(saved.quality);
         }
@@ -107,6 +109,7 @@ public sealed partial class GuildBoard
     {
         currentOptions=draft;
         if (BookLevel==0) HushBook();
+        else if (currentOptions.mutePages) paperVoice.Stop();
         AdjustLighting(currentOptions.quality);
         TurnTo(HomePage);
         if (SmokeTest) return;
@@ -138,7 +141,7 @@ public sealed partial class GuildBoard
         int change=0;
         if (Nudge(768,y,"‹")) change=-1;
         if (Nudge(950,y,"›")) change=1;
-        Fill(new Rect(609,y+34,375,1),new Color32(205,178,133,255));
+        Fill(new Rect(609,y+31,375,1),new Color32(205,178,133,255));
         return change;
     }
 
@@ -152,10 +155,11 @@ public sealed partial class GuildBoard
 
     void SettingsPage()
     {
-        Heading("Settings", "Display and controls");
-        if (SettingRow(196,"Display mode",draft.borderless?"Borderless":"Windowed")!=0)
+        ScriptTitle(600,91,395,52,"Settings",36);
+        Rule(604,148,387);
+        if (SettingRow(154,"Display mode",draft.borderless?"Borderless":"Windowed")!=0)
             draft.borderless=!draft.borderless;
-        int resolution=SettingRow(231,"Resolution",$"{draft.width} × {draft.height}");
+        int resolution=SettingRow(186,"Resolution",$"{draft.width} × {draft.height}");
         if (resolution!=0)
         {
             int index=sizes.IndexOf(new Vector2Int(draft.width,draft.height));
@@ -163,15 +167,15 @@ public sealed partial class GuildBoard
             draft.width=size.x;
             draft.height=size.y;
         }
-        int quality=SettingRow(266,"Graphics quality",QualityLabels[draft.quality]);
+        int quality=SettingRow(218,"Graphics quality",QualityLabels[draft.quality]);
         draft.quality=(draft.quality+quality+QualityLabels.Length)%QualityLabels.Length;
-        draft.scale=Mathf.Clamp(draft.scale+5*SettingRow(301,"UI scale",draft.scale+"%"),75,100);
-        draft.pan=Mathf.Clamp(draft.pan+10*SettingRow(336,"Camera speed",draft.pan+"%"),50,200);
-        draft.sensitivity=Mathf.Clamp(draft.sensitivity+10*SettingRow(371,"Mouse sensitivity",draft.sensitivity+"%"),50,200);
-        if (SettingRow(406,"Book motion",draft.reduceMotion ? "Reduced" : "Full")!=0)
+        draft.scale=Mathf.Clamp(draft.scale+5*SettingRow(250,"UI scale",draft.scale+"%"),75,100);
+        draft.pan=Mathf.Clamp(draft.pan+10*SettingRow(282,"Camera speed",draft.pan+"%"),50,200);
+        draft.sensitivity=Mathf.Clamp(draft.sensitivity+10*SettingRow(314,"Mouse sensitivity",draft.sensitivity+"%"),50,200);
+        if (SettingRow(346,"Book motion",draft.reduceMotion ? "Reduced" : "Full")!=0)
             draft.reduceMotion=!draft.reduceMotion;
         int volume=100-draft.bookAttenuation;
-        int change=SettingRow(441,"Book & dice",volume==0 ? "Off" : volume+"%");
+        int change=SettingRow(378,"Book & dice",volume==0 ? "Off" : volume+"%");
         if (change!=0)
         {
             volume=Mathf.Clamp(volume+change*10,0,100);
@@ -179,6 +183,11 @@ public sealed partial class GuildBoard
             HushBook();
             PlayBook(penVoice,Sound.Quill1,.52f,level:volume*.01f);
         }
+        if (SettingRow(410,"Page sounds",draft.mutePages ? "Off" : "On")!=0)
+            draft.mutePages=!draft.mutePages;
+        int music=100-draft.musicAttenuation;
+        int step=SettingRow(442,"Music",music==0 ? "Off" : music+"%");
+        draft.musicAttenuation=Mathf.Clamp(draft.musicAttenuation-10*step,0,100);
         if (LedgerButton(480,"Apply",true,true,606,178)) ApplySettings();
         if (LedgerButton(480,"Cancel",false,true,810,178)) TurnTo(HomePage);
         if (!string.IsNullOrEmpty(notice)) MenuLabel(612,528,370,27,notice,14,Oxblood);

@@ -8,7 +8,7 @@ public sealed partial class GuildBoard
     // Watch is a slower feed into the same clock. Neither the path nor the
     // completion of a pose can advance, delay or settle a shift.
     const int WatchDivisor = 3;
-    bool watch;
+    bool watch, playerPaused;
     float stepPreview;
     float TravelRate => watch ? 1f / WatchDivisor : Game.Speed;
     float FrameSeconds => Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
@@ -42,8 +42,16 @@ public sealed partial class GuildBoard
         ReviewWeek();
     }
 
+    // A stopped clock after loading, hiring or stepping is not a pause request.
+    void ChooseSpeed(int speed)
+    {
+        ChangeSpeed(speed);
+        playerPaused = speed == 0;
+    }
+
     public void ChangeSpeed(int speed)
     {
+        playerPaused = false;
         Game.Speed = speed;
         if (speed > 0) watch = false;
         stepPreview = 0;

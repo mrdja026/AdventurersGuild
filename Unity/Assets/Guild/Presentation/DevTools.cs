@@ -60,6 +60,32 @@ public sealed partial class GuildBoard
         devReport="";
     }
 
+    int DevRangerIndex()
+    {
+        // Display names are randomized. The founder's model ID stays fixed.
+        for (int i=0;i<Game.Heroes.Count;i++)
+            if (Game.Heroes[i].Id=="tara") return i;
+        return -1;
+    }
+
+    void DevRangerForm(int mode)
+    {
+        if (leaf!=Leaf.DevTools || devEmpty || devConfirm!=DevAction.None ||
+            (uint)mode>2 || (mode!=0 && !RangerLook.Available)) return;
+        int ranger=DevRangerIndex();
+        // Only an existing trial can change appearance during a sealed expedition.
+        if (ranger<0 || (!DevActive && !CopyForTest())) return;
+        RangerLook.Mode=mode;
+        SelectDevHero(ranger);
+        if (!WatchingBattle)
+        {
+            ShowCourtyard(false);
+            Go(Chapter.Heroes);
+        }
+        devStatus=WatchingBattle ? "Press F2 to resume the battle." :
+            "Press F2 to see "+Game.Heroes[ranger].Name+" on the Heroes page.";
+    }
+
     void CycleDevSubject(int direction)
     {
         var subjects=Prototype.Trainings;
@@ -94,6 +120,7 @@ public sealed partial class GuildBoard
     void DevDone()
     {
         if (!DevActive) return;
+        RangerLook.Mode=1;
         var original=liveGuild;
         liveGuild=null;
         devEmpty=false;
@@ -246,6 +273,7 @@ public sealed partial class GuildBoard
                 devStatus="Could not remove every save. Check file access and retry.";
                 return;
             }
+            RangerLook.Mode=1;
             liveGuild=null;
             devEmpty=false;
             recovered=saveFailed=false;

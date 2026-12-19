@@ -10,6 +10,12 @@ Read Game_Decisions.json and the relevant sections of docs/Guild-Game-Design.md.
 - At milestone boundaries record the changed files, commands actually run, outcomes, pending questions and next step in docs/planning/SCRATCHPAD.md. Keep the save format and game balance provisional unless the user has decided them.
 - Keep the first milestone small. Present the tests and a way to see the result. Verify editor and runtime claims separately from C# tests.
 
+## Blender and asset backup (G147)
+
+- The [AdventurersGuild backup folder](file:///C:/Users/Mrdjan/Documents/Blender-Backup/AdventurersGuild/) is under `Documents/Blender-Backup/AdventurersGuild`. Keep each project in its own folder. Include only guild files and specifically identified guild downloads. Never copy an entire Downloads folder.
+- Keep private source models, packed scenes, textures and runtime exports outside Git. Some irreplaceable sources live under `Unity/Logs/Churchyard`. Check the backup before removing or replacing originals. New Blender scenes under `Art/` are ignored by default. Preserve the existing tracked scenes, export scripts, Unity shaders and asset `.meta` files.
+- Use a new dated snapshot for each backup. Read `RESTORE.md` and verify `SHA256SUMS.txt` before recovery. `LocalArt.json` maps player filenames to exported assets. The local backup shares the project drive.
+
 ## Windows builds (G99)
 
 - Keep exactly three local player folders under `Unity/Builds/`. Give the owner `Latest/GuildWeek.exe` for everyday play. Use `Testing/` for disposable builds and `Stable/` for the last known working milestone. All three stay ignored. Never create per-feature player folders.

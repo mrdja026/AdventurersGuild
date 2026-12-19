@@ -290,7 +290,7 @@ sealed partial class CourtyardWorld
                 }
                 // The first sample creates any held drill tools. Include them in the layer pass.
                 actor.Motion.Pose(next, Time.unscaledTime, 0, 0);
-                foreach (var mesh in pivot.GetComponentsInChildren<MeshRenderer>(true))
+                foreach (var mesh in pivot.GetComponentsInChildren<Renderer>(true))
                 {
                     mesh.gameObject.layer = Layer;
                     mesh.shadowCastingMode = ShadowCastingMode.Off;

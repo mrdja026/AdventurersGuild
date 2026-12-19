@@ -14,7 +14,7 @@ sealed partial class CourtyardWorld
         Activity.Clinic => new Vector3(6.62f,0,2.85f),
         Activity.Restoration => new Vector3(6.1f,0,1.48f),
         Activity.Shields => new Vector3(5.1f,0,-1.4f),
-        Activity.Patrol => new Vector3(-3,.02f,-7.96f),
+        Activity.Patrol => new Vector3(-3,RiversideArchitecture.DeckHeight(-12.96f),-12.96f),
         Activity.Endurance => new Vector3(-2.9f,0,-5.98f),
         Activity.Mediation => new Vector3(-3.22f,0,1.87f),
         Activity.Persuasion => new Vector3(-2.14f,0,-1.26f),
@@ -29,7 +29,7 @@ sealed partial class CourtyardWorld
         Activity.RepairLocks => new Vector3(-.93f,0,-4.28f),
         Activity.Lockpicking => new Vector3(-4.85f,0,2.04f),
         Activity.Appraisal => new Vector3(1.1f,0,2.65f),
-        Activity.Warding => new Vector3(1.28f,0,-2.35f),
+        Activity.Warding => new Vector3(1.55f,0,-10.66f),
         Activity.Fletching => new Vector3(4.27f,0,-3.82f),
         Activity.Archery => new Vector3(6.68f,0,-4.07f),
         Activity.Freight => new Vector3(-5.12f,0,.02f),
@@ -57,7 +57,7 @@ sealed partial class CourtyardWorld
         Activity.Freight => -98,
         Activity.HeavyAxe => -148,
         Activity.Archery => Quaternion.LookRotation(Bullseye-StationPoint(task)).eulerAngles.y,
-        Activity.Warding => 107,
+        Activity.Warding => 0,
         _ => 112
     };
 
@@ -111,7 +111,7 @@ sealed partial class CourtyardWorld
             return station;
         }
         int place=terrace++;
-        point=new Vector3(11.26f-2.22f*place,0,-8.12f);
+        point=new Vector3(place==5 ? 13.48f : 11.26f-2.22f*place,0,-8.12f);
         yaw=task==Activity.Archery ? Quaternion.LookRotation(Bullseye-point).eulerAngles.y : 155;
         if (!workshops.ContainsKey((task,0))) return null;
         var extra=Bench(task,place+2,point,yaw);
@@ -119,15 +119,16 @@ sealed partial class CourtyardWorld
         return extra;
     }
 
-    // The imported straw target leans back 14 degrees. Register the coloured
-    // scoring rings and arrow impact against the front face, not its origin.
+    // The imported straw target leans back 14 degrees. Keep the impact on
+    // its textured centre and reserve the painted discs for the fallback.
     static readonly Vector3 TargetBase = new Vector3(11.68f,0,-2.68f);
     static readonly Quaternion TargetAngle = Quaternion.Euler(0,230,0);
     static readonly Vector3 Bullseye = TargetBase + TargetAngle * new Vector3(0,1.30f,.495f);
     void Targets()
     {
         Place("ArcheryTarget",10.32f,-.83f,209,1.05f);
-        Place("ArcheryTarget",TargetBase.x,TargetBase.z,230,1.1f);
+        var target=Place("ArcheryTarget",TargetBase.x,TargetBase.z,230,1.1f);
+        if (target.Find("Detailed ArcheryTarget")) return;
         var rot = TargetAngle * Quaternion.Euler(76,0,0);
         for (int i=0;i<3;i++)
         {

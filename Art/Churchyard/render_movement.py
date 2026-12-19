@@ -3,12 +3,15 @@ from pathlib import Path
 import bpy, sys
 base=Path(__file__).resolve().parents[2]
 out=base/'Unity/Logs/Churchyard'
-field=Path(bpy.data.filepath).resolve() in (out/'Field/Fit.blend',out/'Field/Crossfire.blend',out/'Field/Final.blend')
+bash=Path(bpy.data.filepath).resolve()==out/'Fizzle/Bash.blend'
+ward=Path(bpy.data.filepath).resolve()==out/'Gnasher/Ward.blend' or (bash and bpy.context.scene.name=='Crossfire | The last ward')
+shot=Path(bpy.data.filepath).resolve()==out/'Wizbang/Shot.blend'
+field=shot or ward or bash or Path(bpy.data.filepath).resolve() in (out/'Field/Fit.blend',out/'Field/Crossfire.blend',out/'Field/Final.blend')
 fight=field or Path(bpy.data.filepath).resolve() in (out/'First-Round.blend',out/'Rehearsal.blend')
 assert bpy.app.background and (fight or Path(bpy.data.filepath).resolve() in (out/'Crossfire.blend',out/'Patrol-test.blend'))
 s=bpy.context.scene
 cam,width,samples,*frames=sys.argv[sys.argv.index('--')+1:]
-s.camera=s.objects[{'wide':'Crossfire','near':'Follow the turn','film':'Round camera'}[cam]]
+s.camera=s.objects[{'wide':'Crossfire','near':'Follow the turn','film':'Round camera','bash':'Fizzle | Strike camera','ward':'Ward | Last turn','shot':'Wizbang | Marked shot'}[cam]]
 prefs=bpy.context.preferences.addons['cycles'].preferences
 try:
     prefs.compute_device_type='OPTIX'
@@ -30,6 +33,15 @@ s.render.filepath=str(out/(('round-' if fight else '')+cam+width)/'turn-')
 if field:
     folder='Proof' if Path(bpy.data.filepath).stem=='Fit' else 'Film'
     s.render.filepath=str(out/'Field'/folder/'field-')
+    if shot:
+        s.use_preview_range=False
+        s.render.filepath=str(out/'Wizbang'/('Frames'+width)/'shot-')
+    elif ward:
+        s.use_preview_range=False
+        s.render.filepath=str(out/'Gnasher'/('Frames'+width)/'ward-')
+    elif bash:
+        s.use_preview_range=False
+        s.render.filepath=str(out/'Fizzle'/('Frames'+width)/'bash-')
     if 'proxy' in frames:
         # Thin the two dense scans before deformation in this render process only.
         frames.remove('proxy')

@@ -59,7 +59,7 @@ Separate the rate of learning from time spent practising. A gifted recruit can l
 
 **Confirmed.** Repeat four blocks every day of a seven-day week. They are morning, afternoon, evening and night. The player picks training subjects, assigns paid work suited to skills and assembles expedition parties. The shared clock supports pause, 1×, 2×, 5× and 10×. Idle progress happens while simulated time runs. Closing the game does not advance the world.
 
-**Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. Every hero has access to twelve jobs and twelve subjects in the courtyard. The [balance notes](planning/BALANCE.md) track provisional class bonuses and hiring dates.
+**Confirmed activity access (G23).** Any hero can try any paid job or training subject. Classes have advantages in their specialties. Every hero has access to twelve jobs and twelve subjects in the courtyard. The [playtest notebook](Balancing.MD) tracks training and recruitment outcomes.
 
 ### Camp and daily orders · G34–G37
 
@@ -212,7 +212,7 @@ The training meters stop at +2 at levels 1–4 and +3 at 5. These meters are sep
 
 ## 08. First playable scenario
 
-The gold-only numbers in the original example below are historical. See [the current playtest](planning/BALANCE.md) for the active fixture.
+The gold-only numbers in the original example below are historical. See the [Prototype 0.2 playtest notebook](Balancing.MD) for current comparisons.
 
 **Proposed test fixture.** Follow one recruit from scouting to a failed expedition and a successful recovery. Use fixed rolls and short travel times. The following values exist only to make mistakes visible during development.
 
@@ -279,7 +279,11 @@ Ask the player why Dara trained less than expected, where the coat went, and who
 
 **Book motion and assignment feedback (G43–G44).** Turning a chapter lifts a sheet at the spine, with the previous and next spreads printed on opposite sides. Drafts, conflicts, confirmed orders, cancellations and reversals use distinct labels and ink. A sealed order bears the hero’s initial. A dated receipt ties it to the roster when the player returns. Reduced motion preserves those cues. Rendering a turn or stamping an order never advances the clock or decides the outcome.
 
-**Book sounds (G45).** Hear the binding open and close, paper lift, the nib scratch in a new draft and the signet press into wax. A short stroke crosses out a cancelled or reversed order. A conflict earns a light tap. The roster receipt stays silent. Book volume and motion are independent preferences.
+**Book sounds (G45, G69).** Hear the binding open and close, paper lift, the nib scratch in a new draft and the signet press into wax. A short stroke crosses out a cancelled or reversed order. A conflict earns a light tap. The roster receipt stays silent. Page sounds can be silenced separately. The volume of the book and dice, music level and book motion are independent preferences.
+
+**Gameplay music (G68).** [Lanterns on the River](../Music/README.md) plays quietly behind the journal and title screen. The courtyard and Training chapter share a folk dance. Drums, horns and wordless voices enter when the player watches a fight. An encounter running in the background leaves the current arrangement alone. All three arrangements share a pulse that continues through pauses and changes in simulation speed.
+
+**Official game anthem (G85, G90, G91).** The owner approved the [MittenSong recording of Down, Down, Down, Down the Mitten](../Music/Down-the-Mitten.mp3). It opens with a female lead humming over harp. The low choir sings all four “down”s with her, then softens as she calls Mitten’s name. Brass and drums build to the final chorus. Hear it in the pause menu or when deliberately pausing in the courtyard, on Training or while watching a battle. Reading the journal stays quiet. Automatic clock stops keep the current view’s usual score.
 
 **Implemented interface trial (G39–G42).** The guild book opens on the company’s daily roster. The courtyard also links directly to a standing adventurer and to Riverside. The linked pages share the selected adventurer and weekly block. Hero sheets display scores, modifiers, progress, fatigue and class specialties. A preview stage poses the same rigged miniatures as the courtyard. Practising in the folio has no effect on rewards.
 

@@ -10,7 +10,10 @@ public sealed partial class GuildBoard
     void Start()
     {
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-guildSmoke") >= 0)
-            StartCoroutine(CheckRecruitment());
+            StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildCast") >= 0
+                ? CheckCast() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildRanger") >= 0
+                ? CheckRanger() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildMusic") >= 0
+                ? CheckMusic() : CheckRecruitment());
     }
 
     IEnumerator CheckRecruitment()

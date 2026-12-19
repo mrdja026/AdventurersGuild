@@ -11,6 +11,7 @@ sealed partial class CourtyardWorld
     };
     Transform hearth;
     Light firelight;
+    Material ember;
     readonly Transform[] flames = new Transform[7];
     float fireTime;
     int litPart = -1;
@@ -33,14 +34,13 @@ sealed partial class CourtyardWorld
                 new Vector3(.15f,.81f,.15f),hearth);
             log.localRotation=Quaternion.Euler(87,60*i,0);
         }
-        var ember=new Material(paint);
-        ember.EnableKeyword("_EMISSION");
-        ember.SetColor("_BaseColor",new Color(1,.55f,.08f));
-        ember.SetColor("_EmissionColor",new Color(2.8f,.52f,.03f));
+        YardAdditions.Replace(hearth,"Campfire");
+        ember=new Material(Resources.Load<Shader>(Folder+"HearthFlame"));
         for(int i=0;i<flames.Length;i++)
         {
             var p=Quaternion.Euler(0,i*59,0)*Vector3.forward*(i==0 ? 0 : .18f);
-            flames[i]=MakePiece(PrimitiveType.Sphere,ember,p+Vector3.up*.38f,Vector3.one*.2f,hearth);
+            flames[i]=MakePiece(PrimitiveType.Quad,ember,p+Vector3.up*.38f,Vector3.one*.2f,hearth);
+            flames[i].GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         var lamp=new GameObject("Firelight").transform;
         lamp.SetParent(hearth,false);
@@ -60,23 +60,27 @@ sealed partial class CourtyardWorld
             litPart=part;
             bool night=part==3, evening=part==2;
             hearth.gameObject.SetActive(night);
-            RenderSettings.sun.color=night ? new Color(.56f,.69f,1) :
-                evening ? new Color(1,.70f,.43f) : new Color(1,.91f,.77f);
-            RenderSettings.sun.intensity=night ? .53f : evening ? 1.74f : 2.15f;
-            RenderSettings.ambientSkyColor=night ? new Color(.22f,.26f,.43f) : new Color(.76f,.83f,.96f);
-            RenderSettings.ambientEquatorColor=night ? new Color(.25f,.21f,.28f) : new Color(.65f,.63f,.62f);
-            RenderSettings.ambientGroundColor=night ? new Color(.17f,.13f,.16f) : new Color(.49f,.42f,.38f);
+            var sun=RenderSettings.sun;
+            sun.transform.rotation=Quaternion.Euler(evening ? 25 : part==0 ? 34 : 41,52,0);
+            sun.shadowStrength=.93f;
+            sun.color=night ? new Color(.56f,.69f,1) :
+                evening ? new Color(1,.70f,.43f) : new Color(1,.89f,.74f);
+            sun.intensity=night ? .53f : evening ? 1.74f : 2.27f;
+            RenderSettings.ambientSkyColor=night ? new Color(.22f,.26f,.43f) : new Color(.73f,.82f,.95f);
+            RenderSettings.ambientEquatorColor=night ? new Color(.25f,.21f,.28f) : new Color(.56f,.58f,.63f);
+            RenderSettings.ambientGroundColor=night ? new Color(.17f,.13f,.16f) : new Color(.37f,.30f,.23f);
         }
         if (part!=3) return;
         fireTime+=delta;
+        ember.SetFloat("_Seconds",fireTime);
         firelight.intensity=5.3f+.55f*Mathf.Sin(11*fireTime)+.35f*Mathf.Sin(17*fireTime);
         for(int i=0;i<flames.Length;i++)
         {
             float h=(i==0 ? .74f : .43f)+.12f*Mathf.Sin(fireTime*9+i*3)+.06f*Mathf.Cos(fireTime*17+i);
-            flames[i].localScale=new Vector3(.19f,h,.19f);
-            flames[i].localRotation=Quaternion.Euler(i*3,0,12*Mathf.Sin(i+fireTime*7));
+            flames[i].localScale=new Vector3(i==0 ? .52f : .33f,h,1);
+            flames[i].localRotation=Quaternion.Euler(12,-23+i*37,12*Mathf.Sin(i+fireTime*7));
             var p=flames[i].localPosition;
-            p.y=.23f+h*.42f;
+            p.y=.12f+h*.45f;
             flames[i].localPosition=p;
         }
     }

@@ -4,6 +4,10 @@ Launch [Latest/GuildWeek.exe](Unity/Builds/Latest/GuildWeek.exe) for everyday pl
 
 When work finishes in parallel, build the combined project into **Testing** and verify it before promoting it to **Latest**. See the [build workflow](AGENTS.md#windows-builds-g99).
 
+Open the [Prototype 0.2 visual history](docs/prototype-0.2/index.html) locally to compare the Blender studies, the approved environments and the Riverside workstations. The gallery includes its own images and works offline.
+
+In [Latest](Unity/Builds/Latest/GuildWeek.exe), open **F2 → Battle**, select **Broken Wall**, **Split Patrol** or **Crossfire**, then choose **Battle with random heroes**. Use **F3** to toggle controls and **Track action** to zoom in. Compare the wide view with the [Blender renders](docs/prototype-0.2/index.html#field). **Home** recentres the training ground. The R camera shortcut has been removed.
+
 ### Follow a hero’s development
 
 Open **Heroes → Development Journey**. Choose an ability or skill and select a weekly bar for completed sessions, drills and points. The bars show whole scores and earned ranks. Select a dated milestone to revisit that week. **Level tree** connects each earned level to its expedition, automatic power and feat. Choose pending feats under **Perks** at home.
@@ -71,7 +75,11 @@ Editable Blender files and generation scripts live in [Art](Art). The player ani
 
 Choose a chapter tab to turn the page. You can switch tabs during a turn. Click the moving sheet to lay it flat. **Settings → Book motion → Reduced** makes chapter changes instant and keeps the written feedback and wax seals.
 
-**Settings → Book & dice** previews the quill as you adjust the volume. Choose **Off** for silence, then **Apply**. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry. The local [15-second preview](Unity/Logs/BuildPreviews/Sound/BookSounds.mp4) includes the player’s stereo mix.
+**Settings → Music** previews the volume while you adjust it. Choose **Apply** to keep it. [Lanterns on the River](Music/Lanterns-on-the-River.mp3) moves from quiet harp in the journal to a flute and lute dance in the courtyard and on the Training page. Watch a fight for drums and a wordless choir. Open the journal during combat to hear the quieter arrangement return.
+
+**Pause** in the courtyard or during combat, or open the pause menu, to hear [Down, Down, Down, Down the Mitten](Music/Down-the-Mitten.mp3). A solo voice and harp open the song before the low choir joins the refrain. Vocals by CHiAKi (DiffSinger). The journal stays quiet when the clock is stopped. [Listen to the score](Music/README.md) or try the [latest player](Unity/Builds/Latest/GuildWeek.exe).
+
+**Settings → Page sounds → Off** mutes opening, closing and turning the pages. **Book & dice** controls the whole set of effects and previews the quill. Choose **Apply** to keep the changes. Try editing an evening in **Week**. Change the training subject to hear the nib on paper, seal it to hear the signet land, then undo to hear the stroke across the old entry.
 
 Try Vuk’s Monday evening shift. Choose **Training → Lockpicking** and look for the draft ribbon, the original task and the projected effect. **Seal order** marks the shift with a wax impression bearing his initial. **Day roster** highlights the changed block and shows a dated receipt. Red conflict messages explain which paid shift would need to change. **Undo order** restores the previous order.
 
@@ -116,7 +124,7 @@ dotnet run --project Week -- balance
 dotnet run --project Week -- encounters
 ~~~
 
-The `balance` command compares opening recruitment and week-one results across ten schedules. See the [balance notes](docs/planning/BALANCE.md) for week-one costs and policy comparisons.
+The `balance` command compares opening recruitment and week-one results across ten schedules using the original roster. See the [Prototype 0.2 playtest notebook](docs/Balancing.MD) for current observations and proposed experiments.
 
 The console project compiles the same plain C# files as the Unity assembly `Guild.Simulation`. The separate `Guild.Unity` assembly handles input and presentation. The simulation accepts explicit elapsed milliseconds. It never reads the wall clock.
 

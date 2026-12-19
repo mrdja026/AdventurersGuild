@@ -51,26 +51,26 @@ sealed partial class CourtyardWorld
         Landscape();
         BuildHearth();
         notices=BuildNoticeBoard();
-        Place("Hall",-3,5.8f,180);
+        if (RiversideArchitecture.Lodge==null) Place("Hall",-3,5.8f,180);
         Place("Clinic",7.4f,6.8f,202);
         Place("Timber",-10,-1.1f,141);
         Place("well",-2.8f,-3.6f,166);
-        Place("crate",-7.4f,2.3f,171);
+        DressYardProp(Place("crate",-7.4f,2.3f,171),"crate");
         Place("Barrel",-7.2f,1.5f,185);
         Place("Barrel",4.8f,4.1f,176);
-        Place("crate",5.35f,4.2f,220);
+        DressYardProp(Place("crate",5.35f,4.2f,220),"crate");
         Place("Barrel",-8.65f,-2.85f,164);
         Place("Axe",-9.5f,-2.95f,176,1.1f);
-        Place("crate",-9.25f,-3.55f,136);
+        DressYardProp(Place("crate",-9.25f,-3.55f,136),"crate");
         for (int i=0; i<2; i++) Place("Palisade",8.75f+2.03f*i,1.78f,180,.82f);
-        Place("swordWall",3.6f,1.36f,-7);
-        Place("sheildWall",5.1f,1.33f,0);
-        Place("spearRack",9.8f,1.08f,180);
+        DressYardProp(Place("swordWall",3.6f,1.36f,-7),"swordWall");
+        DressYardProp(Place("sheildWall",5.1f,1.33f,0),"sheildWall");
+        DressYardProp(Place("spearRack",9.8f,1.08f,180),"spearRack");
         Targets();
         Arcane = SpellLight();
         OpenYard();
         Place("Barrel",3.05f,.78f,175);
-        Place("crate",3.38f,.04f,192);
+        DressYardProp(Place("crate",3.38f,.04f,192),"crate");
         ring = MakeRing();
         outline = MakeOutline();
     }
@@ -90,6 +90,10 @@ sealed partial class CourtyardWorld
             var tex = Resources.Load<Texture2D>(Folder+"Props/"+name.Substring(5));
             if (!tex) Debug.LogError($"Missing yard texture {name}");
             mat.SetTexture("_BaseMap",tex);
+            if (name=="Prop_swordWall" || name=="Prop_sheildWall")
+                mat.SetColor("_BaseColor",new Color(.86f,.54f,.34f));
+            if (name=="Prop_crate")
+                mat.SetColor("_BaseColor",new Color(.60f,.54f,.46f));
         }
         paints.Add(name,mat);
         return mat;
@@ -116,6 +120,9 @@ sealed partial class CourtyardWorld
             }
             renderer.sharedMaterials = materials;
         }
+        YardLook.Replace(instance.transform,name);
+        if (name=="well") DetailedWell(instance.transform);
+        if (name=="Rock" || name=="Bush") DetailedNature(instance.transform,name);
         return instance.transform;
     }
 
@@ -168,7 +175,7 @@ sealed partial class CourtyardWorld
             float angle= i==4 ? 42 : 132 + i*12;
             var task = game.Current(hero.Id);
             Workshop workshop=null;
-            if (task==Activity.Gate) { pos=new Vector3(-3.45f,.02f,-11.5f); angle=180; }
+            if (task==Activity.Gate) { pos=new Vector3(-3.45f,RiversideArchitecture.DeckHeight(-16.5f),-16.5f); angle=180; }
             else if (task!=Activity.Idle && task!=Activity.Expedition) workshop=Seat(task,out pos,out angle);
             var actor = Actor(hero.Id);
             if (task==Activity.Expedition)
@@ -196,7 +203,7 @@ sealed partial class CourtyardWorld
         {
             string scout=Prototype.RecruiterNames[i];
             bool away=game.Scout==scout && game.BlocksUntilReturn>0 && game.BlocksUntilReturn<=Prototype.TripBlocks;
-            var pos=away ? new Vector3(-2.55f,.02f,-9.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
+            var pos=away ? new Vector3(-2.55f,RiversideArchitecture.DeckHeight(-14.35f),-14.35f) : new Vector3(-1.4f+i*1.65f,0,.35f);
             if (!away && night) pos=new Vector3(.15f+i*1.22f,0,.32f);
             Actor(i==0 ? "sena" : "oleg").Move(pos,away ? 180 : 130+i*86,Activity.Idle,elapsed,realSeconds);
         }

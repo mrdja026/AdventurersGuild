@@ -18,8 +18,10 @@ sealed class YardRoute
         Ground(4.76f,-3.21f),Ground(5.57f,-3.24f), Ground(6.56f,-2.6f),
         Ground(5.68f,-2.77f), Ground(8.24f,-2.49f), Ground(7.59f,-3.21f),
         Ground(-1.4f,-5.35f), Ground(-3.25f,-5.72f), Ground(-4.1f,-5.15f), // bank
-        Ground(-3.45f,-6.45f), Ground(-2.55f,-6.45f), // bridge approach
-        new Vector3(-3.45f,.02f,-10.2f),
+        Ground(-3.45f,-11.38f), Ground(-2.55f,-11.38f), // bridge approach
+        new Vector3(-3.45f,RiversideArchitecture.DeckHeight(-15.2f),-15.2f),
+        Ground(-1.32f,-8.55f), Ground(-.97f,-10.34f), Ground(2.29f,-8.39f), // ward
+        Ground(-.3f,-9.72f), Ground(.7f,-9.83f), Ground(4.12f,-8.42f), // behind the board
         Ground(.8f,1.36f), Ground(1.68f,1.08f), Ground(2.18f,.65f),
         Ground(2.86f,2.42f), Ground(3.3f,2.48f), Ground(5.35f,2.59f) // clinic
     };
@@ -33,11 +35,12 @@ sealed class YardRoute
         (3.38f,.04f,1.04f), (3.36f,1.2f,1), (4.85f,1.33f,.97f),
         (4.8f,4.1f,.92f), (5.35f,4.2f,.92f), (7.38f,3.16f,.78f),
         // Benches, lockbox, relic plinth, freight pallet, ward and axe post.
-        (1.28f,-2.35f,1.05f),(-.18f,-4.6f,1.09f), (5.16f,-4.24f,.93f), (-5.74f,2.12f,.94f), (1.9f,2.33f,.91f),
-        (-5.8f,-.08f,.93f), (2.1f,-2.6f,1.06f), (-5.61f,-5.51f,.79f),
+        (1.55f,-10.66f,1.05f),(-.18f,-4.6f,1.09f), (5.16f,-4.24f,.93f), (-5.74f,2.12f,.94f), (1.9f,2.33f,.91f),
+        (-5.8f,-.08f,.93f), (-5.61f,-5.51f,.79f),
+        (-.2f,-8.65f,.88f), (1.14f,-8.37f,.88f), // both halves of the posting board
         (-5.76f,-1.93f,.75f), (-.66f,-.91f,.67f), (-.7f,2.42f,.84f), (8.66f,-3.55f,.88f),
         (-3.5f,.2f,1), (-1.4f,.35f,.95f), (.25f,.35f,.95f), (-2.05f,2.41f,.8f),
-        (-6.45f,-3.45f,.95f), (5.1f,-1.4f,.98f), (-2.55f,-9.35f,.82f)
+        (-6.45f,-3.45f,.95f), (5.1f,-1.4f,.98f), (-2.55f,-14.35f,.82f)
     };
 
     readonly List<(Vector3 p, float metres)> points = new List<(Vector3, float)>();
@@ -86,7 +89,10 @@ sealed class YardRoute
             var b = points[i];
             if (metres > b.metres) continue;
             var a = points[i-1];
-            return Vector3.Lerp(a.p,b.p,Mathf.InverseLerp(a.metres,b.metres,metres));
+            var p=Vector3.Lerp(a.p,b.p,Mathf.InverseLerp(a.metres,b.metres,metres));
+            if (p.z < -11.38f && p.x < -1.8f)
+                p.y=RiversideArchitecture.DeckHeight(p.z);
+            return p;
         }
         return points[points.Count-1].p;
     }
@@ -94,11 +100,11 @@ sealed class YardRoute
     static bool Clear(Vector3 a, Vector3 b)
     {
         // Only enter the bridge along a lane between the rails.
-        bool OnBridge(Vector3 p) => p.z < -6.6f && p.x < -1.8f;
+        bool OnBridge(Vector3 p) => p.z < -11.45f && p.x < -1.8f;
         if (OnBridge(a)!=OnBridge(b))
         {
             var bank=OnBridge(a)?b:a;
-            if (bank.z > -6.45f || bank.x < -3.7f || bank.x > -2.3f) return false;
+            if (bank.z > -11.38f || bank.x < -3.7f || bank.x > -2.3f) return false;
         }
         Vector3 delta = b-a;
         float length2 = delta.sqrMagnitude;

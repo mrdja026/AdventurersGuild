@@ -2,6 +2,73 @@
 
 The [weapons and armor request](../../docs/planning/EQUIPMENT-ART.md) covers the whole cast. Milos's sword is fused to his glove. His buckler is a separate prop made for this round.
 
+The [reusable animation library](../../docs/Animation-Library.md) lists the five shared actions, rig-specific combat performances, source scripts and private dependencies.
+
+## Wizbang's Marked shot · G122
+
+Open `Unity/Logs/Churchyard/Wizbang/Shot.blend` and press Space to play frames 331–403, or watch `Shot.mp4` with the replay sound. The Rogue draws the supplied bow on the original path. The camera follows the broadhead to Mira. This angle hides six background fighters and uses linked village scenery behind the archer. Use `Field/Final.blend` for the original round.
+
+Run from the project root after the shared motion and ward studies. Save manual edits separately before regenerating the local output.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+$yard = 'Unity/Logs/Churchyard'
+& $blender --background --factory-startup --disable-autoexec "$yard/Gnasher/Ward.blend" --python-exit-code 1 --python Art/Churchyard/shot.py
+& $blender --background --factory-startup --disable-autoexec "$yard/Wizbang/Shot.blend" --python-exit-code 1 --python Art/Churchyard/check_field.py
+& $blender --background --factory-startup --disable-autoexec "$yard/Wizbang/Shot.blend" --python-exit-code 1 --python Art/Churchyard/render_movement.py -- shot 1280 14 331-403
+ffmpeg.exe -n -framerate 24 -start_number 331 -i "$yard/Wizbang/Frames1280/shot-%04d.png" -ss 13.75 -i "$yard/First-Round.wav" -t 3.041667 -c:v libx264 -crf 15 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart "$yard/Wizbang/Shot.mp4"
+```
+
+## Shared motion · G121
+
+Open `Unity/Logs/Churchyard/Retarget/Motion.blend` and press Space, or watch the labelled `Motion.mp4` beside it. From left to right, the Viking, Rogue and Wizard perform the same in-place motions at 24 fps. These are hard cuts between independent samples. The first four originate in the Viking package. Cast is an original two-handed gesture. All three rigs retain their own skeletons.
+
+| Action | Frames | Source |
+| --- | --- | --- |
+| Walk | 1–67 | Viking walk |
+| Run | 68–101 | Two run cycles |
+| Strike | 102–141 | Viking attack2 |
+| Block | 142–176 | Viking block |
+| Cast | 177–224 | Procedural gesture in retarget.py |
+
+Each armature has a **Shared movements** track in Blender's Nonlinear Animation editor. Select an armature in the Outliner and unhide it to inspect the bones. Reuse the named actions on the corresponding rig. Equipment visibility, shield orientation and spell effects are separate object keys in this study.
+
+`retarget.py` maps anatomical joints, compensates for different rest angles and distributes motion along the Rogue's longer spine chain. For another rig, map its joints in `aliases`, check the bind pose, identify its foot meshes and test its clothing and grip. The current adapters assume upright, forward-facing rigs with Z up and forward along negative Y. Motion stays outside the simulation.
+
+Rebuild locally from the G118 archives using Python, 7-Zip, Blender and FFmpeg. Generated study files are replaced, so keep any manual edits in a separate copy.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+$study = 'Unity/Logs/Churchyard/Retarget/Motion.blend'
+python -I -B Art/Churchyard/motion_sources.py
+& $blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python Art/Churchyard/motion_study.py
+& $blender --background --factory-startup --disable-autoexec $study --python-exit-code 1 --python Art/Churchyard/check_motion.py
+& $blender --background --factory-startup --disable-autoexec $study --python-exit-code 1 --python Art/Churchyard/render_motion.py
+python -I -B Art/Churchyard/encode_motion.py
+```
+
+## The last ward · G120
+
+Open `Unity/Logs/Churchyard/Gnasher/Ward.blend` and press Space. The separate preview covers frames 815–906. The supplied wizard takes Gnasher's place for a casting test. She approaches with Arcanexus, plants the staff and raises a ward for the existing Brace on frame 876. The original round and Mira remain available in G117.
+
+The local inputs are G119's saved Bash.blend, the character in Gnasher/Chubby magic girl.blend and the archived staff in SourceModels/gift_arcanexus_arcane_magic_staff_blender.zip. SourceModels/received.json lists the eight retained source files and their hashes. These private files are outside version control.
+
+From the project root, use Blender in background mode with `--factory-startup --disable-autoexec` and the following arguments. The first command regenerates Ward.blend, so save manual edits separately.
+
+```text
+Unity/Logs/Churchyard/Fizzle/Bash.blend --python-exit-code 1 --python Art/Churchyard/ward.py
+Unity/Logs/Churchyard/Gnasher/Ward.blend --python-exit-code 1 --python Art/Churchyard/check_field.py
+Unity/Logs/Churchyard/Gnasher/Ward.blend --python-exit-code 1 --python Art/Churchyard/render_movement.py -- ward 1120 10 815-906
+```
+
+## Fizzle's shield bash · G119
+
+Open `Unity/Logs/Churchyard/Fizzle/Bash.blend` and press Space. The strike camera loops frames 759–812. Frame 780 is the hit. Milos and Vuk are hidden for this close-up. Use the original G117 file for the full round. The local `Bash.mp4` includes the corresponding Crossfire effects.
+
+To rebuild from the guild root, run Blender in the background on `Unity/Logs/Churchyard/Field/Final.blend` with `--disable-autoexec --python-exit-code 1 --python Art/Churchyard/fizzle.py`. The script reads the supplied `modular-medieval-armor` and `medieval-shield` folders from Downloads. Pass `-- <asset-directory>` to use another location. Rebuilding replaces the generated Bash.blend. Save any manual changes separately first.
+
+Run `check_field.py` on the saved Bash.blend as for G117. Render with `render_movement.py -- bash 1280 14 759-812` on that same file. Keep the private inputs and outputs local.
+
 ## The guild takes the field · G117
 
 Open `Unity/Logs/Churchyard/Field/Final.blend`. Press Space for round one. Round camera cuts between the action and wider views. The Crossfire camera shows the full board. The four guild adventurers use the realistic G115 rigs. All five opponents retain their game figures and G113 actions.

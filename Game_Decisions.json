@@ -4,6 +4,15 @@
   "contributors": {
     "user": "Mrdjan — project owner",
     "lead": "/root — design integration and decision hook",
+    "fidelity_review": "G141 — independent performance and graphics reviewer",
+    "progression_review": "G142 — independent code and progression reviewer",
+    "balance_review": "G143 — provisional balance reviewer",
+    "wall_scene": "/root/wall_scene — Broken Wall Blender layout",
+    "patrol_scene": "/root/patrol_scene — Split Patrol Blender layout",
+    "crossfire_scene": "/root/crossfire_scene — Crossfire and shared skyline",
+    "field_match": "/root/field_match — Crossfire environment",
+    "lodge_match": "/root/lodge_match — Riverside architecture",
+    "station_match": "/root/station_match — training and work equipment",
     "mentoring": "/root/mentoring — mentoring design",
     "retired_staff": "/root/retired_staff — staff design",
     "godot_blender": "/root/godot_blender — asset workflow research",
@@ -49,6 +58,8 @@
     "folio": "/root/folio — book art direction",
     "atlas": "/root/atlas — character and map review",
     "demand": "/root/demand — Riverside employment research",
+    "score": "/root/score — trailer composition",
+    "narration": "/root/narration — trailer voice",
     "hearth": "/root/hearth — effort, morale and mentorship",
     "valor": "/root/valor — autonomous choices and class perks",
     "illuminator": "/root/illuminator — illustrated personal chronicles and training reports",
@@ -69,7 +80,22 @@
     "bookbinder": "/root/ledger — animated guild ledger",
     "gait": "/root/gait — planted steps for the realistic party",
     "lance": "/root/lance — Mira's combat animation",
-    "clearance": "/root/clearance — battlefield verification"
+    "clearance": "/root/clearance — battlefield verification",
+    "mercenaries": "/root/mercenaries — fighter, barbarian and ranger asset research",
+    "spellcasters": "/root/spellcasters — wizard and cleric asset research",
+    "armourer": "/root/armourer — modular equipment research",
+    "scout": "/root/scout — Blender character listing research",
+    "wardrobe": "/root/wardrobe — F2 form controls",
+    "rangercheck": "/root/rangercheck — packaged transformation checks",
+    "cast_assets": "/root/cast_assets — realistic party asset preparation",
+    "cast_viking": "/root/cast_viking — Viking and wizard asset preparation",
+    "cast_checks": "/root/cast_checks — integrated player verification",
+    "sword_fix": "/root/sword_fix — Milos sword separation",
+    "gear_fit": "/root/gear_fit — reusable equipment",
+    "blender_motion": "/root/blender_motion — Blender animation transfer",
+    "yard_retrofit": "/root/yard_retrofit — Riverside training yard",
+    "church_retrofit": "/root/church_retrofit — churchyard battle",
+    "book_retrofit": "/root/book_retrofit — physical ledger styling"
   },
   "decisions": [
     {
@@ -893,6 +919,23 @@
       ]
     },
     {
+      "id": "G38",
+      "topic": "Thirty-second guild teaser",
+      "decision": "Show a guild day with a fade-in, animated work and practice, accelerated time and Next block. Use the game's visual fidelity, epic narration, an original cinematic score and the closing line Coming soon (prolly never).",
+      "rationale": "Show the owner how choices in the playable courtyard look in motion. The closing gag makes no release commitment.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "score", "narration"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's trailer request. The working title and game tuning remain provisional.",
+        "Trailer/Adventurers-Guild.mp4 and Trailer/README.md. The lead filmed a copy of the Skills player and added trailer-only camera, sunlight, titles, sound effects, mix and captions. FFprobe verified 720 frames and matching 30-second audio and video.",
+        "/root/score agent_id 01a289b3-bc5b-72f3-8995-43dfa0c4e42f composed The Fourth Bell.",
+        "/root/narration agent_id 01a289b3-db63-7773-ade1-9e62e1397831 produced eight synthetic voice takes."
+      ]
+    },
+    {
       "id": "G39",
       "topic": "Planning and training",
       "decision": "Give Training and Work dedicated pages and review the assignment and fallback together before sealing a weekly order.",
@@ -1577,6 +1620,51 @@
       ]
     },
     {
+      "id": "G68",
+      "topic": "Riverside gameplay music",
+      "decision": "Compose a relaxing medieval folk and orchestral score with harp, wooden flute and warm strings. Give the journal a quiet arrangement, use the training arrangement throughout the courtyard and Training page, and bring in big drums and wordless choir for watched combat. Include smooth transitions, independent music volume and listening files.",
+      "rationale": "Keep long planning sessions comfortable and let the player hear the difference when watching a fight.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner's gameplay music request and four interview answers. Separate from G38 and the future campaign finales in G47.",
+        "Music/riverside.py and instruments.py, Resources/Music, GuildMusic.cs, GuildSettings.cs and the Windows MusicCheck stereo capture. The shared 64 bars, menu and travel arrangement and 1.65 second fade are implementation choices."
+      ]
+    },
+    {
+      "id": "G69",
+      "topic": "Gentler paper sounds",
+      "decision": "Soften the harsh page turns in the guild book.",
+      "rationale": "The owner found the existing paper sound uncomfortable. Retain the physical feedback in G45.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner feedback while commissioning the gameplay score.",
+        "tools/folio_paper.py, BookFoley.cs and GuildSettings.cs. All three turns measure 12 dB lower RMS than the prior files. Page mute and twelve book cues checked in the Music player."
+      ]
+    },
+    {
+      "id": "G70",
+      "topic": "Down, Down, Down the River",
+      "decision": "Add a cinematic pause score with trumpets, drums, choir and waves. Have the choir sing “down, down, down the river” as a recurring refrain. Use both player pause controls and the pause menu while keeping journal reading quiet.",
+      "rationale": "Give deliberate pauses their own musical moment while preserving the reading arrangement in G68.",
+      "status": "superseded",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner pause score request and both follow-up answers. G68 left the menu arrangement as a trial choice.",
+        "Music/pause.py, river_choir.py and choir_source.py, Pause.ogg, GuildMusic and MusicCheck. The Windows River player passed menu, explicit clock pause, quiet journal, resume, automatic stop and mute checks."
+      ]
+    },
+    {
       "id": "G71",
       "topic": "Personality in combat",
       "decision": "Let personality sway close choices within the guild’s standing orders. A bold protector may pursue an enemy if the protected ally looks safe. Preserve G53.",
@@ -1848,6 +1936,21 @@
       ]
     },
     {
+      "id": "G83",
+      "topic": "Lower female choir for the pause anthem",
+      "decision": "Keep the G70 refrain and replace the robotic vocal sound with a more natural, deep female ensemble and a stronger emotional build.",
+      "rationale": "The owner wants the human quality of the singing and the scale of the climax to come through more clearly.",
+      "status": "superseded",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner feedback after hearing the initial pause cue. G70 lyrics, controls and journal behavior still apply.",
+        "Music/choir_source.py and river_choir.py, five FLAC stems, pause.py and Pause.ogg. The Windows Choir player completed a full loop in MusicCheck. The 18 performances are synthesized using seven stock female profiles. Owner reaction to diction and emotional impact is open."
+      ]
+    },
+    {
       "id": "G84",
       "topic": "Heroes with Character milestone",
       "decision": "Implement G71–G82 with specialist agents. Keep builds and testing in the background and commit locally without pushing.",
@@ -1869,6 +1972,22 @@
       "evidence": [
         "Owner implementation request in thread 01a28a20-e64d-73f0-a104-73de5cf7b3b0.",
         "Owner requested implementation after the design interview. See SCRATCHPAD, Heroes with Character. 49 checks in source and packaged simulation, both isolated player sizes, v3 and v4 migrations and 60,000 opening trials. Agent identifiers were available as task paths only."
+      ]
+    },
+    {
+      "id": "G85",
+      "topic": "Down the Mitten",
+      "supersedes": ["G70", "G83"],
+      "decision": "Change the pause anthem refrain to “Down, down, down, down the Mitten.” Use the supplied song as a reference for the vocal feel and keep a cinematic orchestral build, low female choir, both deliberate pause triggers and quiet journal reading.",
+      "rationale": "The owner emphasized the fourth down and replacing River with Mitten.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied an audio reference and the new lyric after the G83 preview.",
+        "Music/Down-the-Mitten.mp3, Mitten-Chorus.mp3, five synthesized vocal stems and Unity Pause.ogg. The Windows Mitten build passed a full 134.4 second loop, both pause paths, journal, mute and resume with the packaged asset. Owner feedback on the new voices is open."
       ]
     },
     {
@@ -1973,6 +2092,36 @@
         "Owner requested clear campaign, delete saves and random funny high fantasy names during the F2 interview.",
         "PlaytestChecks covers seeded cast names. DevCheck exercised replacement and deletion only on isolated test files. Campaign controls require separate confirmation. Existing guilds keep their heroes’ names.",
         "hearth 01a28a33-6e3a-7761-b795-0b13157b7d42, valor 01a28a33-8105-7071-8352-46222a7800e6, illuminator 01a28a33-946f-7f60-9415-42b8ca89a90e"
+      ]
+    },
+    {
+      "id": "G90",
+      "topic": "Mitten lead and choir",
+      "decision": "Keep G85's four downs and pause behavior. Give the song a natural-sounding female lead, have a deep choir sing the refrain with her and make Mitten sound cute like a cat's name.",
+      "rationale": "The owner still hears a robotic quality in the previous voices.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner feedback on the G85 recording and request for the choir to join the soloist.",
+        "Music/choir_source.py, river_choir.py, nine stems and pause.py. The MittenSong player passed a complete loop and both pause paths. The lead and choir use CHiAKi (DiffSinger). The owner approved this recording in G91."
+      ]
+    },
+    {
+      "id": "G91",
+      "topic": "Approved game anthem",
+      "decision": "Lock the G90 recording of Down, Down, Down, Down the Mitten as the official song for Adventurers’ Guild. Preserve the approved mix, vocals and pause loop.",
+      "rationale": "The owner chose this specific recording after hearing the new lead and deep choir.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner response to the MittenSong release in thread 01a28a14-308f-7642-9089-020b335ed10f: “this is the song for our game lock it in”.",
+        "Music/Down-the-Mitten.sha256 identifies the approved listening files, vocal stems and Unity Pause.ogg. Later renders go to a separate preview folder."
       ]
     },
     {
@@ -2451,8 +2600,391 @@
       "resolve_with": "user",
       "evidence": [
         "Owner requested a general weapons and armor asset note during G117.",
-        "docs/planning/EQUIPMENT-ART.md lists candidate coverage and selection checks. Acquisition and individual designs remain open."
+        "docs/planning/EQUIPMENT-ART.md lists candidate coverage and selection checks. Acquisition and individual designs remain open.",
+        "At the owner's request in thread 01a28a87-516c-75e1-8117-e26cdc628146, lead, mercenaries, spellcasters and armourer reviewed free Blender, FBX and GLB listings. See the G118 shortlist in docs/planning/SCRATCHPAD.md. No model was selected, acquired or imported during that search.",
+        "In thread 01a28d1e-3aea-7d72-a995-ae8b723b6864 the owner supplied equipment files. Lead inspected them in background Blender. See the G118 equipment inspection in docs/planning/SCRATCHPAD.md. Character assignments and integration remained open at intake.",
+        "After G119 the owner requested an agent search for the remaining four characters. Lead and /root/scout checked listings against the equipment already supplied. See the G118 character shortlist in docs/planning/SCRATCHPAD.md.",
+        "The owner subsequently supplied the scout picks, rigged bow, Arcanexus and Rogue maps. SourceModels/received.json records verified local copies including the G120 source. The priestess FBX imported without bones. Further roles are proposals."
       ]
+    },
+    {
+      "id": "G119",
+      "topic": "Fizzle's armored shield bash",
+      "decision": "Fit Fizzle with the supplied modular armor and shield and show the shield bash in Blender.",
+      "rationale": "The owner chose Fizzle for the first fitting against Iva in Crossfire. Preserve the original round.",
+      "status": "implemented",
+      "proposed_by": ["lead", "user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the fitting and Blender preview in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.",
+        "Art/Churchyard/fizzle.py produced the local Fizzle/Bash.blend. The 914-frame check found shield contact on frames 779–781. Blender MCP confirmed playback of the 759–812 preview. Bash.mp4 contains the rendered close-up."
+      ]
+    },
+    {
+      "id": "G120",
+      "topic": "Supplied magic character in Crossfire",
+      "decision": "Include the supplied Chubby magic girl.blend character in a local Blender study.",
+      "rationale": "The owner requested her inclusion and left the role open. The lead proposes Gnasher's brace with the Arcanexus staff as a reversible casting test.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied the Blender file and asked to insert her in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. No permanent casting decision.",
+        "Art/Churchyard/ward.py builds the packed Gnasher/Ward.blend from a copy of G119. The 211-frame check including the complete 815–906 preview passed after correcting boot clearance."
+      ]
+    },
+    {
+      "id": "G121",
+      "topic": "Reusable humanoid animations",
+      "decision": "Reuse motion across compatible characters through animation retargeting, allowing for differences in body proportions and equipment.",
+      "rationale": "The owner endorsed creating reusable animation once. The first Blender demonstration uses the locally supplied rigs independently of game rules.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner replied YES to animation retargeting for walking, running, attacking, blocking and casting in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.",
+        "Art/Churchyard/retarget.py and motion_study.py apply four Viking clips and one shared cast to three skeletons. Reopened Retarget/Motion.blend passed check_motion.py on all 224 frames. This implementation is a Blender study. No Unity runtime changes."
+      ]
+    },
+    {
+      "id": "G122",
+      "topic": "Wizbang's Marked shot",
+      "decision": "Fit the supplied rigged bow to the Rogue and show Wizbang's shot in Blender.",
+      "rationale": "Use the retained assets to preview the shot against Mira on the Crossfire replay timeline.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the Rogue and bow fitting and Blender preview in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.",
+        "Art/Churchyard/shot.py produced the local Wizbang/Shot.blend. Reopened scene passed check_field.py on 914 frames. Blender MCP confirmed playback of frames 331–403. The separate movie includes the round sound. See docs/Animation-Library.md for reuse and private dependencies."
+      ]
+    },
+    {
+      "id": "G123",
+      "topic": "Local animation assets and source URLs",
+      "decision": "Leave existing files in place and document the public source URLs in the animation library.",
+      "rationale": "Keep the original listings available for reference alongside the local filenames.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner liked Wizbang's shot and asked to document the URLs in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. See docs/Animation-Library.md."
+      ]
+    },
+    {
+      "id": "G124",
+      "topic": "Two optional transformation studies",
+      "decision": "Show one character transforming into either of the two additional supplied forms.",
+      "rationale": "The owner requested an exploratory option for both archives. The lead chose Gnasher as the subject of a separate Blender study. No permanent casting, research cost or game rule was specified.",
+      "status": "superseded",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner supplied the two alternate forms in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. Tested both locally before the G125 direction."
+      ]
+    },
+    {
+      "id": "G125",
+      "topic": "Continue the transformation with Kaede",
+      "supersedes": ["G124"],
+      "decision": "Stop the seated form study if it has little motion reuse and continue with Kannagi Kaede.",
+      "rationale": "The seated pose needs extensive rebuilding for locomotion. Kaede has an upright rest pose with room to articulate the limbs.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner asked whether the first model was useful and authorized continuing with Kannagi in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.",
+        "Art/Churchyard/guise.py built Forms/Kaede.blend with a 16-bone rig and a Kaede checkbox. The 115-frame check passed with both settings. This study does not change the player."
+      ]
+    },
+    {
+      "id": "G126",
+      "topic": "Optional Kaede form in the F2 playtest",
+      "decision": "Allow one or more female characters to transform into Kaede through the F2 debug menu. The lead selected Tara, the Ranger.",
+      "rationale": "The owner approved the experiment and delegated the choice of character. Keep the appearance temporary and reversible.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "wardrobe", "rangercheck"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested the F2 form in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. Testing and Latest passed RangerRun checks for all three forms and campaign restore."]
+    },
+    {
+      "id": "G127",
+      "topic": "First realistic character in the player",
+      "decision": "Test a realistic character in the actual game in parallel with the Kaede switch.",
+      "rationale": "Evaluate Blender transfer on the same Ranger using the fitted Rogue and bow, alongside the original character.",
+      "status": "implemented",
+      "proposed_by": ["lead","user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "rangercheck"],
+      "resolve_with": "user",
+      "evidence": ["Owner prioritized one playable realistic character in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. The private exported kit and presentation adapter were verified in Testing and Latest. The existing Unity poses drive the rig and the transformation ring is a Unity effect."]
+    },
+    {
+      "id": "G128",
+      "topic": "Realistic cast in the playable guild",
+      "decision": "Fit the supplied character models to the remaining courtyard roles in parallel, adapt their job and battle motions, and combine the verified work in Latest.",
+      "rationale": "The owner approved a combined release after testing Tara and requested the other characters in the game.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "cast_assets", "cast_viking", "cast_checks"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested parallel character fitting and a combined Latest release in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "Art/Churchyard/export_party.py and export_viking.py prepare the local kits. RangerLook.cs adapts existing Unity poses to six founder rigs. Testing and promoted Latest passed the isolated CastRun checks. Props and animation polish remain provisional."]
+    },
+    {
+      "id": "G129",
+      "topic": "Equipment and Blender motion in the player",
+      "decision": "Fix Milos's fused sword, replace the low-poly equipment, and transfer Blender job and battle animations in parallel for a combined Latest release.",
+      "rationale": "The owner wants the realistic cast to use suitable equipment and motion in the playable guild.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "sword_fix", "gear_fit", "blender_motion"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested the combined equipment and animation update in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "Testing and Latest passed CastRun. A separated sword, fitted held gear and blended Blender motion are in the local player. The segmented practice bow, additional workstation props and dedicated animations for some jobs remain outstanding."]
+    },
+    {
+      "id": "G130",
+      "topic": "Environment asset research for prototype 0.2",
+      "decision": "Review existing environment studies and find downloadable assets for the training ground, journal and battle locations, including noncommercial candidates.",
+      "rationale": "The owner wants to prepare the environment retrofit in parallel and will choose and download assets.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested links and permitted noncommercial candidates for the prototype in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. See docs/planning/ENVIRONMENT-ASSETS.md and Unity/Logs/EnvironmentIntake/audit.log."]
+    },
+    {
+      "id": "G131",
+      "topic": "Physical journal animation reference",
+      "decision": "Use the supplied Old Book and Gravity Falls journal as references for the journal's physical appearance and animation.",
+      "rationale": "The owner requested the combination as a reference and provided the files.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["book_retrofit"],
+      "resolve_with": "user",
+      "evidence": ["Owner supplied both book archives and described their desired animation reference in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864. Import audit found separate pages but no multi-frame action.", "G132 added shallow dimensional edges and a curved gutter while retaining the existing page-turn animation. Page interiors remain flat and further styling is open."]
+    },
+    {
+      "id": "G132",
+      "topic": "Riverside, churchyard and ledger retrofit",
+      "decision": "In parallel, preserve the training yard layout and routes while restyling it, surround the existing battle board with the ruined chapel and replace cover, and restyle the animated ledger as a physical leather book with pages while retaining its behavior. Combine the verified work in Latest.",
+      "rationale": "The owner confirmed the layout, battle approach and journal treatment, and asked to reduce low-poly visual elements.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "yard_retrofit", "church_retrofit", "book_retrofit"],
+      "resolve_with": "user",
+      "evidence": ["Owner answered yes to all three design questions and requested a combined Latest build in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "Unity 6000.3.20f1 built Testing and the verified candidate was copied to Latest on 2026-12-19. See the G132/G133 scratchpad entry for checks and remaining visual limitations."]
+    },
+    {
+      "id": "G133",
+      "topic": "Churchyard battle backdrop and ground",
+      "decision": "Improve the battle ground, hex presentation and surroundings to match the churchyard, using the existing studies and available assets where practical.",
+      "rationale": "The owner observed that the prototype background and board did not match the chapel.",
+      "status": "accepted",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "church_retrofit"],
+      "resolve_with": "user",
+      "evidence": ["Owner reviewed battle images and asked whether more assets were needed in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "The review build adds soil and moss, chapel, graves and stones while preserving tactical hex ink. More realistic vegetation and scenery remain open."]
+    },
+    {
+      "id": "G134",
+      "topic": "Environment comparison before release",
+      "decision": "Transfer the detailed battlefield environment, restore the visible tactical grid, dress all three missions, fit the yard downloads and replace prototype props, and improve lighting and framing in parallel. Show the actual Unity player beside the Blender references before updating Latest.",
+      "rationale": "The owner compared Broken Wall, the yard and Crossfire with the intended visual quality and requested a visual review first.",
+      "status": "implemented",
+      "proposed_by": ["lead", "user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "church_retrofit", "yard_retrofit", "book_retrofit"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested all five changes in parallel with side-by-side review in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "Testing-20261219-111145/Review and Testing-20261219-111206 document the Windows player at two sizes. See G134 in SCRATCHPAD.md and G135 for the subsequent promotion."]
+    },
+    {
+      "id": "G135",
+      "topic": "Promote the reviewed environment player",
+      "decision": "Promote the reviewed G134 Testing player to Latest.",
+      "rationale": "The owner played Testing, accepted the fighting scene and asked to put it in Latest.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner approved the tested build in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "Latest matches all 198 entries in Testing-20261219-111145/Review/Testing.sha256. Latest-20261219-112115 passed CastRun. Outgoing Latest is now Stable."]
+    },
+    {
+      "id": "G136",
+      "topic": "Riverside fidelity",
+      "decision": "Continue refining Riverside foliage and workstations in parallel with promoting G134.",
+      "rationale": "The owner wants foliage and workstation details to match the new house.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "book_retrofit", "church_retrofit", "yard_retrofit"],
+      "resolve_with": "user",
+      "evidence": ["The owner requested further Riverside work with G135. Testing-20261219-112614 and Testing-20261219-112635 passed the environment checks. Owner review is pending for this separate preview.", "book_retrofit 01a28da7-13f4-7552-b8bc-5478ab81159b, church_retrofit 01a28da6-f3e4-7660-997b-f469a5fee4cb, yard_retrofit 01a28da6-b039-7551-98e7-f2266048a46d. See G136 in SCRATCHPAD.md."]
+    },
+    {
+      "id": "G137",
+      "topic": "Prototype 0.2 visual history",
+      "decision": "Keep the Prototype 0.2 comparison website under docs so that changes can be tracked in Git.",
+      "rationale": "The review in the ignored player logs is local and its image links depend on those logs.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested the website under docs in thread 01a28d1e-3aea-7d72-a995-ae8b723b6864.", "docs/prototype-0.2/index.html and 24 WebP images are staged with the linked source notes. README.md links to the gallery. No publication or push."]
+    },
+    {
+      "id": "G138",
+      "topic": "Blender fidelity playtest",
+      "decision": "Match the Blender Crossfire and Riverside scenes in parallel. Use available detailed assets for buildings and workstations. Provide a Testing player and side-by-side prototype 0.2 gallery for owner playtesting before promotion.",
+      "rationale": "The owner wants the Blender composition and detail preserved and generic substitutes limited to missing assets.",
+      "status": "superseded",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "field_match", "lodge_match", "station_match"],
+      "resolve_with": "user",
+      "evidence": ["Owner request in thread 01a28dd9-add1-7460-8287-785b900f8705. Explain any asset needs. Keep Latest unchanged pending review.", "Owner chose the playable overview with a shortcut to the Blender angle and the supplied medieval house and guild buildings for Crossfire.", "Parallel runtime task paths /root/field_match, /root/lodge_match and /root/station_match. Separate agent IDs unavailable.", "Testing-20261219-114927/Testing.sha256 and Testing-20261219-114949 document the verified G138 preview. See docs/prototype-0.2 and SCRATCHPAD.md. Visual acceptance and promotion remain pending."]
+    },
+    {
+      "id": "G139",
+      "topic": "All battlefield environments and courtyard controls",
+      "decision": "Match all three playable battlefields to Blender in parallel. Remove the R shortcut, keep the training ground, and provide the Testing build with side-by-side screenshots on the prototype website before any promotion.",
+      "rationale": "The owner confirmed the training ground is good and showed the difference between Broken Wall and the Crossfire reference.",
+      "status": "implemented",
+      "proposed_by": ["lead", "user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "wall_scene", "patrol_scene", "crossfire_scene"],
+      "resolve_with": "user",
+      "supersedes": "G138",
+      "evidence": [
+        "Owner requested the three battlefields in parallel and removal of R in thread 01a28dd9-add1-7460-8287-785b900f8705. Retain the approved alternate skyline assets. No approval to promote yet.",
+        "Blender scene contributors wall_scene 01a28df4-cf92-7010-9c2b-1ee93d7d66aa, patrol_scene 01a28df4-f63e-7350-8f0c-fe5e44167734 and crossfire_scene 01a28df5-1ff0-7be0-86d2-59291f52496b. See Art/Churchyard and checkpoint 0020.",
+        "Lead integrated Blender meshes and fixed-angle Cycles lighting with live combat. Testing-20261219-120831/Testing.sha256 and Testing-20261219-120852 record the playtest build. The original study and new renders can be compared in docs/prototype-0.2. Visual approval was pending at handoff for playtesting. See G140 for acceptance."
+      ]
+    },
+    {
+      "id": "G140",
+      "topic": "Approved Prototype 0.2 battlefields",
+      "decision": "Promote the accepted G139 player intact to Latest, preserve the previous Latest as Stable and save the local visual history.",
+      "rationale": "The owner has accepted the three battlefields and courtyard for everyday play.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["The owner accepted G139 and requested promotion and visual history preservation in thread 01a28dd9-add1-7460-8287-785b900f8705.", "Latest-20261219-122017 passed the packaged checks. All 206 Latest hashes match Testing-20261219-120831/Testing.sha256. Stable matches the 198-file G134 manifest. Local gallery commit 84b9e87 preserves 36 comparisons."]
+    },
+    {
+      "id": "G141",
+      "topic": "Independent playtest and technical review",
+      "decision": "Start a fresh local project chat to assess the fun of the idle guild manager and party RPG. Have that chat delegate a parallel review of low-effort optimization and graphics fidelity opportunities.",
+      "rationale": "The owner wants fresh impressions independent of the implementation conversation.",
+      "status": "superseded",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": [],
+      "resolve_with": "user",
+      "evidence": ["The owner requested a Football Manager and D&D playtest prompt and explicitly selected starting the new chat after promotion. No product changes requested from the reviewers.", "The fresh chat and fidelity review started. G142 replaces the hands-on portion before a trial began."]
+    },
+    {
+      "id": "G142",
+      "topic": "Prototype 0.2 review scope",
+      "decision": "Leave hands-on play to the owner. Delegate a separate code and progression review and retain the G141 graphics and performance review.",
+      "rationale": "The owner will play in the coming days and wants an assessment without desktop interaction.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "progression_review", "fidelity_review"],
+      "resolve_with": "user",
+      "supersedes": "G141",
+      "evidence": ["Owner redirected the review in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. Review only. No game changes requested.", "progression_review 01a28e0d-e717-72a3-8522-4ccf9e9d80cc reviewed code and tests. fidelity_review 01a28e09-d233-7923-b6b9-4e5f78e97375 reviewed presentation and existing captures. Lead checked the standalone simulation and recorded findings in Unity/Logs/G141-1223/Review.md. No hands-on verdict."]
+    },
+    {
+      "id": "G143",
+      "topic": "Small balance experiments",
+      "decision": "Delegate an independent review of how to balance Prototype 0.2 with minimal code changes. Keep all numeric suggestions provisional.",
+      "rationale": "The owner wants options for the upcoming playtest.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "balance_review"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested a separate balance reviewer in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. No tuning approved.", "balance_review 01a28e0e-54bd-7b60-8ca3-aa67fbbaab60 proposed alternatives. Lead measured current policies and projected reward options in Unity/Logs/G141-1223. Review completed. All balance edits remain proposals."]
+    },
+    {
+      "id": "G144",
+      "topic": "Seal for dawn trailer",
+      "decision": "Create a separate 60-second trailer using the approved Prototype 0.2 visuals, cinematic journal turns, training, work, Ranger appearance switch, party departure and autonomous combat. Keep the narrator and closing joke from G38 with a new script and darker original score.",
+      "rationale": "Show the current guild through the orders the player seals and the battle the heroes fight.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead", "score", "narration"],
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested a new trailer for Latest and selected 60 seconds, 2B, 3A, 4B, 5B, 6A and 7B. The earlier G38 film remains a separate cut.",
+        "Lead recorded the matching G139 Testing player with a temporary camera and restored its 206-file manifest. Trailer/Dawn/README.md and Unity/Logs/DawnTrailer/Seal-for-Dawn.mp4 document the edit. The bridge walk and turntable are staged. Transmog is an F2 preview.",
+        "/root/score agent_id 01a289b3-bc5b-72f3-8995-43dfa0c4e42f composed The Oath at Dawn.",
+        "/root/narration agent_id 01a289b3-db63-7773-ade1-9e62e1397831 rendered twelve new lines in the original stock voice."
+      ]
+    },
+    {
+      "id": "G145",
+      "topic": "Balancing playtest notebook",
+      "decision": "Keep the Prototype 0.2 review in docs/Balancing.MD alongside the owner’s playtest notes.",
+      "rationale": "The owner wants to write observations while playing and compare them with the review.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested docs/Balancing.MD in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. The notebook separates owner notes from G141–G143 findings and unapproved experiments."]
+    },
+    {
+      "id": "G146",
+      "topic": "Consolidate balance notes",
+      "decision": "Delete docs/planning/BALANCE.md and keep relevant results in docs/Balancing.MD.",
+      "rationale": "The owner wants a single notebook with useful evidence for playtesting.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner requested removal of the old archive in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. Five original-roster schedules were rechecked against the current standalone balance command and included under Week one at home."]
+    },
+    {
+      "id": "G147",
+      "topic": "Project-specific Blender backup",
+      "decision": "Keep a private AdventurersGuild folder under Documents/Blender-Backup, link it from AGENTS.md, and update Git exclusions for local art and backup files.",
+      "rationale": "The owner wants a project-only backup of work that includes assets outside Git.",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner request in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. No publication, source deletion or history rewrite requested.", "Documents/Blender-Backup/AdventurersGuild/Prototype-0.2-20261219-125134 contains 969 verified project files plus restore notes, a runtime kit map and SHA-256 manifest. AGENTS.md links the project folder. Ignore checks retain seven existing tracked Blender scenes and Unity sources."]
     }
   ]
 }

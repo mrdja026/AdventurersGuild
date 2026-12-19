@@ -1,3 +1,11 @@
+Down, Down, Down, Down the Mitten
+Vocals by CHiAKi (DiffSinger)
+https://chiaki.ch/en/character/chiaki
+
+ARKKANE // The Forgotten Realms Asset Collection · CC BY
+Selected workshop props separated, fitted and converted for Riverside.
+https://sketchfab.com/3d-models/f7f87bb0205b46b2a07a5cadca66d71b
+
 Medieval Training Grounds - Game Environment
 heathermichno  ·  CC BY
 https://sketchfab.com/3d-models/fb33049c7eb948a8ba5ce7a33603b902
@@ -7,6 +15,25 @@ Scott VanArsdale (vanart)  ·  CC BY
 https://sketchfab.com/3d-models/b8b805f4b11f4c20b6c9aae00a0b33ca
 
 Models separated, converted, rescaled and re-shaded for this courtyard.
+https://creativecommons.org/licenses/by/4.0/
+
+Ruined Medieval Church / Chapel & Cemetery by Cryptic3D
+CC BY-NC-SA  ·  converted and rescaled for Crossfire
+https://sketchfab.com/3d-models/ruined-medieval-church-chapel-cemetery-scan-551830f907804d1ab8e98105247d4b32
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Grave Stones by AO-INTERACTIVE  ·  CC BY
+Converted and rescaled for Crossfire
+https://sketchfab.com/3d-models/grave-stones-743bddbaca8e4a2caabd08c727be51ed
+https://creativecommons.org/licenses/by/4.0/
+
+Medieval house by DoniTodorov  ·  CC BY
+https://sketchfab.com/3d-models/medieval-house-a8ad9d2723444b1b8ac054c232e61f12
+Blacksmith Forge by Bagadanga  ·  CC BY
+https://sketchfab.com/3d-models/blacksmith-forge-a3cbc571e03f4a788a7c048770e20d42
+Natural campfire in grass by matousekfoto  ·  CC BY
+https://sketchfab.com/3d-models/natural-campfire-in-grass-43744e5495e345b1be0277e2ea78fb46
+Models converted and rescaled for Riverside. Campfire cropped and simplified.
 https://creativecommons.org/licenses/by/4.0/
 
 Ground textures from Poly Haven  ·  CC0

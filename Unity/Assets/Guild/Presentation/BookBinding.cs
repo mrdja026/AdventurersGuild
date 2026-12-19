@@ -26,6 +26,7 @@ public sealed partial class GuildBoard
 
     void ReleaseBinding()
     {
+        ReleaseBookEdges();
         if (cover) Destroy(cover);
         if (sewing) Destroy(sewing);
         if (tab) Destroy(tab);
@@ -88,7 +89,7 @@ public sealed partial class GuildBoard
             {
                 int w = rate == 0 ? 68 : 39;
                 if (Button(new Rect(x,8,w,31),rate==0 ? "Pause" : rate+"×",rate==Game.Speed && (!watch || rate==0)))
-                    ChangeSpeed(rate);
+                    ChooseSpeed(rate);
                 x += w+4;
                 if (rate!=0) continue;
                 if (Button(new Rect(x,8,68,31),"Watch",watch && Game.Speed!=0)) Watch();
@@ -156,6 +157,8 @@ public sealed partial class GuildBoard
         PaperPage(new Rect(560,99,526,506));
         GUI.DrawTexture(new Rect(0,82,560,542),cover);
         GUI.DrawTextureWithTexCoords(new Rect(560,82,560,542),cover,new Rect(1,0,-1,1));
+        DrawBookEdges();
+        if (!foldout) DrawRaisedGutter();
         DrawTabs();
         if (!foldout) GUI.DrawTexture(new Rect(498,99,124,506),sewing);
         for (int side=0;side<(foldout ? 1 : 2);side++)

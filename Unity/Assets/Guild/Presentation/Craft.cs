@@ -108,7 +108,7 @@ sealed partial class FigureMotion
 
 sealed partial class Workshop
 {
-    Transform mallet, lockpick, lid, jewel, wardSeal;
+    Transform mallet, lockpick, lid, jewel, wardSeal, riverStaff;
     readonly Transform[] spell = new Transform[11], filings = new Transform[5];
 
     static Transform CraftGroup(Transform parent, string name, Vector3 point)
@@ -131,13 +131,17 @@ sealed partial class Workshop
         if (task==Activity.RepairLocks)
         {
             var bench = At();
+            BraceBench(bench,.84f,.54f,.17f);
             foreach (float x in new[]{-.54f,.54f})
             {
                 Block(bench,"YardOak",x,.39f,.84f,.145f,.78f,.45f);
                 Block(bench,"FigIron",x,.14f,.84f,.16f,.11f,.465f);
             }
             Block(bench,"YardCedar",0,.82f,.84f,1.48f,.12f,.73f);
-            Block(bench,"YardSea",0,.89f,.84f,1.3f,.02f,.67f);
+            BenchFasteners(bench,.886f,.84f,.68f,.30f);
+            StationArt.Bench(bench,.84f,1.66f,.88f,.77f);
+            StationArt.Fit(bench,"Lantern",new Vector3(.51f,1.12f,.82f),new Vector3(.19f,.44f,.19f));
+            Block(bench,"FigLeather",0,.89f,.84f,1.3f,.02f,.67f);
             Block(bench,"FigCoal",0,.94f,.8f,.64f,.10f,.44f);
             Block(bench,"FigBrass",0,1.02f,.8f,.43f,.08f,.31f);
             Block(bench,"FigSole",0,1.061f,.8f,.063f,.008f,.15f);
@@ -160,64 +164,88 @@ sealed partial class Workshop
         {
             var box = At();
             Block(box,"YardWalnut",0,.16f,.9f,1.08f,.32f,.51f);
-            Block(box,"FigWine",0,.505f,.9f,1.22f,.41f,.66f);
+            for (int row=0;row<4;row++)
+                Block(box,"YardCedar",0,.352f+row*.102f,.9f,1.22f,.098f,.66f);
             Block(box,"YardIron",0,.711f,.9f,1.17f,.012f,.61f);
             for (int i=0;i<9;i++)
                 Piece(PrimitiveType.Cylinder,i%2==0?"FigSun":"FigBrass",
                     new Vector3(.41f*Sin(i*2.4f),.719f+i*.002f,.9f+.175f*Cos(i*2.4f)),
                     new Vector3(.205f,.02f,.205f),box);
             lid = CraftGroup(box,"Hinged lid",new Vector3(0,.71f,1.23f));
-            Block(lid,"FigWine",0,.105f,-.33f,1.22f,.21f,.66f);
+            Block(lid,"YardWalnut",0,.105f,-.33f,1.22f,.21f,.66f);
             Block(lid,"FigLeather",0,.23f,-.33f,1.22f,.08f,.48f);
             foreach (float x in new[]{-.47f,.47f})
             {
                 Block(box,"FigBrass",x,.505f,.9f,.095f,.41f,.686f);
                 Block(lid,"FigBrass",x,.143f,-.33f,.095f,.286f,.686f);
+                foreach (float y in new[]{.37f,.5f,.63f})
+                    Piece(PrimitiveType.Sphere,"YardIron",new Vector3(x,y,.551f),Vector3.one*.042f,box);
+            }
+            // Hinge pins stay at the lid pivot during the lock animation.
+            foreach(float x in new[]{-.47f,.47f})
+            {
+                var pin=Piece(PrimitiveType.Cylinder,"FigIron",new Vector3(x,.71f,1.23f),
+                    new Vector3(.065f,.14f,.065f),box);
+                pin.localRotation=Quaternion.Euler(0,0,90);
             }
             Block(box,"FigBrass",0,.612f,.55f,.235f,.196f,.052f);
             Block(box,"FigSole",0,.62f,.519f,.046f,.105f,.014f);
+            StationArt.Fit(box,"Lock",new Vector3(0,.605f,.495f),new Vector3(.22f,.28f,.11f));
             lockpick = Piece(PrimitiveType.Cylinder,"FigSilver",Vector3.zero,Vector3.zero,box);
         }
         if (task==Activity.Appraisal)
         {
             var stand = At();
-            Tier(stand,"FigCoal",.085f,.46f,.17f);
+            Tier(stand,"YardStone",.085f,.46f,.17f);
             Tier(stand,"FigBrass",.185f,.38f,.045f);
-            Tier(stand,"FigPurple",.475f,.27f,.54f);
+            Tier(stand,"YardFlint",.475f,.27f,.54f);
+            for (int j=0;j<12;j++)
+            {
+                float a=j*PI/6;
+                Piece(PrimitiveType.Cylinder,"YardStone",new Vector3(.264f*Sin(a),.47f,.86f+.264f*Cos(a)),
+                    new Vector3(.061f,.53f,.061f),stand);
+            }
+            StationArt.Fit(stand,"Plinth",new Vector3(0,.38f,.86f),new Vector3(.77f,.76f,.77f),0,true);
             Tier(stand,"FigBrass",.77f,.38f,.055f);
-            Tier(stand,"FigCoal",.85f,.47f,.12f);
-            Tier(stand,"FigSun",.918f,.39f,.025f);
+            Tier(stand,"YardFlint",.85f,.47f,.12f);
+            Tier(stand,"FigBrass",.911f,.414f,.021f);
+            Tier(stand,"FigCoal",.922f,.38f,.012f);
+            for (int i=0;i<12;i++)
+            {
+                float a=i*PI/6;
+                Block(stand,i%3==0 ? "FigSun" : "FigBrass",.32f*Sin(a),.93f,.86f+.32f*Cos(a),
+                    .021f,.009f,i%3==0 ? .10f : .052f).localRotation=Quaternion.Euler(0,30*i,0);
+            }
             jewel = CraftGroup(stand,"Celestial relic",Vector3.zero);
-            Block(jewel,"FigTeal",0,0,0,.34f,.34f,.34f).localRotation = Quaternion.Euler(35,0,45);
-            Block(jewel,"FigJade",0,0,0,.31f,.31f,.31f).localRotation = Quaternion.Euler(35,45,45);
+            var quartz=Piece(PrimitiveType.Cube,"FigTeal",Vector3.zero,Vector3.one,jewel);
+            quartz.name="Cut beryl";
+            quartz.GetComponent<MeshFilter>().sharedMesh=Gem();
             foreach (int s in new[]{-1,1})
                 Block(jewel,"FigBrass",0,.26f*s,0,.125f,.125f,.125f).localRotation = Quaternion.Euler(35,0,45);
+            StationArt.Fit(jewel,"Crystal",Vector3.zero,new Vector3(.56f,.68f,.56f),0,true);
         }
         if (task==Activity.Warding)
         {
             var dais = At();
-            Tier(dais,"YardFlint",.046f,.72f,.092f);
-            Tier(dais,"FigBrass",.103f,.66f,.027f);
-            Tier(dais,"FigPurple",.125f,.61f,.025f);
-            for (int i=0;i<8;i++)
+            if (portable) Tier(dais,"YardFlint",.046f,.72f,.092f);
+            wardSeal = CraftGroup(dais,"Eightfold ward",new Vector3(-.88f,1.24f,.98f));
+            var glow=new Material(Resources.Load<Shader>("Courtyard/Selection"));
+            glow.SetFloat("_Ward",1);
+            for (int i=0;i<6;i++)
             {
-                float a = i*PI/4;
-                Block(dais,"FigSun",.46f*Sin(a),.143f,.86f+.46f*Cos(a),.058f,.018f,.17f)
-                    .localRotation = Quaternion.Euler(0,45*i,0);
-            }
-            wardSeal = CraftGroup(dais,"Eightfold ward",new Vector3(0,1.48f,.99f));
-            // Two interlocking squares and an outer ring carrying eight gold stones.
-            for (int i=0;i<8;i++)
-            {
-                var ray = CraftGroup(wardSeal,"Spoke",Vector3.zero);
-                ray.localRotation = Quaternion.Euler(0,0,45*i);
-                Block(ray,"FigLilac",0,.374f,0,.78f,.035f,.036f);
-                Block(ray,"FigSun",0,.66f,0,.108f,.108f,.108f).localRotation = Quaternion.Euler(0,0,45);
-                for (int j=0;j<3;j++)
+                var orbit=CraftGroup(wardSeal,"Ward thread",Vector3.zero).gameObject.AddComponent<LineRenderer>();
+                orbit.useWorldSpace=false;
+                orbit.loop=true;
+                orbit.sharedMaterial=glow;
+                orbit.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                orbit.startColor=orbit.endColor=i%2==0 ? new Color(.34f,1,.94f) : new Color(1,.89f,.58f);
+                orbit.widthMultiplier=i==0 ? .019f : .009f;
+                orbit.positionCount=96;
+                for (int j=0;j<96;j++)
                 {
-                    var rot = Quaternion.Euler(0,0,7.5f+15*j);
-                    Piece(PrimitiveType.Cube,"FigLinen",rot*Vector3.up*.65f,
-                        new Vector3(.177f,.028f,.032f),ray).localRotation = rot;
+                    float a=j*PI/48;
+                    float r=i==0 ? .69f : .60f+.13f*Cos(3*a+i*1.35f);
+                    orbit.SetPosition(j,new Vector3(r*Cos(a),r*Sin(a),.09f*Sin(i+4*a)));
                 }
             }
         }
@@ -228,10 +256,46 @@ sealed partial class Workshop
                 spell[i] = Piece(PrimitiveType.Quad,"FigLilac",Vector3.zero,Vector3.zero,root);
                 spell[i].rotation = Quaternion.Euler(39,-23,0);
                 var renderer = spell[i].GetComponent<Renderer>();
-                renderer.sharedMaterial = Arcane;
+                if (task==Activity.Warding)
+                {
+                    if (i==0)
+                    {
+                        renderer.sharedMaterial=new Material(Arcane);
+                        renderer.sharedMaterial.SetColor("_ColorRGBA",new Color(.17f,.91f,1,.65f));
+                    }
+                    else renderer.sharedMaterial=spell[0].GetComponent<Renderer>().sharedMaterial;
+                }
+                else renderer.sharedMaterial = Arcane;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
+    }
+
+    static Mesh beryl;
+    static Mesh Gem()
+    {
+        if (beryl) return beryl;
+        var points=new System.Collections.Generic.List<Vector3>();
+        var triangles=new System.Collections.Generic.List<int>();
+        Vector3 Ring(int k,float y) => new Vector3(.19f*Sin(k*PI/4),y,.19f*Cos(k*PI/4));
+        void Face(Vector3 a,Vector3 b,Vector3 c)
+        {
+            int start=points.Count;
+            points.Add(a); points.Add(b); points.Add(c);
+            triangles.Add(start); triangles.Add(start+1); triangles.Add(start+2);
+        }
+        for (int k=0;k<8;k++)
+        {
+            var a=Ring(k,-.07f); var b=Ring(k+1,-.07f);
+            var c=Ring(k,.07f); var d=Ring(k+1,.07f);
+            Face(a,b,c); Face(b,d,c);
+            Face(c,d,Vector3.up*.26f); Face(b,a,Vector3.down*.26f);
+        }
+        beryl=new Mesh {name="Beryl facets"};
+        beryl.SetVertices(points);
+        beryl.SetTriangles(triangles,0);
+        beryl.RecalculateNormals();
+        return beryl;
     }
 
     void CraftReset(Activity task)
@@ -252,6 +316,7 @@ sealed partial class Workshop
             jewel.localRotation = Quaternion.identity;
         }
         if (task==Activity.Warding) wardSeal.localScale = Vector3.zero;
+        if (riverStaff) riverStaff.localScale=Vector3.zero;
         if (jewel || wardSeal) foreach (var spark in spell) spark.localScale = Vector3.zero;
     }
 
@@ -291,9 +356,14 @@ sealed partial class Workshop
             }
             else
             {
-                wardSeal.localScale = Vector3.one*(.45f+.55f*pulse);
-                // Tilt the ward into the fixed isometric view, away from the caster.
-                wardSeal.rotation = Quaternion.Euler(26,-23-28*Sign(actor.Root.forward.x),t*48);
+                bool study=actor.Motion.Practice(root,ref riverStaff,t);
+                if (study)
+                {
+                    pulse=actor.Motion.Impact;
+                    wrist=riverStaff.TransformPoint(0,1.86f,0);
+                }
+                wardSeal.localScale = Vector3.one*(study ? pulse : .45f+.55f*pulse);
+                wardSeal.rotation = actor.Root.rotation*Quaternion.Euler(0,-37,t*48);
             }
             var center = inspect ? jewel.position : wardSeal.position;
             for (int i=0;i<spell.Length;i++)
@@ -307,8 +377,9 @@ sealed partial class Workshop
                 if (i==0 || i==1)
                 {
                     spell[i].position = i==0 ? center : inspect ? center+Vector3.up*.33f : wrist;
-                    size = i==0 ? 1.85f : .8f;
+                    size = inspect ? (i==0 ? 1.85f : .8f) : (i==0 ? .6f : .43f);
                 }
+                if (!inspect && i!=1) size*=pulse;
                 spell[i].localScale = Vector3.one*(size*(.48f+.52f*pulse));
             }
         }

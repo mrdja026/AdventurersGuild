@@ -12,8 +12,15 @@ sealed partial class CourtyardWorld
         readonly Transform glade;
         readonly List<Object> owned = new List<Object>();
         readonly Transform lantern, halo;
+        readonly List<GameObject> oldBackdrop = new List<GameObject>();
+        Material woodlandGround, churchGround;
+        Mesh rollingTerrain, levelTerrain;
+        MeshRenderer groundRenderer;
         readonly Material dawn, frost, balm;
         readonly Light lanternLight;
+        readonly Light warmFill, coolFill;
+        int fieldPart=-1;
+        bool AtHeath => UsingStudy || (ChurchScenery.Heath && groundRenderer.sharedMaterial==ChurchScenery.Heath);
         static readonly Vector3 Shrine = new Vector3(0, 1.06f, 5.49f);
         public Vector3 Centre => glade.position;
 
@@ -45,10 +52,44 @@ sealed partial class CourtyardWorld
             halo = MakePiece(PrimitiveType.Quad,dawn,Vector3.zero,Vector3.one,lantern);
             halo.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             lanternLight = Lamp(lantern,new Vector3(0,.41f,-.38f),new Color(1,.54f,.15f),5,4);
-            Lamp(glade,new Vector3(-2,3.6f,-2.5f),new Color(1,.89f,.62f),9,13);
-            Lamp(glade,new Vector3(3.3f,3.2f,-1.1f),new Color(.65f,.83f,1),8,12);
+            warmFill=Lamp(glade,new Vector3(-2,3.6f,-2.5f),new Color(1,.89f,.62f),9,13);
+            coolFill=Lamp(glade,new Vector3(3.3f,3.2f,-1.1f),new Color(.65f,.83f,1),8,12);
             MakeEffects();
             MakeFieldInk();
+        }
+
+        void LightField()
+        {
+            if (!AtHeath)
+            {
+                RestoreYard();
+                return;
+            }
+            // The yard ticks first. Reapply dusk if the campaign crossed a
+            // time block while the player was watching the encounter.
+            if (fieldPart==world.litPart) return;
+            fieldPart=world.litPart;
+            warmFill.intensity=3;
+            coolFill.intensity=2;
+            var sun=RenderSettings.sun;
+            sun.transform.rotation=Quaternion.LookRotation(new Vector3(.92f,-.83f,.65f));
+            sun.shadowStrength=.96f;
+            sun.color=new Color(1,.895f,.735f);
+            sun.intensity=2.75f;
+            RenderSettings.ambientSkyColor=new Color(.49f,.53f,.62f);
+            RenderSettings.ambientEquatorColor=new Color(.35f,.31f,.28f);
+            RenderSettings.ambientGroundColor=new Color(.23f,.18f,.12f);
+        }
+
+        void RestoreYard()
+        {
+            if (fieldPart<0) return;
+            fieldPart=-1;
+            warmFill.intensity=13;
+            coolFill.intensity=12;
+            int part=world.litPart;
+            world.litPart=-1;
+            world.LightYard(part,0);
         }
 
         Material Glow(Color color)
@@ -77,6 +118,7 @@ sealed partial class CourtyardWorld
         void Standard(float x,string silk)
         {
             var stake = new GameObject("Company standard").transform;
+            oldBackdrop.Add(stake.gameObject);
             stake.SetParent(glade,false);
             stake.localPosition = new Vector3(x,0,4.99f);
             stake.localRotation = Quaternion.Euler(0,Sign(x)*21,0);
@@ -118,17 +160,34 @@ sealed partial class CourtyardWorld
             var turf = new Material(Resources.Load<Shader>(Folder+"Meadow"));
             turf.SetTexture("_Grass",Resources.Load<Texture2D>(Folder+"aerial_grass_rock"));
             turf.SetTexture("_Dirt",Resources.Load<Texture2D>(Folder+"rock_path"));
+            woodlandGround=turf;
+            churchGround=new Material(Resources.Load<Shader>(Folder+"ChurchyardGround"));
+            churchGround.SetTexture("_Soil",Resources.Load<Texture2D>(Folder+"rock_path"));
+            churchGround.SetTexture("_Grass",Resources.Load<Texture2D>(Folder+"aerial_grass_rock"));
             var mesh = new Mesh { name="Woodland trail",vertices=vertices,triangles=indices,colors=colors };
             mesh.RecalculateNormals();
+            rollingTerrain=mesh;
+            // The study has a flat floor under the entire border. Do not
+            // let the woodland banks swallow the foreground stones.
+            for (int i=0;i<vertices.Length;i++) vertices[i].y=0;
+            levelTerrain=new Mesh { name="Worn heath",vertices=vertices,triangles=indices };
+            levelTerrain.RecalculateNormals();
+            owned.Add(levelTerrain);
             owned.Add(turf);
+            owned.Add(churchGround);
             owned.Add(mesh);
             glade.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            glade.gameObject.AddComponent<MeshRenderer>().sharedMaterial = turf;
+            groundRenderer=glade.gameObject.AddComponent<MeshRenderer>();
+            groundRenderer.sharedMaterial=turf;
 
             var rng = new System.Random(837);
             float Pick(float a,float b) => Lerp(a,b,(float)rng.NextDouble());
-            void Set(string model,float x,float z,float yaw,float scale=1,float y=0) =>
-                world.Place(model,x,z,yaw,scale,y).SetParent(glade,false);
+            void Set(string model,float x,float z,float yaw,float scale=1,float y=0)
+            {
+                var piece=world.Place(model,x,z,yaw,scale,y);
+                piece.SetParent(glade,false);
+                oldBackdrop.Add(piece.gameObject);
+            }
             for (int i=0; i<65; i++)
             {
                 float x=Pick(-19,19), z=Pick(7.6f,17);
@@ -151,18 +210,20 @@ sealed partial class CourtyardWorld
                 Set("Rock",9.15f*i,-3.2f,63,1.04f,-.16f);
                 Standard(6.35f*i,i>0 ? "FigWine":"YardSea");
             }
-            Post(glade,"YardFlint",new Vector3(0,.13f,Shrine.z),new Vector3(1.43f,.26f,1.42f));
-            Post(glade,"YardStone",new Vector3(0,.56f,Shrine.z),new Vector3(.92f,.69f,.87f));
-            Post(glade,"YardChalk",new Vector3(0,.97f,Shrine.z),new Vector3(1.13f,.18f,1.11f));
+            oldBackdrop.Add(Post(glade,"YardFlint",new Vector3(0,.13f,Shrine.z),new Vector3(1.43f,.26f,1.42f)).gameObject);
+            oldBackdrop.Add(Post(glade,"YardStone",new Vector3(0,.56f,Shrine.z),new Vector3(.92f,.69f,.87f)).gameObject);
+            oldBackdrop.Add(Post(glade,"YardChalk",new Vector3(0,.97f,Shrine.z),new Vector3(1.13f,.18f,1.11f)).gameObject);
         }
 
         public void Hide()
         {
+            RestoreYard();
             if (glade.gameObject.activeSelf) glade.gameObject.SetActive(false);
         }
 
         public void Dispose()
         {
+            ReleaseStudy();
             Object.Destroy(glade.gameObject);
             foreach (var o in owned) Object.Destroy(o);
         }

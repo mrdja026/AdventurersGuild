@@ -35,6 +35,7 @@ sealed partial class CourtyardWorld
             }
             match=fight;
             PlaceCover();
+            SetTacticalGrid();
             pawns=new Pawn[match.Units.Count];
             int friends=0, foes=0;
             // Closest two slots go to melee specialists. Keep a distinct lane
@@ -49,7 +50,7 @@ sealed partial class CourtyardWorld
                 var body=new GameObject(unit.Name).transform;
                 world.Place(id,0,0,0).SetParent(body,false);
                 if (merc) Recolour(body,i);
-                var pose=new FigureMotion(body,id,world.paints);
+                var pose=new FigureMotion(body,id,world.paints,merc);
                 body.SetParent(glade,false);
                 int front=merc ? foes++ : friends++;
                 int rear=merc ? pawns.Length-6 : 2;
@@ -93,6 +94,7 @@ sealed partial class CourtyardWorld
             Post(arrow,"FigOak",Vector3.zero,new Vector3(.03f,.03f,.82f));
             Post(arrow,"FigSilver",Vector3.forward*.38f,new Vector3(.08f,.045f,.16f));
             Post(arrow,"FigLinen",Vector3.back*.35f,new Vector3(.03f,.1f,.16f));
+            RealGear.AttachGroup(arrow,"arrow");
             for (int i=0;i<sparks.Length;i++)
             {
                 sparks[i]=MakePiece(PrimitiveType.Quad,dawn,Vector3.zero,Vector3.one,glade);
@@ -154,6 +156,7 @@ sealed partial class CourtyardWorld
         {
             if (!glade.gameObject.activeSelf) glade.gameObject.SetActive(true);
             if (match!=game.Encounter) Assemble(game.Encounter);
+            LightField();
             bool entering=game.Phase==TripPhase.Outbound, exiting=game.Phase==TripPhase.Returning;
             float road=game.JourneyProgress;
             int step=game.TurnIndex;
@@ -264,12 +267,13 @@ sealed partial class CourtyardWorld
             if (actor>=0 && actor==target) pawns[actor].Post=pawns[actor].Body.localPosition;
             float lift=exiting && match.Victory ? Ease(.01f,.27f,road):0;
             Vector3 carried=pawns[bearer].Body.localPosition+new Vector3(0,1.56f,-.53f);
-            lantern.localPosition=Vector3.Lerp(Shrine,carried,lift)+Vector3.up*(Sin(lift*PI)*.85f);
-            lantern.localScale=Vector3.one*(1-.35f*lift);
+            Vector3 shrine=UsingStudy ? studyLantern : AtHeath ? new Vector3(-6.55f,.02f,5.13f) : Shrine;
+            lantern.localPosition=Vector3.Lerp(shrine,carried,lift)+Vector3.up*(Sin(lift*PI)*.85f);
+            lantern.localScale=Vector3.one*Lerp(AtHeath ? .63f : 1,.65f,lift);
             halo.localPosition=new Vector3(0,.32f,-.28f);
             halo.localRotation=view;
-            halo.localScale=Vector3.one*(1.79f+.13f*Sin(clock*12));
-            lanternLight.intensity=6+.53f*Sin(clock*11);
+            halo.localScale=Vector3.one*((AtHeath ? .92f : 1.79f)+.13f*Sin(clock*12));
+            lanternLight.intensity=(AtHeath ? 1.5f : 6)+.53f*Sin(clock*11);
             arrow.gameObject.SetActive(false);
             flash.intensity=0;
             foreach (var spark in sparks) spark.gameObject.SetActive(false);

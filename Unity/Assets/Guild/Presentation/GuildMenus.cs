@@ -21,6 +21,7 @@ public sealed partial class GuildBoard
         InitSettings();
         InitLedgerArt();
         InitBookFoley();
+        if (!SmokeTest && !Application.isBatchMode) StartCoroutine(PlayScore());
         if (!Application.isBatchMode) StartCoroutine(AnimatePages());
     }
 
@@ -90,7 +91,7 @@ public sealed partial class GuildBoard
             {
                 case Leaf.DevTools: DevClose(); break;
                 case Leaf.Closed:
-                    if (WatchingBattle || !InCourtyard || credits) return false;
+                    if (WatchingBattle || !InCourtyard || credits || hideControls) return false;
                     OpenPause();
                     break;
                 case Leaf.Camp:

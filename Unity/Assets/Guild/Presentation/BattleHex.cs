@@ -22,6 +22,58 @@ sealed partial class CourtyardWorld
         readonly List<int> tris = new List<int>(4100);
         readonly List<Color> colors = new List<Color>(2600);
         static readonly Vector3[] HexCorners = new Vector3[7];
+        Mesh groundLines;
+        GameObject grid;
+
+        // The grid is part of the ground. Keep the animated path and spell
+        // effects separate so that pausing never erases the playable cells.
+        void SetTacticalGrid()
+        {
+            if (grid) grid.SetActive(match.IsHex);
+            if (!match.IsHex) return;
+            if (!grid)
+            {
+                grid=new GameObject("Tactical grid",typeof(MeshFilter),typeof(MeshRenderer));
+                grid.transform.SetParent(glade,false);
+                groundLines=new Mesh { name="Hex inlay" };
+                grid.GetComponent<MeshFilter>().sharedMesh=groundLines;
+                var surface=grid.GetComponent<MeshRenderer>();
+                var material=new Material(Resources.Load<Shader>(Folder+"HexInlay"));
+                surface.sharedMaterial=material;
+                surface.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                owned.Add(groundLines);
+                owned.Add(material);
+            }
+            var points=new List<Vector3>();
+            grid.GetComponent<MeshRenderer>().sharedMaterial.SetFloat("_Study",AtHeath ? 1:0);
+            var details=new List<Vector3>();
+            var faces=new List<int>();
+            var blocked=new HashSet<Hex>(match.Cover);
+            blocked.UnionWith(match.Rocks);
+            for (int r=-3;r<=3;r++)
+            for (int q=-6;q<=6;q++)
+            {
+                if (Abs(2*q+r)>10) continue;
+                var cell=new Hex(q,r);
+                Vector3 center=Ground(cell)+Vector3.up*(UsingStudy ? .032f : .014f);
+                int first=points.Count;
+                float mark=blocked.Contains(cell) ? 1 : 0;
+                for (int j=0;j<6;j++)
+                {
+                    Vector3 v=HexCorners[j]*Radius;
+                    points.Add(center+v);
+                    details.Add(new Vector3(v.x,v.z,mark));
+                    if (j<2) continue;
+                    faces.Add(first);
+                    faces.Add(first+j-1);
+                    faces.Add(first+j);
+                }
+            }
+            groundLines.Clear();
+            groundLines.SetVertices(points);
+            groundLines.SetUVs(0,details);
+            groundLines.SetTriangles(faces,0);
+        }
 
         void MakeFieldInk()
         {
@@ -46,6 +98,10 @@ sealed partial class CourtyardWorld
 
         void PlaceCover()
         {
+            bool church=match.IsHex && ChurchScenery.Ready;
+            foreach (var item in oldBackdrop) item.SetActive(!church);
+            groundRenderer.sharedMaterial=church ? churchGround : woodlandGround;
+            groundRenderer.GetComponent<MeshFilter>().sharedMesh=rollingTerrain;
             if (barriers)
             {
                 barriers.gameObject.SetActive(false);
@@ -54,8 +110,77 @@ sealed partial class CourtyardWorld
             if (!match.IsHex) return;
             barriers=new GameObject("Obstacles").transform;
             barriers.SetParent(glade,false);
+            if (PlaceStudy()) return;
+            void Flint(Vector3 p,float size,float yaw,float width,float height,float depth)
+            {
+                var stone=ChurchScenery.Place(barriers,4,"Churchyard stone",p,yaw,size);
+                if (stone) stone.localScale=Vector3.Scale(stone.localScale,new Vector3(width,height,depth));
+            }
+            void Votive(Vector3 p)
+            {
+                world.Piece(PrimitiveType.Cylinder,"YardChalk",p+Vector3.up*.055f,
+                    new Vector3(.075f,.055f,.075f),barriers);
+                var flame=MakePiece(PrimitiveType.Sphere,dawn,p+Vector3.up*.16f,
+                    new Vector3(.045f,.10f,.045f),barriers);
+                flame.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                Lamp(barriers,p+Vector3.up*.2f,new Color(1,.57f,.24f),1.15f,match.Mission==Posting.Crossfire ? .08f : .6f);
+            }
+            if (match.Mission==Posting.Crossfire && ChurchScenery.PlaceCrossfire(barriers))
+            {
+                foreach (var item in oldBackdrop) item.SetActive(false);
+                groundRenderer.sharedMaterial=ChurchScenery.Heath;
+                groundRenderer.GetComponent<MeshFilter>().sharedMesh=levelTerrain;
+                Votive(new Vector3(-.43f,0,-.41f));
+                Votive(new Vector3(-.54f,0,-.29f));
+                Votive(new Vector3(.46f,0,-.43f));
+                Votive(new Vector3(-1.91f,0,-.32f));
+                Votive(new Vector3(1.89f,0,-.32f));
+                Lamp(barriers,new Vector3(5.8f,1.2f,5.15f),new Color(1,.58f,.26f),4,1.4f);
+                return;
+            }
+            if (church)
+            {
+                for (int i=0;i<9;i++) ChurchScenery.PlaceDetail(barriers,i);
+                Flint(new Vector3(0,-.02f,Shrine.z),1.05f,22,1.4f,.86f,1.3f);
+                // Fit the scan into the battle camera while keeping its
+                // nearest edge beyond the northernmost playable row.
+                float chapelX=match.Mission==Posting.SplitPatrol ? 4.55f : -4.55f;
+                ChurchScenery.Place(barriers,0,"Churchyard chapel",new Vector3(chapelX,-.05f,6.6f),180,.3f);
+                if (match.Mission==Posting.BrokenWall)
+                {
+                    ChurchScenery.Wall(barriers,new Vector3(4.55f,0,5.51f),-5,11,842);
+                    ChurchScenery.Wall(barriers,new Vector3(-9.34f,0,-.36f),88,7,387);
+                }
+                else if (match.Mission==Posting.SplitPatrol)
+                {
+                    // Two sections of stockade leave the watch light visible.
+                    foreach (float x in new[]{-6.7f,-4.6f,-2.5f,7.65f})
+                    {
+                        var fence=world.Place("Palisade",x,5.85f,180+x*1.6f,.86f);
+                        fence.SetParent(barriers,false);
+                    }
+                }
+                // Dressing stays outside the legal board and never contributes
+                // colliders, cover, or routes to the battle simulation.
+                for (int side=-1;side<=1;side+=2)
+                {
+                    int variation=(int)match.Mission;
+                    ChurchScenery.Place(barriers,1+(variation%3),"Churchyard perimeter grave",new Vector3(side*9.1f,0,4.5f),side*(14+variation*7),1.15f);
+                    ChurchScenery.Place(barriers,1+((variation+1)%3),"Churchyard perimeter grave",new Vector3(side*9.55f,0,1.8f-variation*.35f),side*-12,1.05f);
+                    ChurchScenery.Place(barriers,1+((variation+2)%3),"Churchyard perimeter grave",new Vector3(side*9.1f,0,-3.5f),side*9,1.1f);
+                    Flint(new Vector3(side*9.65f,0,-5.2f),.9f,side*67,1.55f,.62f,1.35f);
+                    Flint(new Vector3(side*8.8f,0,5.9f),1f,side*48,1.35f,.65f,1.2f);
+                    Flint(new Vector3(side*(9.2f+variation*.18f),0,-4.5f),.44f,side*23,1.4f,.53f,1.15f);
+                    Votive(new Vector3(side*8.65f,0,4.2f));
+                }
+            }
             void Rock(Vector3 p,float size,float yaw)
             {
+                if (church)
+                {
+                    Flint(p,size/.85f,yaw,1.35f,.72f,1.2f);
+                    return;
+                }
                 var rock=world.Place("Rock",p.x,p.z,yaw,size,-.13f);
                 rock.SetParent(barriers,false);
                 rock.localScale=Vector3.Scale(rock.localScale,new Vector3(.89f,1.44f,.89f));
@@ -69,6 +194,21 @@ sealed partial class CourtyardWorld
             foreach (var cell in match.Cover)
             {
                 Vector3 p=Ground(cell);
+                if (church)
+                {
+                    if (match.Mission==Posting.BrokenWall)
+                    {
+                        ChurchScenery.Wall(barriers,p,cell.R*24,2,41+cell.R);
+                        Flint(p+new Vector3(.18f,0,-.32f),.41f,71,1.35f,.57f,1.1f);
+                    }
+                    else
+                    {
+                        int variant=1+Abs(cell.Q)%3;
+                        ChurchScenery.Place(barriers,variant,"Churchyard grave",p,cell.Q*9);
+                        if (cell.Q==0) Votive(p+new Vector3(.37f,0,-.28f));
+                    }
+                    continue;
+                }
                 if (match.Mission==Posting.Crossfire)
                 {
                     var log=world.Piece(PrimitiveType.Cylinder,"YardWalnut",p+Vector3.up*.31f,
@@ -133,14 +273,27 @@ sealed partial class CourtyardWorld
         void Trace(BattleTurn turn,float t,float moveUntil)
         {
             if (!match.IsHex) return;
+            bool study=AtHeath;
+            float outer=study ? .368f : .42f, inner=study ? .312f : .376f;
+            for (int unit=0;unit<pawns.Length;unit++)
+            {
+                Vector3 foot=pawns[unit].Body.localPosition+Vector3.up*.026f;
+                var team=unit<4 ? MintLine : RubyLine;
+                team.a=unit==turn.Actor ? .87f : study ? .79f : .46f;
+                const int sides=32;
+                Vector3 a=Vector3.right;
+                for (int j=1;j<=sides;j++)
+                {
+                    float radians=j*(2*PI/sides);
+                    var b=new Vector3(Cos(radians),0,Sin(radians));
+                    Strip(foot+a*outer,foot+b*outer,foot+b*inner,foot+a*inner,team);
+                    a=b;
+                }
+            }
             float lift=Ease(0,.09f,t);
             float fade=lift*(1-Ease(moveUntil,moveUntil+.19f,t));
             if (turn.Path.Count>1 && fade>0)
             {
-                for (int r=-3;r<=3;r++)
-                for (int q=-6;q<=6;q++)
-                    if (Abs(q+.5f*r)<=5)
-                        Tile(Ground(new Hex(q,r)),Radius*.98f,.013f,GoldLine,.135f*fade);
                 Color pathColor=turn.Actor<4 ? MintLine : RubyLine;
                 for (int i=0;i<turn.Path.Count;i++)
                 {
@@ -150,8 +303,9 @@ sealed partial class CourtyardWorld
                     if (i==0) continue;
                     var prev=Ground(turn.Path[i-1]);
                     var heading=(p-prev).normalized;
-                    var wing=Vector3.Cross(heading,Vector3.up)*.16f;
-                    var tip=(p+prev)*.5f+Vector3.up*.056f+heading*.13f;
+                    var wing=Vector3.Cross(heading,Vector3.up)*.19f;
+                    var tip=(p+prev)*.5f+Vector3.up*.068f+heading*.19f;
+                    Line(tip-heading*.58f,tip,.054f,pathColor*fade);
                     Line(tip,tip+wing-heading*.26f,.067f,GoldLine*fade);
                     Line(tip,tip-wing-heading*.26f,.067f,GoldLine*fade);
                 }

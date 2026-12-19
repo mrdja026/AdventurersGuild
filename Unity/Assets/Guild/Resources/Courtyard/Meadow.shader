@@ -33,21 +33,23 @@ Shader "Guild/Meadow"
             half4 Frag(Pixel p) : SV_Target
             {
                 float2 uv = p.world.xz;
-                half3 moss = SAMPLE_TEXTURE2D(_Grass,sampler_Grass,uv/12).rgb;
-                half3 path = SAMPLE_TEXTURE2D(_Dirt,sampler_Dirt,uv/4.5).rgb;
+                float2 study=float2(1.55,-10.66)-uv;
+                half3 moss = SAMPLE_TEXTURE2D(_Grass,sampler_Grass,study*.146).rgb;
+                half3 path = SAMPLE_TEXTURE2D(_Dirt,sampler_Dirt,study*.31).rgb;
                 half weight = smoothstep(.12,.83,p.color.r + (moss.g-.16)*1.6);
-                half3 pigment = lerp(moss * half3(.56,1.19,.77),path * half3(1.15,.88,.64),weight);
+                half3 pigment = lerp(moss * half3(.69,.92,.76),path * half3(.89,.85,.85),weight);
                 pigment *= .68 + .58 * p.color.g;
-                if (p.color.b > .5)
+                if (p.color.b > .5 && p.color.g==0)
                 {
-                    float2 wave = uv * float2(.105,.54);
-                    half ripple = SAMPLE_TEXTURE2D(_Grass,sampler_Grass,wave - float2(_Time.y*.064,0)).r;
-                    half foam = SAMPLE_TEXTURE2D(_Grass,sampler_Grass,wave*.53 + float2(0,_Time.y*.027)).g;
-                    pigment = lerp(half3(.016,.105,.118),half3(.095,.39,.36),p.color.r);
-                    pigment += .45*smoothstep(.56,.8,ripple+foam) + (ripple-.14)*.18;
+                    float2 wave = uv * float2(.072,.31);
+                    wave.y+=.054*sin(uv.x*2.2+_Time.y*.68)+.03*sin(uv.x*3.9+uv.y*2.2);
+                    half swell = SAMPLE_TEXTURE2D(_Grass,sampler_Grass,wave - float2(_Time.y*.043,0)).g;
+                    half ripple = SAMPLE_TEXTURE2D(_Dirt,sampler_Dirt,wave*.71+float2(.1,-_Time.y*.024)).r;
+                    pigment = lerp(half3(.009,.041,.069),half3(.032,.134,.135),p.color.r);
+                    pigment += half3(.06,.12,.21)*smoothstep(.19,.53,swell+ripple);
                 }
                 Light sun = GetMainLight(TransformWorldToShadowCoord(p.world));
-                half3 light = half3(.47,.52,.56) + sun.color * sun.shadowAttenuation * .42;
+                half3 light = half3(.29,.33,.39) + sun.color * sun.shadowAttenuation * .47;
                 return half4(pigment * light,1);
             }
             ENDHLSL

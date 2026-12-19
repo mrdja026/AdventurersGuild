@@ -18,6 +18,8 @@ sealed partial class FigureMotion
     {
         readonly Transform mesh;
         readonly Quaternion bind;
+        public Transform Node => mesh;
+        public Quaternion Turn => mesh.localRotation * Quaternion.Inverse(bind);
         public readonly Vector3 origin;
 
         public Part(Transform root, Transform part)
@@ -93,11 +95,12 @@ sealed partial class FigureMotion
     readonly float side, phase;
     const float Stride = 1.30f;
 
-    public FigureMotion(Transform root, string id, Dictionary<string,Material> paints)
+    public FigureMotion(Transform root, string id, Dictionary<string,Material> paints,bool mercenary=false)
     {
         this.paints = paints;
         this.root = root;
         this.id = id;
+        canTransform = !mercenary && id=="tara";
         var parts = new Dictionary<string, Part>();
         foreach (var item in root.GetComponentsInChildren<MeshRenderer>(true))
             if (item.name.StartsWith(id + "_"))
@@ -127,11 +130,22 @@ sealed partial class FigureMotion
 
     public void Pose(Activity task, float seconds, float distance, float walkWeight)
     {
+        PoseParts(task,seconds,distance,walkWeight);
+        string clip = walkWeight>.1f ? "Walk" :
+            task==Activity.Shields ? "Block" :
+            task==Activity.Warding || task==Activity.Restoration ? "Cast" : null;
+        float sample = walkWeight>.1f ? distance/Stride : seconds/(task==Activity.Shields ? 1.18f : 1.83f);
+        DressRanger(clip,Mathf.Repeat(sample,1),walkWeight>.1f ? .35f*walkWeight : .18f);
+    }
+
+    void PoseParts(Activity task, float seconds, float distance, float walkWeight)
+    {
         bool sitting = Resting && Camping;
         if (sitting && !stool)
         {
             stool=Prop(root,PrimitiveType.Cylinder,"YardCedar",new Vector3(0,.21f,-.12f),new Vector3(.55f,.42f,.55f));
             Prop(stool,PrimitiveType.Cylinder,"YardEndgrain",new Vector3(0,1,0),new Vector3(1.04f,.07f,1.04f));
+            StationArt.Fit(stool,"Cask",Vector3.zero,new Vector3(1,2,1),0,true);
         }
         if (stool) stool.gameObject.SetActive(sitting);
         float walk = Clamp01(walkWeight);

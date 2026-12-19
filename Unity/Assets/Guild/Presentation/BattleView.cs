@@ -9,6 +9,7 @@ public sealed partial class GuildBoard
     bool trackAction;
     Vector3 battleFocus;
     float fieldZoom=1;
+    readonly System.Collections.Generic.List<Rect> plates=new System.Collections.Generic.List<Rect>(12);
     static readonly Color GuildTeal=new Color32(119,225,194,255);
     static readonly Color MercRed=new Color32(255,147,111,255);
 
@@ -27,7 +28,10 @@ public sealed partial class GuildBoard
             clearing=new CourtyardWorld.Clearing(world);
             battleDie=GuildEngraving.TwentySidedDie();
         }
-        var angle=Quaternion.Euler(42,-4,0);
+        bool tactical=Game.Encounter!=null && Game.Encounter.IsHex;
+        // Track action pans and zooms along the Blender projection plane.
+        var angle=Quaternion.Euler(tactical ? Atan2(25,18.81f)*Rad2Deg : 42,
+            tactical ? 0 : -4,0);
         SoundDice();
         clearing.Sample(Game,angle);
         Vector3 focusAt=Vector3.zero;
@@ -45,9 +49,15 @@ public sealed partial class GuildBoard
         float ease=1-Exp(-FrameSeconds*5.6f);
         battleFocus=Vector3.Lerp(battleFocus,focusAt,ease);
         fieldZoom=Lerp(fieldZoom,zoom,ease);
+        float wide=InverseLerp(.65f,1,fieldZoom);
         var center=clearing.Centre+battleFocus+Vector3.up*1.13f;
+        if (tactical) center+=new Vector3(0,-1.13f,.81f)*wide;
         lens.orthographic=true;
-        lens.orthographicSize=Max(6.05f,9.15f/lens.aspect)*fieldZoom;
+        lens.orthographicSize=Max(tactical ? 6.48f : 6.05f,9.42f/lens.aspect)*fieldZoom;
+        // Blender's ortho scale measures full width. Protect the top and
+        // bottom ranks from the HUD when the window is wider than 16:10.
+        if (tactical) lens.orthographicSize=Lerp(lens.orthographicSize,
+            Max(6.75f,10.8f/lens.aspect)*fieldZoom,wide);
         lens.transform.SetPositionAndRotation(center-angle*Vector3.forward*25,angle);
     }
 
@@ -68,6 +78,7 @@ public sealed partial class GuildBoard
         var saved=GUI.matrix;
         float scale=HudScale, w=Screen.width/scale, h=Screen.height/scale;
         GUI.matrix=Matrix4x4.Scale(Vector3.one*scale);
+        plates.Clear();
         // Draw the acting miniature's plate last while passing a front line.
         for (int i=0;i<battle.Units.Count;i++)
             if (active==null || i!=active.Actor) BattlePlate(i,false,w,h,scale);
@@ -94,7 +105,7 @@ public sealed partial class GuildBoard
             trackAction=!trackAction;
         Frame(new Rect(w-302,14,288,55));
         if (HudButton(new Rect(w-294,23,79,37),Game.Speed==0 ? "Resume":"Pause",Game.Speed==0))
-            ChangeSpeed(Game.Speed==0 ? 1:0);
+            ChooseSpeed(Game.Speed==0 ? 1:0);
         if (HudButton(new Rect(w-211,23,71,37),"Slow",watch && Game.Speed>0)) Watch();
         if (HudButton(new Rect(w-136,23,55,37),"1×",!watch && Game.Speed==1)) ChangeSpeed(1);
         if (HudButton(new Rect(w-77,23,55,37),"2×",!watch && Game.Speed==2)) ChangeSpeed(2);
@@ -202,6 +213,26 @@ public sealed partial class GuildBoard
         }
         p.x=Clamp(p.x+Clamp(shift,-26,26),45,width-45);
         float x=p.x-43, y=Min(height-134,p.y+2);
+        // Offset names when a fighter walks behind the next rank. Keep the
+        // closest clear spot without moving the character or its ground ring.
+        float best=float.PositiveInfinity;
+        var plate=new Rect(x,y,86,23);
+        for (int row=-1;row<=2;row++)
+        for (int col=-4;col<=4;col++)
+        {
+            var trial=new Rect(x+col*12,y+row*28,86,23);
+            float cost=Abs(col)*12+Abs(row)*36+(row<0 ? 10:0);
+            if (cost>=best || trial.x<2 || trial.xMax>width-2 || trial.y<71 || trial.yMax>height-108) continue;
+            bool clear=true;
+            foreach (var placed in plates)
+                if (placed.Overlaps(trial)) { clear=false; break; }
+            if (!clear) continue;
+            best=cost;
+            plate=trial;
+        }
+        x=plate.x;
+        y=plate.y;
+        plates.Add(new Rect(x-3,y-3,92,29));
         if (acting || waiting) Fill(new Rect(x-1.5f,y-1.5f,89,26),acting ? Gold : GuildTeal);
         Fill(new Rect(x,y,86,23),Umber);
         Text(x+5,y,57,18,unit.Name,13,hp==0 && !waiting ? Linen : tint,true);

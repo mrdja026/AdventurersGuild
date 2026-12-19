@@ -111,6 +111,7 @@ public sealed partial class GuildBoard : MonoBehaviour
         if (Game == null || Screen.width == 0 || Screen.height == 0) return;
         type ??= new GUIStyle(GUI.skin.label) { padding = new RectOffset(), wordWrap = false };
         if (MenuVisible) { MenuGUI(); return; }
+        if (hideControls && (InCourtyard || WatchingBattle) && !credits) return;
         if (WatchingBattle) { DrawBattle(); DevRibbon(); return; }
         if (InCourtyard) { CourtyardHud(); DevRibbon(); return; }
         Fill(new Rect(0, 0, Screen.width, Screen.height), Desk);

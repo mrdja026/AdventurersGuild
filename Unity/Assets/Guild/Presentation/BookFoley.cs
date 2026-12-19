@@ -71,6 +71,7 @@ public sealed partial class GuildBoard
         if (prior==page) return;
         // A draft can have ink scheduled for the far side of a page turn.
         if (prior==(int)Chapter.Week*2) penVoice.Stop();
+        if (currentOptions.mutePages || paperVoice.isPlaying) return;
         if (prior==NoSpread || page==NoSpread)
         {
             PlayBook(paperVoice,page==NoSpread ? Sound.Close : Sound.Open,.62f);

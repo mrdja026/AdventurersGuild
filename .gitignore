@@ -3,6 +3,29 @@
 /.codex/hooks.json
 /.codex/config.toml
 
+# Local backup copies and private art intake. Keep Unity source assets,
+# shaders and their .meta files visible. Existing tracked scenes stay tracked.
+/Blender-Backup/
+/PrivateAssets/
+/Unity/LocalArt/
+/Art/**/LocalArt/
+/Art/**/SourceModels/
+/Art/**/*.blend
+!/Art/Architecture/RiverBuildings.blend
+!/Art/Figures/Miniatures.blend
+!/Art/Figures/Mira/Mira-Ward.blend
+!/Art/Figures/Mira/Mira.blend
+!/Art/Nature/Wild.blend
+!/Art/Riverside/Riverside.blend
+!/Art/Yard/Yard.blend
+/Art/**/*.blend@
+/Art/**/*.blend.gz
+/Art/**/*.zip
+/Art/**/*.rar
+/Art/**/*.7z
+/Art/**/*.bin
+/Art/**/blendcache_*/
+
 # Unity project caches and captures. Keep Assets (including .meta),
 # Packages and ProjectSettings in source control.
 [Ll]ibrary/
@@ -58,10 +81,10 @@
 /Unity/.vsconfig
 
 # Rendered trailer exports and production scratch space. Preserve source
-# recordings, approved stems, captions, Blender projects and game audio.
-/Trailer/*.mp4
-/Trailer/work/
-/Trailer/Voice/cache/
+# recordings, approved stems, captions and game audio.
+/Trailer/**/*.mp4
+/Trailer/**/work/
+/Trailer/**/Voice/cache/
 /Music/cache/
 /Music/Approved/*.zip
 /Music/Journal.wav

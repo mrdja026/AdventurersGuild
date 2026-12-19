@@ -14,7 +14,8 @@ from mathutils.bvhtree import BVHTree
 here = Path(__file__).resolve().parent
 out = here.parents[1]/'Unity/Logs/Churchyard'
 assert bpy.app.background and Path(bpy.data.filepath).resolve() in (
-    out/'Field/Fit.blend', out/'Field/Crossfire.blend', out/'Field/Final.blend')
+    out/'Field/Fit.blend', out/'Field/Crossfire.blend', out/'Field/Final.blend',
+    out/'Fizzle/Bash.blend', out/'Gnasher/Ward.blend', out/'Wizbang/Shot.blend')
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(here))
 import layout
@@ -138,6 +139,37 @@ def solid(o):
 
 
 groups = [[o for o in roots[i].children_recursive if solid(o)] for i in range(9)]
+fitting = Path(bpy.data.filepath).name == 'Bash.blend'
+ward = Path(bpy.data.filepath).name == 'Ward.blend'
+shot = Path(bpy.data.filepath).name == 'Shot.blend'
+if shot:
+    assert s.use_preview_range and (s.frame_preview_start,s.frame_preview_end)==(331,403)
+    assert s.camera.name=='Wizbang | Marked shot'
+    beats.update(range(298,408))
+    archer = s.objects['Wizbang | Rogue']
+    bow = s.objects['Wizbang | Bow rig']
+    assert len(bow.pose.bones)==21 and s.objects['Wizbang | Yew'].find_armature()==bow
+    arrow = s.objects['Arrow | Broadhead']
+    serving = s.objects['Wizbang | Serving']
+    errors = defaultdict(list)
+    last_feet = None
+if ward:
+    assert s.use_preview_range and (s.frame_preview_start,s.frame_preview_end)==(815,906)
+    assert s.camera.name=='Ward | Last turn'
+    assert s.objects['Ward | Arcanexus'] in groups[5]
+    assert s.objects['Gnasher | chubby_body'] in groups[5]
+    beats.update(range(s.frame_preview_start,s.frame_preview_end+1))
+    wizard = s.objects['Gnasher | Ward controls']
+    grip = None
+if fitting:
+    assert s.use_preview_range and (s.frame_preview_start,s.frame_preview_end)==(759,812)
+    assert s.camera.name=='Fizzle | Strike camera'
+    plate = [o for o in groups[4] if o.name.endswith('• plate')]
+    assert len(plate)==6 and all(o.find_armature() for o in plate)
+    shield_slot = s.objects['Fizzle | GearR'].material_slots[0]
+    assert shield_slot.link=='DATA'
+    assert sum(n.type=='TEX_IMAGE' for n in shield_slot.material.node_tree.nodes)==4
+    beats.update(range(s.frame_preview_start,s.frame_preview_end+1))
 assert all(groups) and s.objects['Milos | Buckler'] in groups[0]
 for i in range(3):
     assert s.objects[record['units'][i]['name']] in groups[i]
@@ -165,6 +197,45 @@ for f in frames:
         tip = obj.matrix_world @ offset
         assert (tip-strike).length < .002,(obj.name,tip,strike)
     graph = bpy.context.evaluated_depsgraph_get()
+    if shot and 298<=f<=407:
+        def joint(name):
+            return archer.matrix_world@archer.pose.bones[name].head
+        def palm(k):
+            return (joint('middle_01_'+k)+joint('middle_03_'+k))*.5
+        nock = serving.matrix_world@serving.data.splines[0].points[1].co.xyz
+        grip = bow.matrix_world.translation
+        errors['grip'].append(((palm('l')-grip).length,f))
+        errors['boots'].append((abs(floor_level(s.objects['boots_geo'])),f))
+        feet = [joint('foot_'+k) for k in 'lr']
+        if last_feet:
+            errors['plant'].append((min((a-b).length for a,b in zip(feet,last_feet)),f))
+        last_feet = feet
+        if f<=367:
+            errors['draw'].append(((palm('r')-nock).length,f))
+        if f<=368:
+            errors['nock'].append(((arrow.matrix_world@Vector((0,0,-.77))-nock).length,f))
+        if f==367:
+            assert (nock-grip).length>.70
+        if f==368:
+            assert .17<(nock-grip).length<.26
+        if f==369:
+            assert (nock-grip).length<.17
+        if f==380:
+            mira = rigs[3]
+            chest,head = [mira.matrix_world@mira.pose.bones[k].head for k in ('chest','head')]
+            assert (arrow.location-(chest.lerp(head,.51)+Vector((.097,.025,0)))).length<.002
+    if ward and s.frame_preview_start <= f <= s.frame_preview_end:
+        prop = s.objects['Ward | Arcanexus']
+        floor = floor_level(s.objects['Gnasher | boot'])
+        assert abs(floor)<.01,(f,floor)
+        assert floor_level(prop)>-.005,(f,floor_level(prop))
+        hand = prop.matrix_world.inverted() @ wizard.matrix_world @ wizard.pose.bones['DEF-hand.R'].head
+        if grip is None:
+            grip = hand
+        assert (hand-grip).length<.002,(f,hand,grip)
+    if fitting and s.frame_preview_start <= f <= s.frame_preview_end:
+        floor = floor_level(s.objects['Fizzle | Legs • plate'])
+        assert abs(floor)<.002,(f,floor)
     world,trees = {},{}
     parts = [bounds(g) for g in groups]
     cover = bounds(barriers)
@@ -174,6 +245,8 @@ for f in frames:
     for p in parts:
         compare(p,cover)
     compare(bounds(staff),bounds(boots))
+    if ward:
+        compare(bounds([s.objects['Ward | Arcanexus']]),bounds([s.objects['Gnasher | boot'],s.objects['Gnasher | hat']]))
     # Whichever foot leads, at least one ankle stays locked on every pair
     # of consecutive frames. Check the saved world matrices including pivots.
     for r in rigs:
@@ -206,10 +279,16 @@ print('Frames',len(frames),'nearest centers',closest,'ankle drift',drift,'floor 
 impact = events[7]['impact']
 shield = contacts.pop(('Iva','Fizzle | GearR'),[])
 print('Shield contact',shield)
+if shot:
+    print('Shot maxima', {k:max(v) for k,v in errors.items()})
+    for k,limit in dict(grip=.015,draw=.015,boots=.005,plant=.002,nock=.0001).items():
+        assert max(errors[k])[0]<limit,(k,max(errors[k]))
 for key,values in contacts.items():
     print('Unexpected contact',key,len(values),values[:5],values[-1])
 assert not contacts and closest>1.29
 assert shield and all(abs(t-impact)<=3 for t in shield)
+if fitting:
+    assert impact in shield
 assert drift<.002
 assert min(low.values())>-.02 and max(high[r.name] for r in rigs)<.02
 print('PASS: replay, paths, solid obstacle, character and projectile checks')

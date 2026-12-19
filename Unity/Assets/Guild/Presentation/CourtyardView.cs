@@ -14,6 +14,7 @@ public sealed partial class GuildBoard
     float viewSize = DefaultSize;
     Camera lens;
     bool following, dragging, credits;
+    bool hideControls;
     int lastSpeed = 1;
     int hovered = -1;
     bool overNotice;
@@ -24,6 +25,7 @@ public sealed partial class GuildBoard
     public void ShowCourtyard(bool show)
     {
         WatchingBattle=false;
+        hideControls=false;
         ResetTurn();
         InCourtyard = show;
         dragging = credits = false;
@@ -49,6 +51,16 @@ public sealed partial class GuildBoard
         hovered = -1;
         overNotice=false;
         var keys=Keyboard.current;
+        if ((Application.isFocused || SmokeTest) && keys!=null && !credits && (WatchingBattle || InCourtyard))
+        {
+            if (keys.f3Key.wasPressedThisFrame) hideControls=!hideControls;
+            if (!WatchingBattle && keys.homeKey.wasPressedThisFrame)
+            {
+                hideControls=following=dragging=false;
+                focus=Vector3.up;
+                viewSize=DefaultSize;
+            }
+        }
         bool leaveBattle=WatchingBattle && (!Game.OnQuest || (Application.isFocused && keys!=null &&
             (keys.escapeKey.wasPressedThisFrame || keys.tabKey.wasPressedThisFrame)));
         if (leaveBattle) ExitBattle();
@@ -58,7 +70,7 @@ public sealed partial class GuildBoard
         if (Game.Travelling(Game.Heroes[selected].Id)) following=false;
         if (following) focus = world.Position(selected) + Vector3.up;
         focus.x = Mathf.Clamp(focus.x, -10, 10);
-        focus.z = Mathf.Clamp(focus.z, -12, 8);
+        focus.z = Mathf.Clamp(focus.z, -22, 8);
         lens.orthographic = true;
         lens.orthographicSize = viewSize;
         lens.transform.SetPositionAndRotation(focus - ViewAngle * Vector3.forward * 40, ViewAngle);
@@ -70,6 +82,7 @@ public sealed partial class GuildBoard
         if (keys != null && keys.escapeKey.wasPressedThisFrame)
         {
             if (credits) credits = false;
+            else if (hideControls) hideControls=false;
             else if (!InCourtyard && chapter == Chapter.Skills) CloseSkillBook();
             else if (!InCourtyard && chapter == Chapter.Market) Go(marketReturn);
             else if (!InCourtyard && chapter == Chapter.Week && OrderDraftPending) CancelOrder();
@@ -98,7 +111,7 @@ public sealed partial class GuildBoard
             if (keys.spaceKey.wasPressedThisFrame)
             {
                 if (Game.Speed == 0 && watch) Watch();
-                else ChangeSpeed(Game.Speed == 0 ? lastSpeed : 0);
+                else ChooseSpeed(Game.Speed == 0 ? lastSpeed : 0);
             }
             if (keys.fKey.wasPressedThisFrame) following = !following;
             for (int i=0;i<Game.Heroes.Count;i++)
@@ -108,12 +121,6 @@ public sealed partial class GuildBoard
                     following=true;
                     viewSize=4;
                 }
-            if (keys.homeKey.wasPressedThisFrame)
-            {
-                focus = Vector3.up;
-                viewSize = DefaultSize;
-                following = false;
-            }
             if (keys.aKey.isPressed || keys.leftArrowKey.isPressed) pan.x--;
             if (keys.dKey.isPressed || keys.rightArrowKey.isPressed) pan.x++;
             if (keys.wKey.isPressed || keys.upArrowKey.isPressed) pan.y++;
@@ -126,8 +133,8 @@ public sealed partial class GuildBoard
             var pixel = mouse.position.ReadValue();
             var pointer = new Vector2(pixel.x, Screen.height - pixel.y) / HudScale;
             var panels = HudPanels();
-            bool overHud = panels.day.Contains(pointer) || panels.clock.Contains(pointer) ||
-                panels.hero.Contains(pointer) || panels.actions.Contains(pointer) || panels.hints.Contains(pointer) || QuestDoor(panels.actions).Contains(pointer);
+            bool overHud = !hideControls && (panels.day.Contains(pointer) || panels.clock.Contains(pointer) ||
+                panels.hero.Contains(pointer) || panels.actions.Contains(pointer) || panels.hints.Contains(pointer) || QuestDoor(panels.actions).Contains(pointer));
             if (mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)
                 dragging = !overHud;
             if (!mouse.rightButton.isPressed && !mouse.middleButton.isPressed) dragging = false;
@@ -252,7 +259,7 @@ public sealed partial class GuildBoard
             float width = rate == 0 ? 75 : 45;
             if (HudButton(new Rect(x, clock.y + 9, width, 35),
                 rate == 0 ? Game.Speed == 0 ? "Paused" : "Pause" : rate + "×", Game.Speed == rate && (rate == 0 || !watch)))
-                ChangeSpeed(rate);
+                ChooseSpeed(rate);
             x += width + 4;
             if (rate == 0)
             {
@@ -317,7 +324,8 @@ public sealed partial class GuildBoard
         if (HudButton(new Rect(actions.x + 186, actions.y + 9, 131, 42), label, ready)) OpenRecruitment();
 
         Fill(hints, Umber);
-        Text(hints.x + 10, hints.y, 348, hints.height, $"1–{Game.Heroes.Count} Follow    WASD Pan    Wheel Zoom    Home Reset", 13, Linen);
+        Text(hints.x + 8, hints.y, 344, hints.height,
+            $"1–{Game.Heroes.Count} Follow   WASD   Wheel   F3 HUD   Home Reset", 13, Linen);
         if (Hit(new Rect(hints.xMax - 67, hints.y, 67, hints.height), Leather)) credits = true;
         Text(hints.xMax - 67, hints.y, 67, hints.height, "Credits", 13, Gold, true, TextAnchor.MiddleCenter);
         if (credits) DrawCredits();

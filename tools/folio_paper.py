@@ -42,7 +42,7 @@ class Cue:
         # makes uneven pressure ridges at two different spatial scales.
         t = time(ms)
         x = self.rng.normal(size=len(t))
-        x *= .3 + self.rng.exponential(size=len(t)) ** 1.6
+        x *= .8 + .2 * self.rng.exponential(size=len(t))
         pressure = np.sin(np.pi * t / ms) ** 1.4
         for step in (grain, 11):
             knots = np.arange(0, ms + step, step)
@@ -63,7 +63,7 @@ class Cue:
     def sheet(self, at, length, level, pitch):
         # Fingertip, slipping edges, then the broad curved face of the leaf.
         slip = self.rng.uniform(.16, .31)
-        self.brush(at, length * slip, .43 * level, 1430, 9300)
+        self.brush(at, length * slip, .13 * level, 1080, 3400)
         self.brush(at, length * slip * 1.4, .55 * level, 360, 1680)
         self.brush(at + .15 * length, length * .79, .57 * level, 130, 540, 6)
         self.brush(at + slip * length, length * (.94 - slip), .44 * level, 500, 2600)
@@ -75,22 +75,13 @@ class Cue:
             speed = pitch * (.68 + self.rng.uniform(.48, 1.05) * bend ** 3)
             x = unit(band(self.rng.normal(size=2 * len(t)), 342, 766))
             self.add(at + length * corner, .24 * level * bend * np.interp(np.cumsum(speed), np.arange(len(x)), x))
-        for start, stop, hz, gain in ((.02, .29, 690, .78), (.21, .72, 302, 1), (.69, .95, 415, .91)):
-            # Irregular bursts of little cracks accompany the larger bends.
-            for _ in range(5):
-                tick = at + length * self.rng.uniform(start, stop)
-                scale = level * gain * self.rng.uniform(.42, 1.1)
-                self.flex(tick, scale, pitch * hz * self.rng.uniform(.7, 1.37), self.rng.uniform(5, 13))
-                for _ in range(7):
-                    self.flex(tick + self.rng.uniform(0, 17), .35 * scale, self.rng.uniform(630, 1740), 2)
+        # A continuous rustle replaces the clusters of brittle snaps.
+        self.brush(at + .12 * length, .73 * length, .26 * level, 860, 2900, 8)
         # The lower corner touches down first. The trapped air cushions
         # the broad slap and the outer edge flutters once more.
-        self.brush(at + length - 53, 110, .32 * level, 620, 7200)
-        self.brush(at + length - 9, 45, .72 * level, 350, 2350)
-        self.flex(at + length - 21, .72 * level, 414 * pitch, 10)
-        self.flex(at + length, 1.18 * level, 199 * pitch, 15)
-        self.flex(at + length + 13, .84 * level, 338 * pitch, 12)
-        self.flex(at + length + 31, .39 * level, 513 * pitch, 9)
+        self.brush(at + length - 72, 128, .23 * level, 460, 2600)
+        self.brush(at + length - 42, 84, .46 * level, 145, 860)
+        self.flex(at + length, .14 * level, 199 * pitch, 17)
 
     def hinge(self, at, ms, level):
         # Stick-slip under changing pressure, with gaps between catches.
@@ -117,8 +108,9 @@ class Cue:
         t = time(145)
         ir = band(self.rng.normal(size=len(t)), 120, 4600) * np.exp(-t / 28) * (t > 8)
         x = self.mix + .204 * signal.fftconvolve(self.mix, ir / np.linalg.norm(ir))[:len(self.mix)]
-        x = np.tanh(.106 * unit(band(x, 61, 12900)))
-        x *= min(10**(-4 / 20) / np.max(np.abs(x)), .103 / np.std(x))
+        x = np.tanh(.19 * unit(band(x, 78, 2650)))
+        x *= min(.14 / np.max(np.abs(x)), .026 / np.std(x))
+        x[:960] *= np.linspace(0, 1, 960)
         x[-480:] *= np.linspace(1, 0, 480)
         wavfile.write(OUT / (name + ".wav"), RATE, np.rint(x * 32767).astype("<i2"))
 

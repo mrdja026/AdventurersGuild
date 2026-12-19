@@ -98,5 +98,10 @@ sealed partial class FigureMotion
         var main=sword.Reach(Mount(sword.upper),a,new Vector3(side,archer?.1f:-1,-.85f),left);
         var off=shield.Reach(Mount(shield.upper),b,new Vector3(-side,-1,-.56f),right);
         EffectPoint=root.TransformPoint(archer || role==Role.Wizard ? off : main);
+        string clip=running>.1f ? "Run" : brace ? "Block" :
+            strike>0 && (role==Role.Barbarian || role==Role.Fighter || role==Role.Rogue) ? "Strike" :
+            strike>0 && spell ? "Cast" : null;
+        float sample=running>.1f ? Mathf.Repeat(step/Stride,1) : brace ? Mathf.Repeat(clock/1.5f,1) : strike;
+        DressRanger(clip,sample,running>.1f ? .35f*running : .18f);
     }
 }

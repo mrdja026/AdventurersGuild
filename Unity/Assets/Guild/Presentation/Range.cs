@@ -121,6 +121,7 @@ sealed partial class Workshop
         if (task==Activity.Fletching)
         {
             var bench = Group("Fletcher's bench");
+            BraceBench(bench,.78f,.56f,.22f);
             foreach (int i in new[]{-1,1})
             {
                 foreach (float z in new[]{.56f,1f})
@@ -128,17 +129,23 @@ sealed partial class Workshop
                 Piece(box,"YardPine",new Vector3(0,.85f,.78f+i*.16f),new Vector3(1.44f,.10f,.31f),bench);
                 Piece(box,"YardWalnut",new Vector3(i*.4f,.936f,.68f),new Vector3(.075f,.072f,.25f),bench);
             }
+            BenchFasteners(bench,.906f,.78f,.65f,.29f);
+            StationArt.Bench(bench,.78f,1.62f,.90f,.69f);
             Piece(box,"FigPine",new Vector3(0,.91f,.955f),new Vector3(1.23f,.021f,.26f),bench);
             for (int j=0;j<3;j++)
             {
                 float z = .88f+.078f*j;
-                Piece(box,"FigFlax",new Vector3(0,.956f,z),new Vector3(.95f,.032f,.032f),bench);
-                Piece(box,"FigLinen",new Vector3(.36f,.956f,z),new Vector3(.15f,.064f,.055f),bench);
+                Piece(rod,"FigFlax",new Vector3(0,.956f,z),new Vector3(.023f,.95f,.023f),bench)
+                    .localRotation=Quaternion.Euler(0,0,90);
+                for (int vane=0;vane<3;vane++)
+                    Piece(box,"FigLinen",new Vector3(.36f,.956f,z),new Vector3(.146f,.055f,.005f),bench)
+                        .localRotation=Quaternion.Euler(60*vane,0,0);
                 Piece(box,"FigIron",new Vector3(-.47f,.956f,z),Vector3.one*.062f,bench).localEulerAngles = new Vector3(0,45,0);
             }
             knife = Group("Feather knife");
             Piece(rod,"FigHide",Vector3.up*.054f,new Vector3(.05f,.19f,.05f),knife);
             Piece(box,"FigSilver",new Vector3(0,-.06f,.04f),new Vector3(.022f,.087f,.14f),knife);
+            RealGear.AttachGroup(knife,"knife");
         }
         if (task==Activity.Archery || task==Activity.Fletching)
         {
@@ -151,6 +158,7 @@ sealed partial class Workshop
                 Piece(box,j==0?"FigLinen":"FigRed",q*new Vector3(0,.032f,.115f),
                     new Vector3(.019f,.072f,.16f),shaft).localRotation = q*Quaternion.Euler(14,0,0);
             }
+            RealGear.AttachGroup(shaft,"arrow");
         }
         if (task==Activity.Archery)
         {
@@ -168,11 +176,13 @@ sealed partial class Workshop
                 Piece(box,"YardPine",new Vector3(0,.3f,.69f+j*.222f),new Vector3(.99f,.06f,.214f),pallet);
             }
             crateLoad = Group("Guild cargo");
-            Piece(box,"YardCedar",Vector3.zero,new Vector3(.685f,.44f,.44f),crateLoad);
+            if (StationArt.Fit(crateLoad,"Crate",Vector3.zero,new Vector3(.72f,.46f,.46f))) return;
+            for (int plank=0;plank<5;plank++)
+                Piece(box,"YardCedar",new Vector3((plank-2)*.137f,0,0),new Vector3(.133f,.44f,.44f),crateLoad);
             foreach (int i in new[]{-1,1})
             {
                 Piece(box,"FigBrass",new Vector3(i*.238f,0,0),new Vector3(.064f,.46f,.462f),crateLoad);
-                Piece(box,"YardEndgrain",new Vector3(0,i*.174f,0),new Vector3(.71f,.075f,.45f),crateLoad);
+                Piece(box,"YardWalnut",new Vector3(0,i*.174f,0),new Vector3(.71f,.075f,.45f),crateLoad);
                 Piece(box,"FigIron",new Vector3(i*.35f,0,0),new Vector3(.055f,.08f,.24f),crateLoad);
                 Piece(box,"FigSun",new Vector3(0,0,i*.225f),new Vector3(.135f,.135f,.02f),crateLoad)
                     .localEulerAngles = new Vector3(0,0,45);
