@@ -16,6 +16,23 @@ public sealed partial class GuildBoard
         SaveDirectory = SmokeTest
             ? Path.Combine(Application.temporaryCachePath,"GuildSmoke",Guid.NewGuid().ToString("N"))
             : Path.Combine(Application.persistentDataPath,"AdventurersGuild");
+        InitBalanceTrial();
+    }
+
+    string RulesPath => Path.Combine(SaveDirectory,"balance.rules");
+    int? trialSeed;
+
+    void InitBalanceTrial()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int index=Array.IndexOf(args,"-guildTrial");
+        if (index<0) return;
+        // Fail closed even if the trial argument or profile is damaged.
+        SaveDirectory=Path.Combine(Application.temporaryCachePath,"GuildTrial",Guid.NewGuid().ToString("N"));
+        if (index+2>=args.Length || !Guid.TryParseExact(args[index+1],"N",out var id) ||
+            !int.TryParse(args[index+2],out var seed)) return;
+        SaveDirectory=Path.GetFullPath(Path.Combine(Application.dataPath,"../../../Logs/BalanceLab/play",id.ToString("N")));
+        trialSeed=seed;
     }
 
     bool SaveCampaign()
@@ -75,7 +92,18 @@ public sealed partial class GuildBoard
     bool NewCampaign()
     {
         var old=Game;
-        Game=GuildWeek.NewCampaign(Guid.NewGuid().GetHashCode());
+        try
+        {
+            var rules=trialSeed.HasValue || File.Exists(RulesPath)
+                ? BalanceRules.Decode(File.ReadAllText(RulesPath)) : BalanceRules.Original;
+            Game=GuildWeek.NewCampaign(trialSeed ?? Guid.NewGuid().GetHashCode(),rules);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning(e.Message);
+            SaveMessage="Could not read balance settings. Restore defaults in Balance Lab.";
+            return false;
+        }
         if (!SaveCampaign()) { Game=old; return false; }
         SetCampaign(Game);
         return true;

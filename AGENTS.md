@@ -10,6 +10,10 @@ Read Game_Decisions.json and the relevant sections of docs/Guild-Game-Design.md.
 - At milestone boundaries record the changed files, commands actually run, outcomes, pending questions and next step in docs/planning/SCRATCHPAD.md. Keep the save format and game balance provisional unless the user has decided them.
 - Keep the first milestone small. Present the tests and a way to see the result. Verify editor and runtime claims separately from C# tests.
 
+## Guild Balance Lab (G148)
+
+- When the owner asks a game balance question in chat, use the [balance-lab skill](.agents/skills/balance-lab/SKILL.md) and have the [balance_lab agent](.codex/agents/balance_lab.toml) check the evidence in parallel. Only the lead delegates. Keep recommendations on demand and separate from approval to change the game.
+
 ## Blender and asset backup (G147)
 
 - The [AdventurersGuild backup folder](file:///C:/Users/Mrdjan/Documents/Blender-Backup/AdventurersGuild/) is under `Documents/Blender-Backup/AdventurersGuild`. Keep each project in its own folder. Include only guild files and specifically identified guild downloads. Never copy an entire Downloads folder.

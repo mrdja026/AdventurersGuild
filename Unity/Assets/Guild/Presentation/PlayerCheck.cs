@@ -9,6 +9,20 @@ public sealed partial class GuildBoard
     // Opt-in integration check against the real scene, player assemblies and board controls.
     void Start()
     {
+        if (trialSeed.HasValue)
+        {
+            bool started=NewCampaign();
+            if (SmokeTest)
+            {
+                bool ok=started && LoadCampaign() && Game.Copper==Game.Rules["cash"] &&
+                    Game.Rules.Encode()==BalanceRules.Decode(System.IO.File.ReadAllText(RulesPath)).Encode();
+                Debug.Log((ok ? "PASS" : "FAIL")+" isolated balance trial "+Game.Copper);
+                Application.Quit(ok ? 0 : 1);
+                return;
+            }
+            if (started) ResumeGame();
+            return;
+        }
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-guildSmoke") >= 0)
             StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildCast") >= 0
                 ? CheckCast() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildRanger") >= 0

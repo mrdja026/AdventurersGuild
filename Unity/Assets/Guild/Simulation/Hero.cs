@@ -57,7 +57,7 @@ namespace Guild.Simulation
         public int Pocket { get; internal set; }
         public int Owed { get; internal set; }
         internal int TodayGross { get; set; }
-        public int PayDue => Prototype.DailyWage + Prototype.WorkShare(TodayGross);
+        public int PayDue => Prototype.DailyWage + Prototype.WorkShare(TodayGross,Rules["share"]);
         public Stat this[Ability ability] => stats[(int)ability];
         public int SkillFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.skill : 0;
         public int SessionsFor(Activity subject) => practice.TryGetValue(subject, out var p) ? p.sessions : 0;

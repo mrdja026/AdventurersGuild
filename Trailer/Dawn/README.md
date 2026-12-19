@@ -1,6 +1,6 @@
 # Seal for Dawn
 
-The local [60-second Prototype 0.2 film](../../Unity/Logs/DawnTrailer/Seal-for-Dawn.mp4) has selectable English captions. A [sidecar SRT](../../Unity/Logs/DawnTrailer/Seal-for-Dawn.en.srt) sits beside it. The [30-second original](../Adventurers-Guild.mp4) is unchanged.
+[Watch the trailer on YouTube](https://www.youtube.com/watch?v=9v-fAchqYy4) or open `docs/prototype-0.2/index.html` locally and expand **Watch Seal for Dawn**. The 60-second master `Unity/Logs/DawnTrailer/Seal-for-Dawn.mp4` has selectable English captions. A sidecar `Seal-for-Dawn.en.srt` sits beside it. The 30-second original `Trailer/Adventurers-Guild.mp4` is unchanged.
 
 | Time | Sequence |
 | --- | --- |

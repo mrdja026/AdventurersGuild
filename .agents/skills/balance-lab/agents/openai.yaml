@@ -1,0 +1,4 @@
+interface:
+  display_name: "Guild Balance Lab"
+  short_description: "Compare guild progression and test balance ideas"
+  default_prompt: "Use $balance-lab to compare my current guild plan with one alternative using the same seeds."

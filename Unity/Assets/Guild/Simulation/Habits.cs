@@ -206,7 +206,7 @@ namespace Guild.Simulation
             for (int i = 0; i < party.Length; i++)
             {
                 var h = schedules[party[i]].Hero;
-                int delta = Encounter.Victory ? Prototype.VictoryMorale : Prototype.DefeatMorale;
+                int delta = Encounter.Victory ? Prototype.VictoryMorale : Rules["defeat"];
                 foreach (var t in Encounter.Turns)
                     if (t.Rescue && (t.Actor == i || t.Target == i)) delta += Prototype.RescueMorale;
                 h.AdjustMorale(delta);

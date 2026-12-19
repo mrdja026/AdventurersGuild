@@ -28,6 +28,8 @@ figure a{display:block;cursor:zoom-in}
 details{margin:1.25rem 0;color:var(--gold)}
 summary{cursor:pointer;width:fit-content}
 details[open] summary{margin-bottom:.8rem}
+#film video,#film iframe{display:block;background:#090e14;margin:auto;width:min(100%,960px);height:auto;aspect-ratio:16/9;border:0}
+#film p{margin:.75rem auto;text-align:center}
 #wipe{position:relative;max-width:1400px;margin:auto;--split:50%;overflow:hidden}
 #wipe img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--split))}
 #wipe::after{position:absolute;content:"";top:0;bottom:0;left:var(--split);width:2px;background:var(--ink);pointer-events:none}
@@ -42,6 +44,11 @@ footer{border-top:1px solid var(--line);padding:1rem 0;font-size:.875rem}
 <body>
 <header><strong>Adventurers’ Guild &nbsp; / &nbsp; Prototype 0.2</strong><time datetime="2026-12-19">19 December 2026</time></header>
 <h1>Environment review</h1>
+<details id="film">
+  <summary>▶ Watch Seal for Dawn · 1 minute</summary>
+  <div id="player"></div>
+  <p><a href="https://www.youtube.com/watch?v=9v-fAchqYy4">Watch on YouTube</a></p>
+</details>
 <nav id="builds" aria-label="Build comparison"></nav>
 <nav id="scenes" aria-label="Choose a view"></nav>
 <main aria-live="polite">
@@ -55,10 +62,34 @@ footer{border-top:1px solid var(--line);padding:1rem 0;font-size:.875rem}
     <div id="wipe"><img alt=""><img alt=""><input type="range" min="0" max="100" value="50" aria-label="Left image coverage"></div>
   </details>
 </main>
-<footer><span>Open either image at full size. G139 is the approved Latest player. G134 is preserved in Stable.</span>
+<footer><span>Open either image at full size. Build numbers identify the original captures.</span>
 <a href="../planning/ENVIRONMENT-ASSETS.md">Environment sources</a></footer>
 <noscript>Enable JavaScript to switch views. <a href="blender/Churchyard.webp">Churchyard study</a> · <a href="g139/CrossfireMove.webp">Crossfire</a> · <a href="g136/Riverside.webp">Riverside</a></noscript>
 <script>
+// Keep the gallery offline until the viewer explicitly opens the film.
+const film=document.getElementById("film");
+const player=document.getElementById("player");
+film.addEventListener("toggle",()=>{
+  player.replaceChildren();
+  if(!film.open) return;
+  if(location.protocol==="file:"){
+    const video=document.createElement("video");
+    video.controls=true;
+    video.preload="metadata";
+    video.poster="../media/trailer.jpg";
+    video.src="../../Unity/Logs/DawnTrailer/Seal-for-Dawn-720p.mp4";
+    video.addEventListener("error",()=>{player.textContent="The local film is unavailable. Use the YouTube link below."});
+    player.append(video);
+  }else{
+    const frame=document.createElement("iframe");
+    frame.title="Adventurers’ Guild trailer on YouTube";
+    frame.src="https://www.youtube.com/embed/9v-fAchqYy4?si=iC9cm1Uk58rXjnAN";
+    frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    frame.referrerPolicy="strict-origin-when-cross-origin";
+    frame.allowFullscreen=true;
+    player.append(frame);
+  }
+});
 const groups = [
   {name:"G139 · Blender vs Latest", views:[
     ["field","Crossfire","reference139/Crossfire","g139/CrossfireClean",
@@ -110,7 +141,7 @@ const groups = [
     ["camp","Camp","g136/Hearth","g138/Hearth",
       "The same night block with the lodge windows and cask seats. The fire uses a supplied scan with a real-time flame."]
   ]},
-  {name:"G134 · Blender vs Stable", views:[
+  {name:"G134 · Blender vs Unity", views:[
     ["crossfire","Crossfire","blender/Churchyard","g134/CrossfireMove",
       "Blender frames the board with timber buildings and foreground boulders. Unity uses a ruined chapel, a tighter crop and a separate soil shader. The graves, sedge, heather and gravel came from the study. The lighter shadows and different ground make the scene look flatter."],
     ["round","Opening round","blender/Round","g134/Battlemilos",
@@ -146,7 +177,7 @@ const groups = [
 const names={Churchyard:"Churchyard",Round:"Opening round",Riverside:"Riverside",Bridge:"Bridge",
   BrokenWall:"Broken Wall",SplitPatrol:"Split Patrol",Crossfire:"Crossfire",
   BrokenWallSmall:"Broken Wall",RiversideSmall:"Riverside",Benches:"Benches",TrainingRacks:"Training racks"};
-const labels={blender:"Blender reference",reference139:"Blender · G139",g134:"Unity · G134 · Stable",g136:"Unity · G136 · Previous preview",g138:"Unity · G138 · Archive",g139:"Unity · G139 · Latest"};
+const labels={blender:"Blender reference",reference139:"Blender · G139",g134:"Unity · G134 · Archive",g136:"Unity · G136 · Previous preview",g138:"Unity · G138 · Archive",g139:"Unity · G139 · Latest"};
 const wipe=document.getElementById("wipe");
 const split=wipe.querySelector("input");
 split.addEventListener("input",()=>wipe.style.setProperty("--split",split.value+"%"));

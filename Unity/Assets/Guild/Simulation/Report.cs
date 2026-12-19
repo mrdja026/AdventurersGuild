@@ -55,7 +55,7 @@ namespace Guild.Simulation
                 else if (e.Copper > 0 && e.Activity!=Activity.Expedition) work++;
                 else if (e.Skill > 0) training++;
             }
-            result.AppendLine($"Treasury {Coins.Format(Prototype.StartingCopper)} -> {Coins.Format(Copper)} | Work {work} | Training {training} | Missed {missed}");
+            result.AppendLine($"Treasury {Coins.Format(OpeningCopper)} -> {Coins.Format(Copper)} | Work {work} | Training {training} | Missed {missed}");
             if (Arrears > 0)
                 result.AppendLine($"Arrears {Coins.Format(Arrears)} | Wages {Coins.Format(Arrears - UnpaidBills)} | Bills {Coins.Format(UnpaidBills)} | Hiring suspended");
             foreach (var hero in Heroes)

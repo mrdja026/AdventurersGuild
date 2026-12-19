@@ -109,7 +109,7 @@ public sealed partial class GuildBoard
             Payroll("HERO","Paid to date","Overdue","Tonight");
             foreach (var h in Game.Heroes) Payroll(h.Name,Coins.Format(h.Pocket),Coins.Format(h.Owed),Coins.Format(h.PayDue));
             Rule(599,y,453);
-            MenuLabel(599,y+5,453,51,$"Each member earns {Coins.Format(Prototype.DailyWage)} daily and {Prototype.SharePercent}% of their shift, rounded up to whole copper.",15,Fern,true);
+            MenuLabel(599,y+5,453,51,$"Each member earns {Coins.Format(Prototype.DailyWage)} daily and {Game.Rules["share"]}% of their shift, rounded up to whole copper.",15,Fern,true);
         }
         if (confirmReplay)
         {
@@ -146,6 +146,6 @@ public sealed partial class GuildBoard
         GUI.EndScrollView();
         Rule(599,466,453);
         MenuLabel(599,471,453,26,summary ?? "Choose a red entry to revisit the weekly order.",14,Ink);
-        MenuLabel(599,494,453,47,comparison ?? $"Guild net since opening    {Coins.Signed(Game.Copper-Prototype.StartingCopper)}",14,Fern,true);
+        MenuLabel(599,494,453,47,comparison ?? $"Guild net since opening    {Coins.Signed(Game.Copper-Game.OpeningCopper)}",14,Fern,true);
     }
 }

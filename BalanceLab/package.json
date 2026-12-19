@@ -1,0 +1,36 @@
+{
+  "name": "guild-balance-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "generate": "orval",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5",
+    "@radix-ui/react-slot": "^1",
+    "@tailwindcss/vite": "^4",
+    "@tanstack/react-query": "^5",
+    "@tanstack/react-table": "^8",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "echarts": "^6",
+    "lucide-react": "^0.560",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7",
+    "tailwind-merge": "^3",
+    "tailwindcss": "^4",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "orval": "^8",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}

@@ -30,9 +30,11 @@ namespace Guild.Simulation
             candidates=Array.AsReadOnly(candidates.Select(c=>c.Named(Next())).ToArray());
         }
 
-        public static GuildWeek NewCampaign(int seed)
+        public static GuildWeek NewCampaign(int seed, BalanceRules rules = null)
         {
             var game=new GuildWeek(seed,true);
+            game.Migrate(rules ?? BalanceRules.Original);
+            game.Copper=game.OpeningCopper=game.Rules["cash"];
             game.RenameCast(seed);
             return game;
         }

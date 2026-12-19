@@ -78,6 +78,7 @@ namespace Guild.Simulation
         public GuildWeek Forecast()
         {
             var copy = new GuildWeek(1, StandardStart) { Block = Block, ElapsedMs = ElapsedMs, gateAttempted = gateAttempted,
+                Rules = Rules, tripRules = tripRules, OpeningCopper = OpeningCopper,
                 Camping = Camping, forecasting = true, Copper = Copper, UnpaidBills = UnpaidBills };
             copy.schedules.Clear();
             copy.heroes.Clear();

@@ -4,6 +4,7 @@
   "contributors": {
     "user": "Mrdjan — project owner",
     "lead": "/root — design integration and decision hook",
+    "balance_lab": "G148 — on-demand Guild Balance Lab analyst",
     "fidelity_review": "G141 — independent performance and graphics reviewer",
     "progression_review": "G142 — independent code and progression reviewer",
     "balance_review": "G143 — provisional balance reviewer",
@@ -2985,6 +2986,54 @@
       "implemented_by": ["lead"],
       "resolve_with": "user",
       "evidence": ["Owner request in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. No publication, source deletion or history rewrite requested.", "Documents/Blender-Backup/AdventurersGuild/Prototype-0.2-20261219-125134 contains 969 verified project files plus restore notes, a runtime kit map and SHA-256 manifest. AGENTS.md links the project folder. Ignore checks retain seven existing tracked Blender scenes and Unity sources."]
+    },
+    {
+      "id": "G148",
+      "topic": "Guild Balance Lab and on-demand analysis",
+      "decision": "Plan a Football Manager-style React and Vite dashboard with a Python FastAPI server and Orval-generated TypeScript types and React Query hooks from OpenAPI. Support isolated trials, launching the game and applying explicitly approved defaults. Create a project balance_lab agent and skill for on-demand advice in chat.",
+      "rationale": "The owner wants to tune progression and compare outcomes, asking for a recommendation only when needed.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner selected the stack, both settings modes, FM presentation and a persistent agent in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. Dashboard scope remains under discussion.", "balance_lab 01a28e2b-1483-76d2-864d-4baedb4713cb reviewed the C# runner and proposed analysis guidance. Lead created the project skill and agent definition. No dashboard or game integration implemented at planning time.", "G149 implemented the dashboard and game bridge. Recommendations remain on demand in chat."]
+    },
+    {
+      "id": "G149",
+      "topic": "Balance Lab implementation scope",
+      "decision": "Implement G148 under BalanceLab in a fresh local chat. Use TypeScript, Tailwind CSS, shadcn/ui, TanStack Table, Apache ECharts, React Hook Form, Zod, pnpm and uv. Provide versioned JSON presets, history and rollback, SQLite results, side-by-side seeded strategy comparisons, campaign-specific settings, disposable play, new-campaign defaults, explicit migration, restore defaults and a one-click browser launcher. Cover all seven tuning areas over the implementation.",
+      "rationale": "The owner wants reproducible experiments and a convenient way to play with a chosen configuration using the same C# rules as Unity.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner approved the remaining proposal and requested a fresh chat in thread 01a28e09-920f-7f51-b257-5c132cc1ec4a. This approves implementing the controls, not changing any live campaign or tuning values.", "Lead implemented BalanceLab/, Launch Balance Lab.cmd and G150 in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0. Matched 52-week runs at 10,000 trials per side, API and browser tests passed. Hidden Testing and Latest player checks used disposable saves. G99 promotion verified under Unity/Logs/BalanceLab/."]
+    },
+    {
+      "id": "G150",
+      "topic": "Provisional campaign tuning and replay",
+      "decision": "Use immutable per-campaign settings from the prototype fixture. Preserve version 7 for unchanged campaigns and use version 8 for tuned campaigns. Keep the completed trip's rules for replay. Require a company at home for migration.",
+      "rationale": "Matched experiments must share the game's simulation without leaking settings or rewriting past outcomes.",
+      "status": "implemented",
+      "proposed_by": ["lead"],
+      "decided_by": ["lead"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["G149 implementation in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0. BalanceRules.cs and Campaign.cs. These are implementation choices only. No tuning proposal adopted."]
+    },
+    {
+      "id": "G151",
+      "topic": "GitHub project overview and demo media",
+      "decision": "Present the prototype and Balance Lab in the project README with screenshots, the supplied YouTube trailer and existing synchronized character animations. Keep local renders, player files, saves, lab history and development caches out of Git.",
+      "rationale": "The owner wants a presentable repository with gameplay and animation examples. GitHub filters iframes, so the README links a film still to YouTube and the HTML gallery supports embedded playback.",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "resolve_with": "user",
+      "evidence": ["Owner requests in thread 01a28e2e-68b8-78b1-9452-adbc8ac65ba0 supplied YouTube ID 9v-fAchqYy4 and asked for synchronized animation GIFs if available.", "Lead selected Retarget frames 68–84 and 177–224, split the guides and verified local gallery playback, the YouTube player and Git exclusions. No external publication."]
     }
   ]
 }

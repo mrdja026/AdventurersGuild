@@ -24,7 +24,7 @@ namespace Guild.Simulation
         public const int BlockMs = 4000, StartingCopper = 80, TimberPay = 8, ClinicPay = 20;
         public const int DailyWage = 1, Meal = 1, Lodging = 1, Repair = 1, Hall = 1, SharePercent = 20;
         // Round a worker's fractional copper in their favour.
-        public static int WorkShare(int gross) => (int)(((long)gross * SharePercent + 99) / 100);
+        public static int WorkShare(int gross, int percent = SharePercent) => (int)(((long)gross * percent + 99) / 100);
         public const int CopperPerSilver = 10, SilverPerGold = 10, CopperPerGold = CopperPerSilver * SilverPerGold;
         public const int WorkGain = 2, GateGain = 6;
         public const int Drills = 8, SkillPerDrill = 2;
@@ -151,10 +151,10 @@ namespace Guild.Simulation
             int drills = PracticeEffort(hero, hero.SessionsFor(activity), preview);
             drills = Math.Max(1, drills * efficiency / 100);
             int rate = preview ? SkillPerDrill : LearningRate(hero.Id);
-            int percent = 100 + (activity == hero.Interest ? AmbitionPercent : 0) +
+            int percent = 100 + (activity == hero.Interest ? hero.Rules["ambition"] : 0) +
                 (!preview && hero.SkilledInstruction ? InstructionPercent : 0);
-            int skill = drills * rate * (specialist ? 100 : OtherSkillPercent) * percent / 10000;
-            return (PracticeGain, hero.AllowedSkill(activity, skill + hero.ToolBonus(activity)), drills);
+            int skill = drills * rate * (specialist ? 100 : OtherSkillPercent) * percent * hero.Rules["learning"] / 1000000;
+            return (hero.Rules["practice"], hero.AllowedSkill(activity, skill + hero.ToolBonus(activity)), drills);
         }
 
         internal static Hero[] Roster(bool standard = false)

@@ -63,7 +63,7 @@ namespace Guild.Simulation
         public bool Downed(int index,int completedTurns) => completedTurns>0 && completedTurns<Turns.Count &&
             (Turns[completedTurns-1].RescueWindow & (1<<index))!=0;
 
-        public static Hero[] Mercenaries(int seed, Posting mission)
+        public static Hero[] Mercenaries(int seed, Posting mission, BalanceRules rules=null)
         {
             var dice=new BattleDice(seed ^ ((int)mission<<21));
             var roster=Prototype.Roster();
@@ -77,9 +77,10 @@ namespace Guild.Simulation
                 int name=dice.Roll(names.Count)-1;
                 var foe=new Hero("merc"+i,names[name],template.Role,stats);
                 names.RemoveAt(name);
-                foe.Level=Prototype.MercenaryLevel(i);
+                foe.Level=mission==Posting.BrokenWall && i==1 && rules!=null
+                    ? rules["enemy"] : Prototype.MercenaryLevel(i);
                 foe.Charges=foe.MaxCharges;
-                if (foe.Level>1) foe.ownedPerks.Add(Perks.Draw(foe,seed)[0]);
+                while (foe.ownedPerks.Count<foe.Level-1) foe.ownedPerks.Add(Perks.Draw(foe,seed)[0]);
                 band[i]=foe;
             }
             return band;
@@ -90,11 +91,11 @@ namespace Guild.Simulation
             => Resolve(party,priorities,stance,retreat,seed,mission,formation,false);
 
         public static Battle Resolve(Hero[] party,Priority[] priorities,Stance stance,Retreat retreat,
-            int seed,Posting mission,Formation formation,bool legacyHex)
+            int seed,Posting mission,Formation formation,bool legacyHex,BalanceRules rules=null)
         {
             if (party==null || party.Length!=4 || priorities==null || priorities.Length!=4)
                 throw new ArgumentException("Expected four heroes and their priorities.");
-            return new Skirmish(party,priorities,stance,seed,mission,formation,legacyHex).Fight(retreat);
+            return new Skirmish(party,priorities,stance,seed,mission,formation,legacyHex,rules).Fight(retreat);
         }
 
         sealed class Skirmish
@@ -113,14 +114,14 @@ namespace Guild.Simulation
             int tick, round, actor, reachable;
             int activeGuild=4, activeMercs;
 
-            public Skirmish(Hero[] party,Priority[] priorities,Stance stance,int seed,Posting mission,Formation formation,bool legacy)
+            public Skirmish(Hero[] party,Priority[] priorities,Stance stance,int seed,Posting mission,Formation formation,bool legacy,BalanceRules rules)
             {
                 this.mission=mission;
                 this.legacy=legacy;
                 this.priorities=priorities;
                 map=HexField.For(mission);
                 dice=new BattleDice(seed ^ 0x57B14831);
-                var foes=Mercenaries(seed,mission);
+                var foes=Mercenaries(seed,mission,rules);
                 activeMercs=foes.Length;
                 int n=4+foes.Length;
                 units=new Combatant[n];

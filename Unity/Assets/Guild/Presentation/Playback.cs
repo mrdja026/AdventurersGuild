@@ -110,7 +110,7 @@ public sealed partial class GuildBoard
         comparison = summary = null;
         int seed=System.Guid.NewGuid().GetHashCode();
         var fresh = DevActive ? GuildWeek.DevRoster(DevPreset.Standard,seed) :
-            Game.StandardStart ? GuildWeek.NewCampaign(seed) : new GuildWeek(seed);
+            Game.StandardStart ? GuildWeek.NewCampaign(seed,Game.Rules) : new GuildWeek(seed);
         // Clear seeded jobs before copying a plan with a different shift on the same day.
         foreach (var hero in fresh.Heroes)
             for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)

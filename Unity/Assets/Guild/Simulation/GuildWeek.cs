@@ -118,6 +118,7 @@ namespace Guild.Simulation
 
         private void AddHero(Hero hero)
         {
+            hero.Rules=Rules;
             schedules.Add(hero.Id, new Schedule(hero));
             heroes.Add(hero);
             if (!forecasting)

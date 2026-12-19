@@ -50,7 +50,7 @@ namespace Guild.Simulation
                 {
                     if (hero.TodayGross == 0) continue;
                     shifts++;
-                    shares += Prototype.WorkShare(hero.TodayGross);
+                    shares += Prototype.WorkShare(hero.TodayGross,Rules["share"]);
                 }
                 return new UpkeepBill(heroes.Count, shifts, shares);
             }

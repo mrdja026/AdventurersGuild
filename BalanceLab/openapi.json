@@ -1,0 +1,841 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Guild Balance Lab",
+    "version": "1"
+  },
+  "paths": {
+    "/api/library": {
+      "get": {
+        "summary": "Library",
+        "operationId": "library",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Library"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/presets": {
+      "post": {
+        "summary": "Save Preset",
+        "operationId": "savePreset",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preset"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs": {
+      "post": {
+        "summary": "Compare",
+        "operationId": "compare",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comparison"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/runs/{run_id}": {
+      "get": {
+        "summary": "Result",
+        "operationId": "result",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/game": {
+      "get": {
+        "summary": "Game",
+        "operationId": "game",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/actions": {
+      "post": {
+        "summary": "Perform",
+        "operationId": "perform",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "properties": {
+          "settings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Settings"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "launch",
+              "trial",
+              "defaults",
+              "restore",
+              "migrate"
+            ],
+            "title": "Action"
+          },
+          "confirm": {
+            "type": "string",
+            "title": "Confirm"
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2000000000.0,
+            "minimum": 0.0,
+            "title": "Seed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "action",
+          "confirm",
+          "seed"
+        ],
+        "title": "Action"
+      },
+      "Campaign": {
+        "properties": {
+          "settings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Settings"
+          },
+          "block": {
+            "type": "integer",
+            "title": "Block"
+          },
+          "phase": {
+            "type": "string",
+            "title": "Phase"
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "block",
+          "phase",
+          "digest"
+        ],
+        "title": "Campaign"
+      },
+      "Comparison": {
+        "properties": {
+          "seed": {
+            "type": "integer",
+            "maximum": 2000000000.0,
+            "minimum": 0.0,
+            "title": "Seed"
+          },
+          "weeks": {
+            "type": "integer",
+            "enum": [
+              1,
+              4,
+              12,
+              26,
+              52
+            ],
+            "title": "Weeks"
+          },
+          "trials": {
+            "type": "integer",
+            "enum": [
+              100,
+              1000,
+              10000
+            ],
+            "title": "Trials"
+          },
+          "a": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "b": {
+            "$ref": "#/components/schemas/Plan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seed",
+          "weeks",
+          "trials",
+          "a",
+          "b"
+        ],
+        "title": "Comparison"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Hero": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "level": {
+            "type": "integer",
+            "title": "Level"
+          },
+          "xp": {
+            "type": "integer",
+            "title": "Xp"
+          },
+          "skill": {
+            "type": "integer",
+            "title": "Skill"
+          },
+          "earned": {
+            "type": "integer",
+            "title": "Earned"
+          },
+          "morale": {
+            "type": "integer",
+            "title": "Morale"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "recovery": {
+            "type": "integer",
+            "title": "Recovery"
+          },
+          "perks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Perks"
+          },
+          "scores": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Scores"
+          },
+          "progress": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Progress"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "level",
+          "xp",
+          "skill",
+          "earned",
+          "morale",
+          "rank",
+          "recovery",
+          "perks",
+          "scores",
+          "progress"
+        ],
+        "title": "Hero"
+      },
+      "Library": {
+        "properties": {
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Version"
+            },
+            "type": "array",
+            "title": "Presets"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "type": "array",
+            "title": "Runs"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "options",
+          "presets",
+          "runs",
+          "revision"
+        ],
+        "title": "Library"
+      },
+      "Option": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "section": {
+            "type": "string",
+            "title": "Section"
+          },
+          "min": {
+            "type": "integer",
+            "title": "Min"
+          },
+          "max": {
+            "type": "integer",
+            "title": "Max"
+          },
+          "value": {
+            "type": "integer",
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "section",
+          "min",
+          "max",
+          "value"
+        ],
+        "title": "Option"
+      },
+      "Plan": {
+        "properties": {
+          "settings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Settings"
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "Idle",
+              "Casual",
+              "Optimizer",
+              "Adventurer",
+              "Academy",
+              "Custom"
+            ],
+            "title": "Policy"
+          },
+          "posting": {
+            "type": "string",
+            "enum": [
+              "BrokenWall",
+              "SplitPatrol",
+              "Crossfire"
+            ],
+            "title": "Posting"
+          },
+          "stance": {
+            "type": "string",
+            "enum": [
+              "Balanced",
+              "Bold",
+              "Cautious"
+            ],
+            "title": "Stance"
+          },
+          "formation": {
+            "type": "string",
+            "enum": [
+              "ProtectCasters",
+              "ShieldWall",
+              "Spread"
+            ],
+            "title": "Formation"
+          },
+          "frequency": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "title": "Frequency"
+          },
+          "practices": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Practices"
+          },
+          "paid": {
+            "type": "boolean",
+            "title": "Paid"
+          },
+          "ranger": {
+            "type": "boolean",
+            "title": "Ranger"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "settings",
+          "policy",
+          "posting",
+          "stance",
+          "formation",
+          "frequency",
+          "practices",
+          "paid",
+          "ranger"
+        ],
+        "title": "Plan"
+      },
+      "Preset": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,39}$",
+            "title": "Name"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "schemaVersion",
+          "plan"
+        ],
+        "title": "Preset"
+      },
+      "Receipt": {
+        "properties": {
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "Receipt"
+      },
+      "Result": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created": {
+            "type": "string",
+            "title": "Created"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "failed",
+              "complete",
+              "interrupted"
+            ],
+            "title": "State"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "revision",
+          "state",
+          "spec",
+          "results"
+        ],
+        "title": "Result"
+      },
+      "Run": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "created": {
+            "type": "string",
+            "title": "Created"
+          },
+          "revision": {
+            "type": "string",
+            "title": "Revision"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "failed",
+              "complete",
+              "interrupted"
+            ],
+            "title": "State"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/Comparison"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "created",
+          "revision",
+          "state",
+          "spec"
+        ],
+        "title": "Run"
+      },
+      "Series": {
+        "properties": {
+          "totals": {
+            "items": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Totals"
+          },
+          "sample": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/Hero"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Sample"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "totals",
+          "sample"
+        ],
+        "title": "Series"
+      },
+      "Status": {
+        "properties": {
+          "defaults": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Defaults"
+          },
+          "campaign": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Campaign"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warning": {
+            "type": "string",
+            "title": "Warning"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "defaults",
+          "campaign",
+          "warning"
+        ],
+        "title": "Status"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Version": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 _.-]{0,39}$",
+            "title": "Name"
+          },
+          "schemaVersion": {
+            "type": "integer",
+            "const": 1,
+            "title": "Schemaversion"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "schemaVersion",
+          "plan",
+          "version"
+        ],
+        "title": "Version"
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ namespace Guild.Simulation
     // fixture, then mutable state is restored without replaying any rewards.
     public sealed partial class GuildWeek
     {
-        const int SaveVersion = 7;
+        const int SaveVersion = 8;
         const int LegacyPointsPerRank = 100;
 
         public byte[] Save()
@@ -18,7 +18,15 @@ namespace Guild.Simulation
             using var stream = new MemoryStream();
             using var w = new BinaryWriter(stream);
             w.Write("Riverside");
-            w.Write(SaveVersion);
+            bool tuned=Rules.Encode()!=BalanceRules.Original.Encode() ||
+                tripRules.Encode()!=BalanceRules.Original.Encode() || OpeningCopper!=Prototype.StartingCopper;
+            w.Write(tuned ? SaveVersion : 7);
+            if (tuned)
+            {
+                w.Write(Rules.Encode());
+                w.Write(tripRules.Encode());
+                w.Write(OpeningCopper);
+            }
             w.Write(StandardStart);
             w.Write(castSeed.HasValue);
             if (castSeed.HasValue) w.Write(castSeed.Value);
@@ -103,6 +111,10 @@ namespace Guild.Simulation
             Check(r.ReadString() == "Riverside");
             int version = r.ReadInt32();
             Check(version >= 1 && version <= SaveVersion);
+            var rules=version>=8 ? BalanceRules.Decode(r.ReadString()) : BalanceRules.Original;
+            var sealedRules=version>=8 ? BalanceRules.Decode(r.ReadString()) : BalanceRules.Original;
+            int opening=version>=8 ? r.ReadInt32() : Prototype.StartingCopper;
+            Check(opening>=0);
             bool standard=version>=6 && r.ReadBoolean();
             int? names=version>=6 && r.ReadBoolean() ? r.ReadInt32() : (int?)null;
             var game = new GuildWeek(1,standard)
@@ -110,6 +122,9 @@ namespace Guild.Simulation
                 Block = r.ReadInt32(), ElapsedMs = r.ReadInt32(), Copper = r.ReadInt32(),
                 gateAttempted = r.ReadBoolean()
             };
+            game.Migrate(rules);
+            game.tripRules=sealedRules;
+            game.OpeningCopper=opening;
             if (names.HasValue) game.RenameCast(names.Value);
             Check(game.Block >= 0 && (uint)game.ElapsedMs < Prototype.BlockMs && game.Copper >= 0);
             string scout = r.ReadString();

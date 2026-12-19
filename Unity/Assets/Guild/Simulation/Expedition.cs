@@ -26,10 +26,11 @@ namespace Guild.Simulation
         public Posting Mission { get; private set; }
         public Formation Formation { get; private set; }
         public int QuestXp(string id) => earnedXp.TryGetValue(id,out var xp) ? xp : 0;
-        public int Bounty(Posting mission) => Prototype.RewardFor(mission);
+        public int Bounty(Posting mission) => Rules[mission==Posting.BrokenWall ? "wall" :
+            mission==Posting.SplitPatrol ? "patrol" : "crossfire"];
         public int Estimate(Posting mission) => Prototype.ExpectedBlocks(mission);
         public IReadOnlyList<Hero> Company(Posting mission) =>
-            opponents[(int)mission] ??= Array.AsReadOnly(Battle.Mercenaries(noticeSeed,mission));
+            opponents[(int)mission] ??= Array.AsReadOnly(Battle.Mercenaries(noticeSeed,mission,Rules));
         readonly Dictionary<string, Priority> policies = new Dictionary<string, Priority>();
         readonly Dictionary<string, int> healBy = new Dictionary<string, int>();
         readonly Dictionary<string, int> growth = new Dictionary<string, int>();
@@ -54,7 +55,7 @@ namespace Guild.Simulation
         public bool Travelling(string id) => OnQuest && Array.IndexOf(party,id)>=0;
         int SinceDawn => (Block-departure)*Prototype.BlockMs + ElapsedMs;
         int CombatMs => SinceDawn - Prototype.RoadMs;
-        int ActionMs => LegacyTrip ? Prototype.LegacyTurnMs : Prototype.TurnMs;
+        int ActionMs => LegacyTrip ? Prototype.LegacyTurnMs : tripRules["turn"];
         int Duration => Encounter.Turns.Count*ActionMs;
         public TripPhase Phase => TripNumber==0 ? TripPhase.Ready :
             Block<departure ? TripPhase.Pending : Block>=arrival ? TripPhase.Home :
@@ -101,6 +102,7 @@ namespace Guild.Simulation
             earnedXp.Clear();
             PartyStance=stance;
             PartyRetreat=retreat;
+            tripRules=Rules;
             TripNumber++;
             departure=NextDepartureBlock;
             arrival=-1;
@@ -133,7 +135,7 @@ namespace Guild.Simulation
         {
             var orders=Array.ConvertAll(party,Policy);
             Encounter=LegacyTrip ? Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed) :
-                Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed,Mission,Formation,originalHexRules);
+                Battle.Resolve(snapshot,orders,PartyStance,PartyRetreat,expeditionSeed,Mission,Formation,originalHexRules,tripRules);
             // Finish the walk home on a shift boundary. Settlement precedes the new shifts.
             arrival=departure+(2*Prototype.RoadMs+Duration+Prototype.BlockMs-1)/Prototype.BlockMs;
         }
@@ -153,7 +155,8 @@ namespace Guild.Simulation
                 if (!LegacyTrip)
                 {
                     hero.Charges=Encounter.Charges(i,Encounter.Turns.Count);
-                    int award=Prototype.ExperienceFor(Mission,Encounter.Victory);
+                    int award=Mission==Posting.BrokenWall ? Rules[Encounter.Victory ? "winXp" : "lossXp"] :
+                        Prototype.ExperienceFor(Mission,Encounter.Victory);
                     int priorLevel=hero.Level;
                     hero.GainExperience(award);
                     if (!forecasting) RecordExpedition(hero,priorLevel,award);

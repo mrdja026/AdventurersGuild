@@ -1,0 +1,28 @@
+# Development output. The root ignore covers Python, .NET and Unity.
+node_modules/
+/dist/
+/.pnpm-store/
+/.uv-cache/
+/.vite/
+/.ruff_cache/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+
+# Local presets, runs and database sidecars
+/.local/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Browser and coverage reports when run outside the project launcher
+/playwright-report/
+/blob-report/
+/test-results/
+/coverage/
+/.coverage

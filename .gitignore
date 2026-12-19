@@ -2,6 +2,15 @@
 /checkpoints/
 /.codex/hooks.json
 /.codex/config.toml
+/.codex/log/
+/.codex/sessions/
+/.codex/*.sqlite*
+
+# Local campaigns, backups and exported balance profiles
+*.guild
+*.guild.bak
+*.guild.tmp
+balance.rules
 
 # Local backup copies and private art intake. Keep Unity source assets,
 # shaders and their .meta files visible. Existing tracked scenes stay tracked.
@@ -80,17 +89,21 @@
 /Unity/.vscode/
 /Unity/.vsconfig
 
-# Rendered trailer exports and production scratch space. Preserve source
-# recordings, approved stems, captions and game audio.
-/Trailer/**/*.mp4
+# Keep video renders local. Unity source clips stay with their metadata.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+!/Unity/Assets/**/*.mp4
+!/Unity/Assets/**/*.mov
+!/Unity/Assets/**/*.mkv
+!/Unity/Assets/**/*.webm
+!/Unity/Assets/**/*.avi
+
+# Music and Trailer keep their own production exclusions.
 /Trailer/**/work/
 /Trailer/**/Voice/cache/
-/Music/cache/
-/Music/Approved/*.zip
-/Music/Journal.wav
-/Music/Training.wav
-/Music/Combat.wav
-/Music/Pause.wav
 *.blend[0-9]*
 __pycache__/
 .venv/
