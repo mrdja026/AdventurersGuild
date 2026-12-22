@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using Guild.Simulation;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public sealed partial class GuildBoard
 {
+    static bool WeekModifier => Event.current.control || Keyboard.current?.ctrlKey.isPressed == true;
     static readonly string[] OrderDays =
         { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
     static readonly Color OrderLine = new Color32(199, 171, 129, 255);
@@ -77,6 +79,7 @@ public sealed partial class GuildBoard
             Text(272 + t * 191, 190, 187, 24, Times[t].ToUpperInvariant(), 13,
                 date * 4 + t == Game.Block ? Oxblood : Sepia, true, TextAnchor.MiddleCenter);
         float height = 326f / Game.Heroes.Count;
+        bool wholeWeek = WeekModifier;
         int gross = 0;
         for (int i = 0; i < Game.Heroes.Count; i++)
         {
@@ -104,7 +107,7 @@ public sealed partial class GuildBoard
                 var rect = new Rect(272 + t * 191, top + 2, 187, height - 4);
                 if (CompanyCell(rect, hero, i, block, slot, ref gross))
                 {
-                    BeginOrder(i, slot);
+                    BeginOrder(i, slot, wholeWeek: wholeWeek);
                     return;
                 }
             }
@@ -202,11 +205,12 @@ public sealed partial class GuildBoard
     void WeekSpread()
     {
         ForecastOrders();
-        if (OrderMember(68, "III    /    PERSONAL ORDERS    /    REPEATS WEEKLY")) return;
+        if (OrderMember(68, "III    /    REPEATS WEEKLY    /    CTRL+CLICK FOR ALL 7 DAYS")) return;
+        bool wholeWeek = WeekModifier;
         int slot = WeekGrid(68, 193);
         if (slot >= 0)
         {
-            BeginOrder(selected, slot);
+            BeginOrder(selected, slot, wholeWeek: wholeWeek);
             return;
         }
         OrderSummary();
@@ -229,8 +233,9 @@ public sealed partial class GuildBoard
                 int slot = d * 4 + t;
                 var result = projected[slot];
                 var rect = new Rect(x + 42 + 103 * t, top, 101, 30);
-                if (OrderCell(rect, result, slot == bookSlot)) return slot;
-                bool marked = slot == bookSlot && mark != OrderMark.None;
+                bool chosen = allDays ? t == bookSlot % 4 : slot == bookSlot;
+                if (OrderCell(rect, result, chosen)) return slot;
+                bool marked = chosen && mark != OrderMark.None;
                 if (marked) InkOrder(rect, mark);
                 if (slot == conflict) Border(rect, Oxblood);
                 var request = marked ? draftTask : result.Reason==Change.Away || result.Reason==Change.Expedition ||
@@ -273,10 +278,12 @@ public sealed partial class GuildBoard
         if (followingOrder.Efficiency < 100) next += $" at {followingOrder.Efficiency}%";
         bool awake = bookSlot % 4 == 3 && shift.Actual != Activity.Idle;
         var mark = CurrentOrderMark;
-        OrderRibbon(new Rect(68, 443, 453, 26), mark,
-            $"Week {draftKey.date / 28 + 1}   ·   {Days[bookSlot / 4]} {Times[bookSlot % 4]}   ·   {OrderName(draftTask, bookSlot)}");
+        string scope = allDays ? "All 7 days" : $"Week {draftKey.date / 28 + 1}   ·   {Days[bookSlot / 4]}";
+        string subject = allDays && !choiceMade ? "Choose an activity" : OrderName(draftTask, bookSlot);
+        OrderRibbon(new Rect(68, 443, 453, 26), mark, $"{scope}   ·   {Times[bookSlot % 4]}   ·   {subject}");
         Fill(new Rect(68, 469, 3, 66), OrderInk(mark));
-        Text(81, 470, 440, 22, conflict >= 0 ? $"{Times[conflict % 4]} already has a paid shift." : outcome,
+        if (allDays) outcome = $"{Days[bookSlot / 4]}   ·   {outcome}";
+        Text(81, 470, 440, 22, conflict >= 0 ? $"{Days[conflict / 4]} {Times[conflict % 4]} already has a paid shift." : outcome,
             outcome.Length > 45 ? 14 : 16, conflict >= 0 || issue != "" ? Oxblood : Ink, true);
         Text(81, 492, 440, 21, conflict >= 0 ? "Only one paid shift per adventurer each day." :
             FatigueLine(beforeOrder, afterOrder), 15, Fern);
@@ -288,27 +295,37 @@ public sealed partial class GuildBoard
             if (BookButton(new Rect(68, 547, 104, 37), "Cancel")) CancelOrder();
             if (conflict < 0)
             {
-                var prior = Game.Plan(draftKey.id, bookSlot);
-                bool backup = prior == draftTask;
-                if (backup) prior = Game.Fallback(draftKey.id, bookSlot);
-                MenuLabel(174, 545, 192, 19, backup ? "Previous fallback" : "Replaces", 13, Sepia);
-                OrderLabel(new Rect(174, 563, 192, 21), OrderName(prior, bookSlot), Ink, true);
-                if (BookButton(new Rect(368, 547, 153, 37), "Seal order", true)) SealOrder();
+                if (allDays)
+                    MenuLabel(174, 545, 192, 39, "Monday to Sunday", 15, Sepia);
+                else
+                {
+                    var prior = Game.Plan(draftKey.id, bookSlot);
+                    bool backup = prior == draftTask;
+                    if (backup) prior = Game.Fallback(draftKey.id, bookSlot);
+                    MenuLabel(174, 545, 192, 19, backup ? "Previous fallback" : "Replaces", 13, Sepia);
+                    OrderLabel(new Rect(174, 563, 192, 21), OrderName(prior, bookSlot), Ink, true);
+                }
+                if (BookButton(new Rect(368, 547, 153, 37), allDays ? "Seal 7 days" : "Seal order", true)) SealOrder();
             }
             else if (BookButton(new Rect(238, 547, 283, 37), $"Review {Times[conflict % 4]} job"))
-                BeginOrder(selected, conflict, draftTask);
+                BeginOrder(selected, conflict, allDays ? (Activity?)null : draftTask);
+        }
+        else if (allDays)
+        {
+            if (BookButton(new Rect(68, 547, 148, 37), "Cancel")) CancelOrder();
+            MenuLabel(220, 547, 301, 37, choiceMade ? "Already set for all 7 days" : "Click one block to select just that day", 14, Fern);
         }
         else
         {
             if (BookButton(new Rect(68, 547, 148, 37), "Day roster")) Go(Chapter.Roster);
             if (mark == OrderMark.Sealed)
             {
-                MenuLabel(220,547,98,37,"Order sealed",15,Malachite);
+                MenuLabel(220,547,98,37,undoCount == 7 ? "7 days sealed" : "Order sealed",15,Malachite);
                 PressSeal(337,565,22);
             }
             if (mark == OrderMark.Cancelled || mark == OrderMark.Undone)
                 MenuLabel(216, 547, 152, 37, mark == OrderMark.Cancelled ? "Order kept" : "Order restored", 15, Fern);
-            if (undoKey == draftKey && BookButton(new Rect(368, 547, 153, 37), "Undo order")) UndoOrder();
+            if (CanUndoOrder() && BookButton(new Rect(368, 547, 153, 37), undoCount == 7 ? "Undo 7 days" : "Undo order")) UndoOrder();
         }
     }
 }

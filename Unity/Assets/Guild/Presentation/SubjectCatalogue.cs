@@ -78,8 +78,8 @@ public sealed partial class GuildBoard
         {
             string prompt = training ? "Choose a subject to preview the practice." :
                 "Choose a job to set its fallback.";
-            int conflict = Game.WorkConflict(draftKey.id, bookSlot);
-            if (!training && conflict >= 0) prompt = $"One paid shift per day. Check the {Times[conflict % 4].ToLowerInvariant()} order.";
+            int conflict = PaidShiftConflict();
+            if (!training && conflict >= 0) prompt = $"One paid shift per day. Check {Days[conflict / 4]} {Times[conflict % 4].ToLowerInvariant()}.";
             Text(599, 541, 452, 39, prompt, 15, Fern, true, TextAnchor.MiddleCenter);
         }
     }
@@ -106,6 +106,7 @@ public sealed partial class GuildBoard
         Text(x + 261, y - 26, 70, 25, training ? "SKILL" : "POSTED", 12, Sepia, true, TextAnchor.MiddleRight);
         Text(x + 335, y - 26, 109, 25, training ? "EST. GAIN" : "PAY", 12, Sepia, true, TextAnchor.MiddleRight);
         var entries = training ? Prototype.Trainings : Prototype.Works;
+        bool shiftLimit = !training && PaidShiftConflict() >= 0;
         var mark = CurrentOrderMark;
         int row = 0;
         for (int group = 0; group < 2; group++)
@@ -129,7 +130,7 @@ public sealed partial class GuildBoard
             string reward = result.Reason != Change.None ? OrderIssue(result) :
                 !training ? Coins.Format(result.Pay) : orderHero.SkillFor(task)>=orderHero.SkillLimit ? "At limit" :
                 $"+{Prototype.Preview(orderHero, task, result.Efficiency).skill}";
-            if (!training && Game.WorkConflict(hero.Id, bookSlot) >= 0) reward = "Shift limit";
+            if (shiftLimit) reward = "Shift limit";
             OrderLabel(new Rect(x + 20, rect.y, 140, height), Prototype.Label(task), tone);
             Text(x + 161, rect.y, 111, height, middle, 14, muted);
             Text(x + 263, rect.y, 68, height, count, 14, muted, false, TextAnchor.MiddleRight);
@@ -160,9 +161,16 @@ public sealed partial class GuildBoard
         if (OrderMember(599, "SELECTED ADVENTURER")) return;
         if (choosingBlock)
         {
+            bool wholeWeek = WeekModifier;
             int slot = WeekGrid(599, 213);
-            if (slot >= 0) { bookSlot = slot; choosingBlock = false; }
-            MenuLabel(599, 467, 453, 46, "Pick a block to preview its next occurrence.", 15, Fern);
+            if (slot >= 0)
+            {
+                choosingBlock = false;
+                if (wholeWeek) BeginOrder(selected, slot, task, true);
+                else bookSlot = slot;
+                return;
+            }
+            MenuLabel(599, 467, 453, 46, "Pick a block to preview or Ctrl+click to review all 7 days.", 15, Fern);
             if (BookButton(new Rect(599, 547, 453, 37), "Keep current block")) choosingBlock = false;
             return;
         }

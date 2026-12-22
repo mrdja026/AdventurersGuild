@@ -93,7 +93,13 @@ public sealed partial class GuildBoard
         ReviewWeek();
         stepPreview = 4.25f;
         if (Game.Block%4==0 || away!=Game.OnQuest) Autosave();
-        if (camp) TurnTo(Leaf.Morning);
+        if (camp)
+        {
+            // The report pauses LateUpdate, but the yard remains visible behind it.
+            // Refresh the scene at dawn so departing heroes do not stay in place.
+            world.Tick(Game,selected,0,0);
+            TurnTo(Leaf.Morning);
+        }
     }
 
     public void FinishWeek()

@@ -22,9 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert len(call(install)["created"])==4
     assert call(install)["created"]==[]
     cfg=json.loads((root/".codex/hooks.json").read_bytes())["hooks"]
-    assert set(cfg)=={"PostCompact","SubagentStop"}
+    assert set(cfg)=={"PreCompact","PostCompact","Stop","SubagentStop"}
     command=cfg["PostCompact"][0]["hooks"][0]["command"]
-    assert command==cfg["SubagentStop"][0]["hooks"][0]["command"]
+    assert all(event[0]["hooks"][0]["command"]==command for event in cfg.values())
     script=["powershell.exe","-NoProfile","-NonInteractive","-Command",command] if os.name=="nt" else shlex.split(command)
     cli=py+[str(root/"tools/post_compact.py")]
     register = (src.parent/"Game_Decisions.json").read_bytes()
@@ -44,17 +44,35 @@ with tempfile.TemporaryDirectory() as tmp:
         return {"type":"response_item","payload":{"type":"message","role":role,"phase":"final_answer",
           "content":[{"type":"input_text" if role=="user" else "output_text","text":t}]}}
     rows=[message("user","Use four blocks."),message("assistant","Tested Éowyn and Živa."),
-          message("user","password: sensitive"),message("developer","hidden"),{"type":"compacted"}]
+          message("user","password: sensitive"),message("developer","hidden"),
+          {"type":"response_item","payload":{"type":"function_call","name":"tool_event_sentinel","arguments":"tool_event_sentinel"}},
+          {"type":"compacted"}, message("user","Recent decision before compaction.")]
     transcript.write_bytes(b"broken\n"+b"".join((json.dumps(r)+"\n").encode() for r in rows))
     e["transcript_path"]=str(transcript)
     agent=dict(hook_event_name="SubagentStop",agent_id="agent-real-example",agent_type="worker",
                last_assistant_message="mentoring G04. Proposed shared drills.")
     assert run(**agent)=={} and run(**agent)=={} and run(**agent,session_id="def")=={}
+    def project_files():
+        return {p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+    before_stop=project_files()
+    for reply in ("Here is the build link.", "Approved G04 and updated the register."):
+        assert run(hook_event_name="Stop",stop_hook_active=False,last_assistant_message=reply)=={}
+    assert run(hook_event_name="Stop",stop_hook_active=True)=={}
+    assert run(hook_event_name="Stop")=={}
+    assert run(hook_event_name="Stop",stop_hook_active=False,agent_id="worker")=={}
+    assert call(script,b'{"hook_event_name":"Stop"}')=={}
+    assert project_files()==before_stop
+    assert "precompaction_0001" in run(hook_event_name="PreCompact")["systemMessage"]
+    pre=json.loads((out/"precompaction_0001.json").read_bytes())
+    assert pre["review_candidates"][-1]["what"]=="Recent decision before compaction."
+    assert "tool_event_sentinel" not in json.dumps(pre)
     assert "0001" in run()["systemMessage"]
     r=read(1)
     assert len(r["work"])==1 and r["work"][0]["agent_id"]==agent["agent_id"]
     assert len(r["review_candidates"])==2 and "sensitive" not in str(r) and "Živa" in str(r)
-    assert r["decisions"][3]["decided_by"]==[] and r["decisions"][0]["decided_by"]==["user"]
+    assert "tool_event_sentinel" not in json.dumps(r)
+    by_id={d["id"]:d for d in r["decisions"]}
+    assert by_id["G04"]["decided_by"]==[] and by_id["G01"]["decided_by"]==["user"]
     run()
     assert read(2)["equivalent_to"]=="compaction_0001.json"
     with transcript.open("ab") as f:

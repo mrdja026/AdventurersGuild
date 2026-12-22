@@ -261,6 +261,7 @@ sealed partial class CourtyardWorld
     public bool Walking(int index) => roster[index].Walking;
 #if UNITY_STANDALONE && !UNITY_EDITOR
     public Vector3 Joint(int index,string name) => roster[index].Root.Find(name).position;
+    public bool Visible(int index) => roster[index].Root.gameObject.activeInHierarchy;
 #endif
 
     public int Pick(Ray ray)

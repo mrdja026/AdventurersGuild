@@ -6,7 +6,12 @@ public sealed partial class GuildBoard
     OrderPane orderPane;
     Activity draftTask, draftFallback;
     (GuildWeek game, string id, int date) draftKey, undoKey;
-    Activity undoTask, undoFallback;
+    bool allDays, choiceMade;
+    int OrderCount => allDays ? 7 : 1;
+    int OrderSlot(int index) => allDays ? index * 4 + bookSlot % 4 : bookSlot;
+    readonly (int date, Activity task, Activity fallback)[] previousOrders =
+        new (int, Activity, Activity)[7];
+    int undoCount;
 
     // The weekly template is editable even after a shift has started. Always
     // identify the next occurrence so an old draft cannot roll over silently.
@@ -24,17 +29,20 @@ public sealed partial class GuildBoard
         if (orderMark == OrderMark.Draft || orderMark == OrderMark.Conflict)
             MarkOrder(chapter == Chapter.Roster && !InCourtyard ? OrderMark.Cancelled : OrderMark.None);
         draftKey = default;
+        allDays = choiceMade = false;
         choosingBlock = false;
     }
     bool OrderDraftPending => draftKey == OrderKey && OrderChanged;
 
-    void BeginOrder(int index, int slot, Activity? suggestion = null)
+    void BeginOrder(int index, int slot, Activity? suggestion = null, bool wholeWeek = false)
     {
         if (chapter==Chapter.Week && bookSlot!=slot) TouchBookmark();
         PickMember(index);
         bookSlot = slot;
         Go(Chapter.Week);
+        if (allDays != wholeWeek) draftKey = default;
         EnsureOrder();
+        allDays = wholeWeek;
         if (suggestion.HasValue) DraftOrder(suggestion.Value);
     }
 
@@ -54,6 +62,7 @@ public sealed partial class GuildBoard
 
     void ReadOrder()
     {
+        allDays = choiceMade = false;
         draftKey = OrderKey;
         SelectTask(Game.Plan(draftKey.id, bookSlot));
         draftFallback = Prototype.Pay(draftTask) > 0 ? Game.Fallback(draftKey.id, bookSlot) : Activity.Idle;
@@ -68,6 +77,7 @@ public sealed partial class GuildBoard
 
     void DraftOrder(Activity task)
     {
+        choiceMade = true;
         bool changed = draftTask!=task;
         SelectTask(task);
         MarkDraft();
@@ -77,6 +87,7 @@ public sealed partial class GuildBoard
     void DraftFallback(Activity task)
     {
         if (Prototype.Pay(draftTask) == 0 || (task != Activity.Idle && !Prototype.IsTraining(task))) return;
+        choiceMade = true;
         bool changed = draftFallback!=task;
         draftFallback = task;
         orderPane = OrderPane.Work;
@@ -84,46 +95,102 @@ public sealed partial class GuildBoard
         if (changed) WriteOrder();
     }
 
-    bool OrderChanged => Game.Plan(draftKey.id, bookSlot) != draftTask ||
-        (Prototype.Pay(draftTask) > 0 && Game.Fallback(draftKey.id, bookSlot) != draftFallback);
+    // A mixed column is only a selection until a subject or fallback is chosen.
+    bool OrderChanged
+    {
+        get
+        {
+            if (!choiceMade) return false;
+            for (int i = 0; i < OrderCount; i++)
+            {
+                int slot = OrderSlot(i);
+                if (Game.Plan(draftKey.id, slot) != draftTask ||
+                    (Prototype.Pay(draftTask) > 0 && Game.Fallback(draftKey.id, slot) != draftFallback))
+                    return true;
+            }
+            return false;
+        }
+    }
 
-    int OrderConflict => Prototype.Pay(draftTask) > 0 ? Game.WorkConflict(draftKey.id, bookSlot) : -1;
+    int PaidShiftConflict()
+    {
+        for (int i = 0; i < OrderCount; i++)
+        {
+            int conflict = Game.WorkConflict(draftKey.id, OrderSlot(i));
+            if (conflict >= 0) return conflict;
+        }
+        return -1;
+    }
+
+    int OrderConflict => choiceMade && Prototype.Pay(draftTask) > 0 ? PaidShiftConflict() : -1;
+
+    void ApplyDraft(GuildWeek game)
+    {
+        var fallback = Prototype.Pay(draftTask) > 0 ? draftFallback : Activity.Idle;
+        for (int i = 0; i < OrderCount; i++)
+        {
+            int slot = OrderSlot(i);
+            game.Assign(draftKey.id, slot, draftTask);
+            game.SetFallback(draftKey.id, slot, fallback);
+        }
+    }
 
     bool SealOrder()
     {
         if (draftKey != OrderKey || OrderConflict >= 0 || !OrderChanged) return false;
         undoKey = draftKey;
-        undoTask = Game.Plan(draftKey.id, bookSlot);
-        undoFallback = Game.Fallback(draftKey.id, bookSlot);
-        SaveOrder(draftTask, Prototype.Pay(draftTask) > 0 ? draftFallback : Activity.Idle);
+        undoCount = OrderCount;
+        for (int i = 0; i < undoCount; i++)
+        {
+            int slot = OrderSlot(i);
+            previousOrders[i] = (OrderDate(slot), Game.Plan(draftKey.id, slot), Game.Fallback(draftKey.id, slot));
+        }
+        ApplyDraft(Game);
+        SaveOrder();
         MarkOrder(OrderMark.Sealed);
         StampOrder();
         return true;
     }
 
+    bool CanUndoOrder()
+    {
+        if (undoKey != OrderKey || draftKey != undoKey) return false;
+        for (int i = 0; i < undoCount; i++)
+        {
+            var prior = previousOrders[i];
+            int slot = prior.date % GuildWeek.BlocksPerWeek;
+            if (OrderDate(slot) != prior.date ||
+                (Prototype.Pay(prior.task) > 0 && Game.WorkConflict(undoKey.id, slot) >= 0)) return false;
+        }
+        return true;
+    }
+
     bool UndoOrder()
     {
-        if (undoKey != OrderKey || draftKey != undoKey ||
-            (Prototype.Pay(undoTask) > 0 && Game.WorkConflict(undoKey.id, bookSlot) >= 0))
-            return false;
-        SaveOrder(undoTask, undoFallback);
+        if (!CanUndoOrder()) return false;
+        for (int i = 0; i < undoCount; i++)
+        {
+            var prior = previousOrders[i];
+            int slot = prior.date % GuildWeek.BlocksPerWeek;
+            Game.Assign(undoKey.id, slot, prior.task);
+            Game.SetFallback(undoKey.id, slot, prior.fallback);
+        }
+        SaveOrder();
         undoKey = default;
         MarkOrder(OrderMark.Undone);
         StrikeOrder();
         return true;
     }
 
-    void SaveOrder(Activity task, Activity fallback)
+    void SaveOrder()
     {
-        Game.Assign(draftKey.id, bookSlot, task);
-        Game.SetFallback(draftKey.id, bookSlot, fallback);
         forecastSource = null;
         ReadOrder();
         Autosave();
     }
 
     GuildWeek forecastSource;
-    (int block, bool underway, int ledger, int count, int hero, int slot, Activity task, Activity fallback) forecastKey;
+    (int block, bool underway, int ledger, int count, int hero, int slot, Activity task, Activity fallback, int edits) forecastKey;
     Shift[,] companyShifts;
     readonly Shift[] projected = new Shift[GuildWeek.BlocksPerWeek];
     readonly Shift[] options = new Shift[(int)Activity.Purchase + 1];
@@ -136,16 +203,12 @@ public sealed partial class GuildBoard
     void ForecastOrders()
     {
         EnsureOrder();
-        bool edit = chapter == Chapter.Week && OrderConflict < 0;
-        var task = edit ? draftTask : Game.Plan(draftKey.id, bookSlot);
-        var fallback = edit ? draftFallback : Game.Fallback(draftKey.id, bookSlot);
+        bool edit = chapter == Chapter.Week && OrderChanged && OrderConflict < 0;
         var key = (Game.Block, Game.ElapsedMs > 0, Game.Ledger.Count, Game.Heroes.Count,
-            selected, bookSlot, task, fallback);
+            selected, bookSlot, draftTask, draftFallback, edit ? OrderCount : 0);
         if (forecastSource == Game && forecastKey == key) return;
         var trial = Game.Forecast();
-        if (task != trial.Plan(draftKey.id, bookSlot))
-            trial.Assign(draftKey.id, bookSlot, task);
-        trial.SetFallback(draftKey.id, bookSlot, fallback);
+        if (edit) ApplyDraft(trial);
         if (trial.ElapsedMs > 0) trial.Step();
         if (companyShifts == null || companyShifts.GetLength(0) != Game.Heroes.Count)
             companyShifts = new Shift[Game.Heroes.Count, GuildWeek.BlocksPerWeek];

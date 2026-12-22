@@ -85,7 +85,7 @@ public sealed partial class GuildBoard
             else if (hideControls) hideControls=false;
             else if (!InCourtyard && chapter == Chapter.Skills) CloseSkillBook();
             else if (!InCourtyard && chapter == Chapter.Market) Go(marketReturn);
-            else if (!InCourtyard && chapter == Chapter.Week && OrderDraftPending) CancelOrder();
+            else if (!InCourtyard && chapter == Chapter.Week && (allDays || OrderDraftPending)) CancelOrder();
             else if (!InCourtyard) ShowCourtyard(true);
             else following = false;
             return;

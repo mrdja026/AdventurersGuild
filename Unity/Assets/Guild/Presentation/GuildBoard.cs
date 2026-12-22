@@ -51,7 +51,8 @@ public sealed partial class GuildBoard : MonoBehaviour
         skillFromQuest = next==Chapter.Skills && chapter==Chapter.Quests;
         chapter = next;
         confirmReplay = false;
-        if (!Editing) ResetDraft();
+        if (chapter != Chapter.Week && !(chapter == Chapter.Market && marketReturn == Chapter.Week))
+            ResetDraft();
     }
 
     void OpenMarket(Activity subject)
