@@ -101,6 +101,92 @@
   },
   "decisions": [
     {
+      "id": "G159",
+      "topic": "Silent Stop and pre-response decision review",
+      "status": "implemented",
+      "supersedes": "G154",
+      "proposed_by": ["lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "Keep Stop silent on every turn. The lead reconciles significant decisions in Game_Decisions.json before replying, following AGENTS.md. Preserve PreCompact, PostCompact, SubagentStop and the exclusion of tool events.",
+      "rationale": "A Stop continuation could make a short review message the final answer and obscure the substantive reply. Reviewing before answering avoids a second model response.",
+      "resolve_with": "user",
+      "evidence": [
+        "The owner reported disappearing replies and explicitly approved silent Stop and pre-response review in thread 01a29ef6-b3e8-7272-820e-c87abededaa1.",
+        "AGENTS.md and hook-kit/AGENTS.snippet.md assign review to the lead. The installed and reusable scripts return {} for Stop. Five direct checks of the installed command and the hook-kit regression suite passed."
+      ],
+      "limitations": ["The lead is responsible for detecting missing decisions. Stop no longer enforces a second review."]
+    },
+    {
+      "id": "G158",
+      "topic": "Weekly planner group selection",
+      "status": "implemented",
+      "proposed_by": ["user"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "Ctrl+click a block in Week to select that time on all seven days for the selected adventurer and assign training or work.",
+      "rationale": "Reduce repeated clicks when setting up adventurers' recurring orders.",
+      "resolve_with": "user",
+      "evidence": [
+        "Owner requested the weekly planner shortcut in session 01a29ef6-b3e8-7272-820e-c87abededaa1 and clarified 'All seven mornings for the selected adventurer'.",
+        "Lead implemented one preview, conflict check, seal and undo for all seven blocks in ActivityPicker.cs and CompanyOrders.cs. Roster and the Training and Work block pickers also support the shortcut.",
+        "PlayerCheck.cs weekly orders passed in Windows Testing and Latest. Unity/Logs/WeeklyOrders/WeeklyOrders.png shows the draft."
+      ],
+      "limitations": ["Automated checks exercise the board methods directly. Owner playtest and sign-off are pending."]
+    },
+    {
+      "id": "G157",
+      "topic": "Official Unity Codex plugin",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "Install Unity's official Codex plugin for future Unity work and update the Unity CLI to 1.4.0.",
+      "rationale": "Provide Unity-authored skills alongside the existing editor connection.",
+      "resolve_with": "user",
+      "evidence": ["Owner approved both installations in session 01a29ef6-b3e8-7272-820e-c87abededaa1.", "unity setup codex reported unity@unity-agent-plugin 0.1.12-beta installed at user scope; unity version reported 1.4.0."],
+      "limitations": ["Plugin skills take effect in the next Codex session."]
+    },
+    {
+      "id": "G156",
+      "topic": "Dawn expedition courtyard visibility",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "At dawn, refresh the courtyard before showing the morning report so adventurers who have departed do not remain visible in the yard.",
+      "rationale": "The morning overlay pauses the normal courtyard refresh while the underlying scene remains visible.",
+      "resolve_with": "user",
+      "evidence": ["Owner reported departed adventurers visible after clicking Dawn in the Windows build.", "Hidden player reproduction failed before the fix and passed after; packaged Testing and Latest passed dawn expedition visibility, and the editor compiled cleanly."],
+      "limitations": ["Player sign-off remains outstanding. No gameplay, balance or save format change."]
+    },
+    {
+      "id": "G155",
+      "topic": "Graphify for debugging navigation",
+      "status": "implemented",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "Use the existing local graphify graph as an optional navigation aid when debugging, and verify findings against current source and tests. Search the decision register and evidence directly.",
+      "rationale": "Help navigate the game while preserving decision provenance and accounting for incomplete or stale graph data.",
+      "resolve_with": "user",
+      "evidence": ["Owner requested adding their CLI-generated graphify graph to the debugging workflow in session 01a29ef6-b3e8-7272-820e-c87abededaa1.", "graphify def GuildWeek returned simulation source locations."],
+      "limitations": ["Existing graph report is dated 2026-12-20 and documents missing formats and extraction gaps; no graph rebuild or automatic update was performed."]
+    },
+    {
+      "id": "G154",
+      "topic": "Decision-only lifecycle hooks",
+      "status": "superseded",
+      "proposed_by": ["user", "lead"],
+      "decided_by": ["user"],
+      "implemented_by": ["lead"],
+      "decision": "Use PreCompact and end-of-turn Stop hooks to support recording decisions with attribution and rationale. Retain pre- and post-compaction checkpoints and conversation and subagent excerpts for optional tracing. Do not log tool events; retrieve records on demand.",
+      "rationale": "Preserve decision provenance across compaction while keeping routine context and logging focused.",
+      "resolve_with": "user",
+      "evidence": ["Owner requested implementation in this session 01a29ef6-b3e8-7272-820e-c87abededaa1; live hook delivery is not yet verified."],
+      "limitations": ["Snapshots preserve available records, not decisions the agent has not recorded. Excerpts and reports are untrusted and incomplete."]
+    },
+    {
       "id": "G01",
       "topic": "Opening roster",
       "status": "implemented",

@@ -24,10 +24,107 @@ public sealed partial class GuildBoard
             return;
         }
         if (Array.IndexOf(Environment.GetCommandLineArgs(), "-guildSmoke") >= 0)
-            StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildCast") >= 0
+            StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(), "-guildWeekly") >= 0
+                ? CheckWeeklyOrders() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildAway") >= 0
+                ? CheckAwayAtDawn() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildCast") >= 0
                 ? CheckCast() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildRanger") >= 0
                 ? CheckRanger() : Array.IndexOf(Environment.GetCommandLineArgs(), "-guildMusic") >= 0
                 ? CheckMusic() : CheckRecruitment());
+    }
+
+    IEnumerator CheckWeeklyOrders()
+    {
+        yield return null;
+        var game = GuildWeek.NewCampaign(1);
+        var id = game.Heroes[2].Id;
+        for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
+        {
+            game.Assign(id, slot, Activity.Idle);
+            game.SetFallback(id, slot, Activity.Idle);
+        }
+        game.Assign(id, 0, Activity.Lockpicking);
+        game.Assign(id, 12, Activity.Timber);
+        game.SetFallback(id, 12, Activity.Shields);
+        SetCampaign(game);
+        ShowCourtyard(false);
+        var original = game.Save();
+        bool Unchanged() => System.Linq.Enumerable.SequenceEqual(original, game.Save());
+
+        BeginOrder(2, 0, wholeWeek: true);
+        ForecastOrders();
+        bool ok = allDays && !OrderDraftPending && !SealOrder() && projected[12].Request == Activity.Timber;
+        DraftOrder(Activity.Lockpicking); // Same as Monday, different on the other days.
+        ForecastOrders();
+        for (int day = 0; day < 7; day++) ok &= projected[day * 4].Request == Activity.Lockpicking;
+        ok &= OrderDraftPending && Unchanged();
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-guildScreens") >= 0)
+        {
+            yield return new WaitForSecondsRealtime(2);
+            ScreenCapture.CaptureScreenshot("WeeklyOrders.png");
+            yield return null;
+        }
+        ok &= SealOrder() && !allDays;
+        var saved = GuildWeek.Load(game.Save());
+        var before = GuildWeek.Load(original);
+        foreach (var hero in game.Heroes)
+        for (int slot = 0; slot < GuildWeek.BlocksPerWeek; slot++)
+        {
+            bool target = hero.Id == id && slot % 4 == 0;
+            ok &= saved.Plan(hero.Id, slot) == (target ? Activity.Lockpicking : before.Plan(hero.Id, slot));
+            ok &= saved.Fallback(hero.Id, slot) == (target ? Activity.Idle : before.Fallback(hero.Id, slot));
+        }
+        ok &= UndoOrder() && Unchanged() && !UndoOrder();
+        Debug.Log((ok ? "PASS" : "FAIL") + " weekly training, preview, isolation, save and undo");
+
+        BeginOrder(2, 2, Activity.Clinic, true);
+        ok &= OrderConflict == 12 && !SealOrder() && Unchanged();
+        CancelOrder();
+        ok &= !allDays && Unchanged();
+        BeginOrder(2, 8, Activity.Clinic, true);
+        DraftFallback(Activity.Lockpicking);
+        ok &= SealOrder();
+        for (int day = 0; day < 7; day++)
+            ok &= game.Plan(id, day * 4) == Activity.Clinic && game.Fallback(id, day * 4) == Activity.Lockpicking;
+        ok &= UndoOrder() && Unchanged();
+
+        BeginOrder(2, 6, Activity.Shields, true);
+        BeginOrder(2, 6);
+        ok &= !allDays && !OrderDraftPending;
+        DraftOrder(Activity.Shields);
+        ok &= SealOrder() && game.Plan(id, 6) == Activity.Shields && game.Plan(id, 2) == Activity.Idle;
+        ok &= UndoOrder() && Unchanged();
+        BeginOrder(2, 6, Activity.Shields, true);
+        PickMember(1);
+        ok &= !allDays && !SealOrder() && Unchanged();
+        Debug.Log(ok ? "PASS weekly orders" : "FAIL weekly orders");
+        Application.Quit(ok ? 0 : 1);
+    }
+
+    IEnumerator CheckAwayAtDawn()
+    {
+        var game=GuildWeek.NewCampaign(1);
+        SetCampaign(game);
+        var ids=new string[4];
+        for (int i=0;i<ids.Length;i++) ids[i]=game.Party[i];
+        if (!game.Dispatch(ids,new Priority[4],Stance.Balanced,Retreat.LastStanding))
+        {
+            Debug.LogError("FAIL dawn expedition dispatch"); Application.Quit(1); yield break;
+        }
+        StartCamp();
+        world.Tick(game,0,0,0);
+        bool homeBefore=world.Visible(0);
+        NextBlock();
+        bool valid=homeBefore && game.OnQuest && leaf==Leaf.Morning;
+        for (int i=0;i<ids.Length;i++) valid &= !world.Visible(i);
+        valid &= world.Visible(4);
+        ResumeGame();
+        yield return null;
+        for (int i=0;i<ids.Length;i++) valid &= !world.Visible(i);
+        while (game.OnQuest) game.Step();
+        world.Tick(game,0,0,0);
+        for (int i=0;i<ids.Length;i++) valid &= world.Visible(i);
+        Debug.Log(valid ? "PASS dawn expedition visibility" : "FAIL dawn expedition visibility");
+        Application.Quit(valid ? 0 : 1);
     }
 
     IEnumerator CheckRecruitment()

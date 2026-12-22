@@ -126,7 +126,7 @@ def transcript_rows(path, end=None, tail=0):
                 start = pos
 
 
-def window(event, end=None):
+def window(event, end=None, before_compaction=False):
     # Best effort only. Never read a path outside this session's Codex rollout.
     if not CAPTURE_EXCERPTS or not event.get("transcript_path"):
         return [], None, "unavailable_or_disabled"
@@ -164,14 +164,15 @@ def window(event, end=None):
                 if s := excerpt(part):
                     current.append({"who": role, "what": s, "status": "review_required"})
                     current = current[-40:]
-    return previous if marker is not None else current, marker, "bounded_draft"
+    return (current if before_compaction else previous if marker is not None else current), marker, "bounded_draft"
 
 
 def handle(e, recovery_offset=None):
     name = e.get("hook_event_name")
-    if name not in ("PostCompact", "SubagentStop"):
+    # Stop is intentionally silent. AGENTS.md assigns review to the lead before replying.
+    if name not in ("PreCompact", "PostCompact", "SubagentStop"):
         return {}
-    if recovery_offset is None and name == "PostCompact" and e.get("trigger") not in ("manual", "auto"):
+    if recovery_offset is None and name in ("PreCompact", "PostCompact") and e.get("trigger") not in ("manual", "auto"):
         return {}
     if not Path(e["cwd"]).resolve().is_relative_to(ROOT):
         return {}
@@ -198,7 +199,7 @@ def handle(e, recovery_offset=None):
         warnings.append("Register unavailable or invalid: "+type(exc).__name__)
         book = {"decisions": [], "contributors": {}}
     try:
-        drafts, marker, source = window(e, recovery_offset)
+        drafts, marker, source = window(e, recovery_offset, before_compaction=name == "PreCompact")
     except Exception as exc:
         drafts, marker, source = [], None, "unavailable"
         warnings.append("Transcript unavailable: "+type(exc).__name__)
@@ -223,20 +224,21 @@ def handle(e, recovery_offset=None):
     key = digest(state)
     state.update(recorded_utc=now(), snapshot_key=key)
     # Codex gives no unique compaction ID. Preserve each delivery, flag equivalent snapshots.
+    prefix = "precompaction" if name == "PreCompact" else "compaction"
     number, prior = 0, None
-    for p in OUT.glob("compaction_*.json"):
-        if m := re.fullmatch(r"compaction_(\d+)\.json", p.name):
+    for p in OUT.glob(prefix + "_*.json"):
+        if m := re.fullmatch(prefix + r"_(\d+)\.json", p.name):
             number = max(number, int(m[1]))
     while True:
         if number and prior is None:
-            prev = OUT / f"compaction_{number:04d}.json"
+            prev = OUT / f"{prefix}_{number:04d}.json"
             try:
                 if not prev.is_symlink() and parse(prev.read_bytes()).get("snapshot_key") == key:
                     prior = prev.name
             except Exception:
                 pass
         number += 1
-        filename = f"compaction_{number:04d}.json"
+        filename = f"{prefix}_{number:04d}.json"
         if publish(OUT, filename, dict(state, checkpoint=number, equivalent_to=prior)):
             break
     note = " Review warnings." if warnings else ""

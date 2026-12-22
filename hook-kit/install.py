@@ -33,7 +33,9 @@ def configure():
         program = bare if re.fullmatch(r"[A-Za-z]:/[A-Za-z0-9_./-]+", bare) else "& " + program
     cmd = program+" -I -B "+quote(str(script))
     hook = {"type":"command","command":cmd,"timeout":15}
-    conf={"hooks":{"PostCompact":[{"matcher":"^(auto|manual)$","hooks":[hook]}],
+    conf={"hooks":{"PreCompact":[{"matcher":"^(auto|manual)$","hooks":[hook]}],
+                   "PostCompact":[{"matcher":"^(auto|manual)$","hooks":[hook]}],
+                   "Stop":[{"hooks":[hook]}],
                    "SubagentStop":[{"hooks":[hook]}]}}
     additions={script:(src/"tools/post_compact.py").read_bytes(),
                config:(json.dumps(conf,indent=2)+"\n").encode()}
@@ -51,7 +53,7 @@ def configure():
             with p.open("xb") as f:
                 f.write(raw)
             written.append(str(p))
-    return {"created":written,"review":"Check AGENTS.md, validate the register and review both hooks in Codex. Ignore /checkpoints/ in Git."}
+    return {"created":written,"review":"Check AGENTS.md, validate the register and review the hooks in Codex. Ignore /checkpoints/ in Git."}
 
 if __name__=="__main__":
     try:
